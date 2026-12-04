@@ -16,7 +16,7 @@ import type { Tab } from '../state/controller';
 import type { RunData } from '../state/run';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
-import { isTable, Table } from '../viewers/Table';
+import { isConsoleTable, Table } from '../viewers/Table';
 import styles from './ConsolePanel.module.css';
 import { describeEntry } from './entry';
 import { isGroup, MAX_INDENT, visibleEntries } from './groups';
@@ -89,7 +89,7 @@ function Entries({ run, stale, view }: { run: RunData; stale: boolean; view: Edi
   return visibleEntries(run.console, flipped).map(({ entry, open }) => {
     const { text, tone } = describeEntry(entry, run);
     const columns = entry.args[1];
-    const table = entry.method === 'table' && isTable(entry.args[0]);
+    const table = entry.method === 'table' && isConsoleTable(entry.args[0]);
     const label = formatArgs(entry.args) || strings.console.unnamedGroup;
     return (
       <li

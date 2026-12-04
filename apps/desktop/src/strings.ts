@@ -96,8 +96,12 @@ export const strings = {
     index: '(index)',
     /** The table head of an array row's values, by position. */
     column: (n: number) => String(n),
+    /** The table head of rows that are plain values, as `console.table` prints it. */
+    values: 'Values',
     /** Under a table whose value the runner cut short. */
     moreRows: (count: number) => `${count} more rows not shown`,
+    /** Under a table of an object's properties that the runner cut short. */
+    moreProperties: 'More properties not shown',
     headers: 'Headers',
     body: 'Body',
     noHeaders: 'No headers.',

@@ -91,6 +91,29 @@ describe('table', () => {
     render(<Table value={arr([obj({ a: num(1), b: num(2) })])} label="t" columns={['b']} />);
     expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['(index)', 'b']);
   });
+
+  it('prints an object or plain values as console.table does, values last', async () => {
+    const { isConsoleTable, Table } = await import('./Table');
+    const value = obj({ x: num(1), y: obj({ a: num(3) }) });
+    expect([isConsoleTable(value), isConsoleTable(arr([num(1)])), isConsoleTable(num(1))]).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    // The inspector offers its table only for rows that are all objects or all arrays.
+    expect(ids(value)).not.toContain('table');
+    render(<Table value={value} label="t" />);
+    expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual([
+      '(index)',
+      'a',
+      'Values',
+    ]);
+    expect(screen.getAllByRole('row').map((r) => r.textContent)).toEqual([
+      '(index)aValues',
+      'x1',
+      'y3',
+    ]);
+  });
 });
 
 describe('json', () => {

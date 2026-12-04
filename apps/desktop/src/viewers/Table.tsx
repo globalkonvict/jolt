@@ -1,8 +1,9 @@
-// Table.tsx: an array of rows (objects or arrays) as a listing with one column per key.
+// Table.tsx: an array or object of rows as a listing with one column per key.
 //
 // Why it exists: the table viewer in the inspector and `console.table` in the
 // console both print this one component (BUILD_BRIEF section 3.3, ADR 0024).
-// Columns are the union of keys in first-seen order, or array positions.
+// Columns are the union of keys in first-seen order, or array positions; as in
+// Node.js, rows that are plain values go in a last "Values" column.
 // Talks to: `formatPreview` for cells; styled like the packages listing.
 
 import type { Preview } from '@jolt/protocol';
@@ -28,26 +29,45 @@ export function isTable(value: Preview): boolean {
   return (first === 'object' || first === 'array') && value.items.every((i) => i.kind === first);
 }
 
-type Row = Map<string, string>;
+/**
+ * Whether `console.table` prints `value` as a table: like Node.js, any
+ * non-empty array or object, whose items or properties become the rows.
+ * @param value the first argument of the call
+ */
+export function isConsoleTable(value: Preview | undefined): boolean {
+  return value !== undefined && rowsOf(value).length > 0;
+}
 
-function rowOf(item: Preview): Row {
-  const cells: Row = new Map();
+/** An array's items by position, or an object's properties by key. */
+function rowsOf(value: Preview): [string, Preview][] {
+  if (value.kind === 'array') return value.items.map((item, i) => [String(i), item]);
+  if (value.kind === 'object') return value.entries.map((e) => [e.key, e.value]);
+  return [];
+}
+
+const VALUES = strings.viewers.values;
+
+function cellsOf(item: Preview): Map<string, string> {
+  const cells = new Map<string, string>();
   if (item.kind === 'object')
     for (const e of item.entries) cells.set(e.key, formatPreview(e.value));
   else if (item.kind === 'array') {
     item.items.forEach((v, i) => {
       cells.set(strings.viewers.column(i), formatPreview(v));
     });
-  }
+  } else cells.set(VALUES, formatPreview(item));
   return cells;
 }
 
-/** The listing. Draws nothing for a value the table viewer does not apply to. */
+/** The listing. Draws nothing for a value with no rows. */
 export function Table({ value, label, columns }: TableProps) {
-  if (value.kind !== 'array' || !isTable(value)) return null;
-  const rows = value.items.map(rowOf);
-  const heads = columns ?? [...new Set(rows.flatMap((r) => [...r.keys()]))];
-  const more = value.handle !== null ? value.length - value.items.length : 0;
+  const rows = rowsOf(value).map(([index, item]) => ({ index, cells: cellsOf(item) }));
+  if (rows.length === 0) return null;
+  const keys = new Set(rows.flatMap((r) => [...r.cells.keys()]));
+  const heads =
+    columns ?? [...keys].filter((k) => k !== VALUES).concat(keys.has(VALUES) ? [VALUES] : []);
+  const more =
+    value.kind === 'array' && value.handle !== null ? value.length - value.items.length : 0;
   return (
     <section
       className={styles.scroll}
@@ -67,15 +87,14 @@ export function Table({ value, label, columns }: TableProps) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: rows have no identity but their position.
-            <tr key={i} className={styles.row}>
+          {rows.map((row) => (
+            <tr key={row.index} className={styles.row}>
               <th scope="row" className={styles.index}>
-                {i}
+                {row.index}
               </th>
               {heads.map((head) => (
                 <td key={head} className={styles.cell}>
-                  {row.get(head)}
+                  {row.cells.get(head)}
                 </td>
               ))}
             </tr>
@@ -83,6 +102,9 @@ export function Table({ value, label, columns }: TableProps) {
         </tbody>
       </table>
       {more > 0 && <p className={styles.more}>{strings.viewers.moreRows(more)}</p>}
+      {value.kind === 'object' && value.handle !== null && (
+        <p className={styles.more}>{strings.viewers.moreProperties}</p>
+      )}
     </section>
   );
 }
