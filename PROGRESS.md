@@ -5,8 +5,8 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 ## Current state
 
 - **Run scope:** milestones M0 then M1 (ADR 0002). M2 and later are not started in this run.
-- **Active milestone:** M0 — Foundations, on branch `m0-foundations`.
-- **Next action:** Impeccable init (PRODUCT.md) and visual world (DESIGN.md), then Ponytail review, then the M0 gate.
+- **Active milestone:** M1 — Engine without UI (M0 gated and merged to `main`).
+- **Next action:** M1 contracts first (protocol types, runtime adapter trait), then transform, harness, supervision and `jolt run`.
 
 ## Milestones
 
@@ -32,10 +32,10 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 - [x] `PROGRESS.md`
 - [x] ADR template and first ADRs: transform library (0003), state management (0004), styling (0005), protocol framing (0007), formatter (0008), minimum runtime versions (0009); also 0001, 0002, 0006, 0010, 0011
 - [x] Naming check (`docs/NAMING.md`)
-- [ ] Impeccable setup producing `PRODUCT.md` and `DESIGN.md`
+- [x] Impeccable setup producing `PRODUCT.md` and `DESIGN.md` (seed; ADR 0012)
 - [x] `agy` preflight and smoke test (`docs/ai/MODELS.md`)
-- [ ] Ponytail review of the M0 diff, findings acted on
-- [ ] Gate: `pnpm verify` PASS after the last M0 commit, merged to `main`
+- [x] Ponytail review of the M0 diff, findings acted on (4 findings, all fixed with tests)
+- [x] Gate: `pnpm verify` PASS after the last M0 commit, merged to `main` (last M0 work commit `831cf12`)
 
 ## Decisions and assumptions
 
