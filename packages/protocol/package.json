@@ -1,0 +1,16 @@
+{
+  "name": "@jolt/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript types for Jolt's run protocol, generated from crates/jolt-core/src/protocol.rs. Do not edit by hand.",
+  "license": "MIT",
+  "type": "module",
+  "types": "./src/protocol.ts",
+  "exports": {
+    ".": "./src/protocol.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "docs": "typedoc --options typedoc.json"
+  }
+}

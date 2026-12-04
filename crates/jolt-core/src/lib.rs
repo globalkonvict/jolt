@@ -7,3 +7,4 @@
 #![deny(missing_docs)]
 
 pub mod product;
+pub mod protocol;

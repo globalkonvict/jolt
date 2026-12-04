@@ -103,6 +103,12 @@ const checks = [
     requires: LLVM_COV,
     skip: () => !hasRustIntegrationTests() && 'no crate has a tests/ folder yet',
   },
+  {
+    name: 'contracts: generated types up to date',
+    // The rust test rows regenerate packages/protocol via ts-rs; a diff means
+    // someone changed the Rust types without committing the generated file.
+    cmd: 'node scripts/check-generated.mjs packages/protocol/src',
+  },
   { name: 'test: scripts', cmd: 'pnpm run test' },
   { name: 'test: js unit', cmd: 'pnpm -r --if-present run test', skip: noPackageDefines('test') },
   { name: 'test: web e2e', cmd: 'pnpm -r --if-present run e2e', skip: noPackageDefines('e2e') },

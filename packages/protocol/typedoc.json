@@ -1,0 +1,15 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/protocol.ts"],
+  "out": "../../target/docs/protocol",
+  "validation": {
+    "notExported": true,
+    "invalidLink": true,
+    "notDocumented": true
+  },
+  "treatWarningsAsErrors": true,
+  "treatValidationWarningsAsErrors": true,
+  "readme": "none",
+  "disableSources": true,
+  "requiredToBeDocumented": ["TypeAlias", "Interface", "Function", "Class", "Variable", "Enum"]
+}

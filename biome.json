@@ -6,7 +6,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!**/.claude", "!BUILD_BRIEF.md", "!!**/target", "!!**/node_modules"]
+    "includes": [
+      "**",
+      "!!**/.claude",
+      "!BUILD_BRIEF.md",
+      "!packages/protocol/src/protocol.ts",
+      "!!**/target",
+      "!!**/node_modules"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

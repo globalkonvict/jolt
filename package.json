@@ -20,6 +20,7 @@
     "@biomejs/biome": "2.6.10",
     "@types/node": "^24.0.0",
     "markdownlint-cli2": "0.24.2",
+    "typedoc": "0.28.20",
     "typescript": "~6.0.3"
   }
 }
