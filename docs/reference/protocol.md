@@ -103,7 +103,7 @@ Example `value` event:
 Values are serialized in the harness as a `Preview`, tagged by `kind`. Serialization is depth-limited, cycle-safe and size-capped:
 
 - Numbers and BigInts are strings, so `NaN`, `Infinity`, `-0` and large integers survive JSON.
-- Long strings are cut short; `length` keeps the full length.
+- Long strings are cut short; `length` keeps the full length. All the values in one event (for example every argument of one `console.log`) share one budget of 2,000 values and 100,000 characters, so an event always fits within the supervisor's 1 MiB line limit.
 - Arrays, objects, maps and sets show their first items. When items were left out, the preview has a `handle`; a container beyond the depth limit becomes `{"kind":"truncated","summary":"Object","handle":7}`.
 - A value that refers back to one being printed becomes `{"kind":"circular"}`.
 - Getters are not called; they show as `{"kind":"getter"}`.

@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { setInterval } from 'node:timers';
 import { pathToFileURL } from 'node:url';
-import { errorInfo, Handles, preview } from './preview.mjs';
+import { errorInfo, Handles, preview, previewAll } from './preview.mjs';
 
 /** @typedef {import('@jolt/protocol').Event} Event */
 /** @typedef {import('@jolt/protocol').Command} Command */
@@ -131,8 +131,11 @@ const CONSOLE_METHODS = [
 const consoleCounts = new Map();
 /** @type {Map<string, number>} */
 const consoleTimers = new Map();
-/** @type {Record<string, (...args: unknown[]) => void>} */
-const installed = {};
+/**
+ * Jolt's console methods. No prototype, so `console.toString()` is never mistaken for one of them.
+ * @type {Record<string, (...args: unknown[]) => void>}
+ */
+const installed = Object.create(null);
 
 /**
  * Sends a console event, applying the few methods whose output is computed.
@@ -141,7 +144,13 @@ const installed = {};
  * @param {number | null} line
  */
 function reportConsole(method, args, line) {
-  const label = args.length > 0 ? String(args[0]) : 'default';
+  // Only the count and time methods have a label; converting any other first
+  // argument could throw (an object with no prototype has no toString).
+  const label = /^(count|time)/.test(method)
+    ? args[0] === undefined
+      ? 'default'
+      : `${args[0]}`
+    : '';
   /** @type {[string, unknown[]] | null} */
   let shown = [method, args];
   if (method === 'assert') {
@@ -173,7 +182,7 @@ function reportConsole(method, args, line) {
     runId,
     method: shown[0],
     line,
-    args: shown[1].map((arg) => preview(arg, handles)),
+    args: previewAll(shown[1], handles),
   });
 }
 
@@ -188,6 +197,8 @@ function reportConsole(method, args, line) {
  */
 function logCall(line, _column, method, ...args) {
   const current = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (console))[method];
+  // The transform rewrites every `console.x(...)`, so a missing method must still throw.
+  if (typeof current !== 'function') throw new TypeError(`console.${method} is not a function`);
   if (current !== installed[method]) {
     return /** @type {(...a: unknown[]) => unknown} */ (current).apply(console, args);
   }

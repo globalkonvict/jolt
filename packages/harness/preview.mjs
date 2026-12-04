@@ -18,8 +18,13 @@ export const LIMITS = Object.freeze({
   items: 100,
   /** Characters shown per string. */
   stringLength: 10_000,
-  /** Values shown in one preview in total, which bounds the event size. */
+  /** Values shown in one event in total, which bounds the event's structure. */
   nodes: 2_000,
+  /**
+   * Characters shown in one event in total. Even if every character needs a
+   * 6-byte JSON escape this stays well under the supervisor's 1 MiB line limit.
+   */
+  chars: 100_000,
 });
 
 /** Values that were cut short, kept so the UI can ask for one more level. */
@@ -58,27 +63,54 @@ export class Handles {
  * @returns {Preview}
  */
 export function preview(value, handles) {
-  return walk(value, 0, { nodes: LIMITS.nodes, ancestors: new Set(), handles });
+  return walk(value, 0, budget(handles));
+}
+
+/**
+ * Makes previews of several values that share one budget, such as the
+ * arguments of one console call, so together they still fit in one event.
+ * @param {unknown[]} values
+ * @param {Handles} handles where truncated containers are remembered
+ * @returns {Preview[]}
+ */
+export function previewAll(values, handles) {
+  const state = budget(handles);
+  return values.map((value) => walk(value, 0, state));
+}
+
+/**
+ * @param {Handles} handles
+ * @returns {State}
+ */
+function budget(handles) {
+  return { nodes: LIMITS.nodes, chars: LIMITS.chars, ancestors: new Set(), handles };
 }
 
 /**
  * Describes a thrown value. Positions are filled in later by the supervisor.
  * @param {unknown} thrown
+ * @param {{ chars: number }} [room] the event's character budget, shared with other values
  * @returns {ErrorInfo}
  */
-export function errorInfo(thrown) {
+export function errorInfo(thrown, room = { chars: LIMITS.chars }) {
   if (thrown instanceof Error) {
     return {
       name: text(safe(() => String(thrown.name), 'Error')),
-      message: text(safe(() => String(thrown.message), '')),
-      stack: safe(() => (typeof thrown.stack === 'string' ? text(thrown.stack) : null), null),
+      message: clip(
+        safe(() => String(thrown.message), ''),
+        room,
+      ),
+      stack: safe(() => (typeof thrown.stack === 'string' ? clip(thrown.stack, room) : null), null),
       line: null,
       column: null,
     };
   }
   return {
     name: 'Error',
-    message: text(safe(() => String(thrown), 'unprintable value')),
+    message: clip(
+      safe(() => String(thrown), 'unprintable value'),
+      room,
+    ),
     stack: null,
     line: null,
     column: null,
@@ -86,7 +118,7 @@ export function errorInfo(thrown) {
 }
 
 /**
- * @typedef {{ nodes: number, ancestors: Set<object>, handles: Handles }} State
+ * @typedef {{ nodes: number, chars: number, ancestors: Set<object>, handles: Handles }} State
  */
 
 /**
@@ -107,7 +139,7 @@ function walk(value, depth, state) {
     case 'bigint':
       return { kind: 'bigint', value: value.toString() };
     case 'string':
-      return string(value);
+      return { kind: 'string', value: clip(value, state), length: value.length };
     case 'symbol':
       return {
         kind: 'symbol',
@@ -139,7 +171,7 @@ function objectPreview(value, depth, state) {
   }
   if (value instanceof RegExp)
     return { kind: 'regexp', source: text(value.source), flags: value.flags };
-  if (value instanceof Error) return { kind: 'error', error: errorInfo(value) };
+  if (value instanceof Error) return { kind: 'error', error: errorInfo(value, state) };
   if (value instanceof Promise) return { kind: 'promise', state: 'pending', value: null };
   if (
     value instanceof WeakMap ||
@@ -262,12 +294,17 @@ function take(iterable, depth, state) {
 }
 
 /**
+ * Cuts `value` to the per-string limit and to what is left of the event's
+ * character budget, and uses up that much of the budget.
  * @param {string} value
- * @returns {Preview}
+ * @param {{ chars: number }} room
+ * @returns {string}
  */
-function string(value) {
-  const shown = value.length > LIMITS.stringLength ? value.slice(0, LIMITS.stringLength) : value;
-  return { kind: 'string', value: text(shown), length: value.length };
+function clip(value, room) {
+  const limit = Math.max(0, Math.min(LIMITS.stringLength, room.chars));
+  const shown = value.length > limit ? value.slice(0, limit) : value;
+  room.chars -= shown.length;
+  return text(shown);
 }
 
 /**

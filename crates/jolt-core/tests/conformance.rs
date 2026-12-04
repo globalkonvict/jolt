@@ -352,3 +352,33 @@ fn the_harness_refuses_to_run_without_jolt() {
         );
     }
 }
+
+/// Console calls behave as the runtime's own would: an object with no prototype
+/// logs fine, `console.toString()` is not mistaken for a console method, and a
+/// method that does not exist throws instead of printing.
+#[test]
+fn console_calls_behave_like_the_runtimes_own() {
+    let user = UserDir::new("console-edges");
+    for runtime in runtimes_under_test() {
+        let code = "__jolt.log(1, 1, 'log', Object.create(null));\n__jolt.log(2, 1, 'toString');\n__jolt.log(3, 1, 'nope', 'x');\n";
+        let events = run_code(runtime, code, &user.0);
+        let consoles: Vec<_> = events
+            .iter()
+            .filter_map(|e| match e {
+                Event::Console { method, line, .. } => Some((method.as_str(), *line)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(consoles, [("log", Some(1))], "{}: {events:?}", runtime.id);
+        let thrown = events.iter().find_map(|e| match e {
+            Event::Error { error, .. } => Some(error.message.as_str()),
+            _ => None,
+        });
+        assert_eq!(
+            thrown,
+            Some("console.nope is not a function"),
+            "{}: {events:?}",
+            runtime.id
+        );
+    }
+}

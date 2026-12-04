@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { errorInfo, Handles, LIMITS, preview } from '../preview.mjs';
+import { errorInfo, Handles, LIMITS, preview, previewAll } from '../preview.mjs';
 
 /** @param {unknown} value */
 const show = (value) => preview(value, new Handles());
@@ -140,4 +140,18 @@ test('errorInfo describes errors and other thrown values', () => {
     line: null,
     column: null,
   });
+});
+
+test('many large values in one event share a budget that fits the 1 MiB line limit', () => {
+  const big = '\u0001'.repeat(LIMITS.stringLength); // escapes to 6 bytes per character
+  const handles = new Handles();
+  const event = (/** @type {unknown} */ value) => Buffer.byteLength(JSON.stringify(value));
+  assert.ok(event(preview(Array(100).fill(big), handles)) < 1024 * 1024);
+  assert.ok(event(previewAll(Array(300).fill(big), handles)) < 1024 * 1024);
+  const errors = Array.from({ length: 100 }, () => new Error(big));
+  assert.ok(event(preview(errors, handles)) < 1024 * 1024);
+  // Each string still reports its real length, so a viewer can show it was cut.
+  const [first, last] = previewAll([big, big + big], handles);
+  assert.equal(first.kind === 'string' && first.length, LIMITS.stringLength);
+  assert.equal(last.kind === 'string' && last.length, 2 * LIMITS.stringLength);
 });
