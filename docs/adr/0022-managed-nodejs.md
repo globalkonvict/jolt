@@ -33,7 +33,7 @@ Managed runtimes appear in the runtime list labelled as managed. How is it downl
 
 Chosen option: `ureq` and `sha2`, unpacking with the system `tar`.
 
-`ureq` is built without default features, with `rustls` and `platform-verifier`. Certificates are then checked against the operating system's trust store, which respects a company's own certificate authorities, and the bundled `webpki-roots` list is left out. Its CDLA-Permissive-2.0 data licence is not on the allow list.
+`ureq` is built without default features, with `rustls-no-provider`, `_ring` and `platform-verifier`. Its own `rustls` feature is those first two plus the bundled `webpki-roots` list, which carries a CDLA-Permissive-2.0 data licence that is not on the allow list. Certificates are checked against the operating system's trust store instead, which also respects a company's own certificate authorities.
 
 - **Version.** `https://nodejs.org/dist/index.json` gives the newest release with an `lts` name.
 - **Files.** The archive for the host is:
