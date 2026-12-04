@@ -102,6 +102,8 @@ export const strings = {
         : `Finished in ${ms} ms with an error at line ${line}.`,
     /** Status after a run stops early, with the reason and what to do. */
     stopped: (reason: StopReason) => stopText(reason),
+    /** Title of the project folder in the status line. */
+    folderTitle: (path: string) => `Project folder: ${path}. Click to choose another.`,
     previewMode: 'Browser preview: replaying recorded runs',
     notRecorded:
       'This code has no recording, so browser preview cannot show its results. Open the desktop app to run it.',
@@ -221,8 +223,66 @@ export const strings = {
     shortcutsNote:
       'Every command is also in the command palette. Cmd on macOS is Ctrl on Windows and Linux.',
   },
+  onboarding: {
+    title: 'No JavaScript runtime found',
+    /** The sentence under the title. */
+    lead: (product: string) =>
+      `${product} runs your code in Node.js, Bun or Deno already on this computer, and none was found. Choose one way to get one.`,
+    /** A runtime that was found but is older than supported. */
+    tooOld: (name: string, path: string, minimum: string) =>
+      `${name} at ${path} was found, but it is older than ${minimum}, the oldest version supported.`,
+    installTitle: (product: string) => `Install Node.js for ${product} only`,
+    installText: (product: string) =>
+      `Downloads the current long-term-support Node.js from nodejs.org, checks it against the SHA-256 checksum nodejs.org publishes, and keeps it in ${product}'s own folder. It needs no administrator rights and changes nothing else on this computer, not even PATH. Remove it any time in Settings.`,
+    install: 'Install Node.js LTS',
+    tryAgain: 'Try again',
+    cancel: 'Cancel',
+    cancelled: 'Cancelled. The partial download was deleted and nothing was kept.',
+    progress: 'Install progress',
+    phases: {
+      checking: 'Finding the current LTS release',
+      downloading: 'Downloading',
+      verifying: 'Checking the SHA-256 checksum',
+      unpacking: 'Unpacking',
+    },
+    /** Download progress with a known size. */
+    of: (received: string, total: string) => `${received} of ${total} MB`,
+    /** Download progress without a known size. */
+    mb: (received: string) => `${received} MB`,
+    yourselfTitle: 'Or install one yourself',
+    yourselfText:
+      'Use the instructions of the runtime you prefer, or your usual version manager. Then scan again.',
+    /** A button opening a runtime's install page in the browser. */
+    openPage: (name: string) => `${name} install page`,
+    scanTitle: 'Scan again',
+    scanText: 'Looks in PATH, the version managers and the usual install folders.',
+    scan: 'Scan again',
+    stillNone:
+      'Still none found. If you installed one just now, open a new terminal to check it runs, or set its path in Settings.',
+  },
   packages: {
     tab: 'Packages',
+    /** The prompt for packages a run imports that are not installed. */
+    missing: (names: readonly string[]) =>
+      `${names.join(', ')} ${names.length === 1 ? 'is' : 'are'} imported but not installed.`,
+    install: 'Install',
+    addLabel: 'Packages to install',
+    addPlaceholder: 'zod  or  zod@3 lodash',
+    empty:
+      'No packages yet. Type a name above, or import one in your code and install it when asked.',
+    name: 'Package',
+    wanted: 'Asked for',
+    version: 'Installed',
+    actions: 'Actions',
+    notInstalled: 'not installed',
+    update: 'Update',
+    remove: 'Remove',
+    /** Accessible names of the row buttons. */
+    updateOne: (name: string) => `Update ${name}`,
+    removeOne: (name: string) => `Remove ${name}`,
+    /** What the panel says about where packages go and how. */
+    footnote: (scripts: boolean) =>
+      `Installed with the package manager of the tab's runtime, never globally. Install scripts are ${scripts ? 'on (change in Settings)' : 'off'}. Folder:`,
     /** What the panel says while the package manager works. */
     busy: (action: 'install' | 'update' | 'remove', names: readonly string[]) =>
       `${{ install: 'Installing', update: 'Updating', remove: 'Removing' }[action]} ${names.join(', ')}…`,
@@ -321,7 +381,7 @@ export const strings = {
       },
       'format.onSave': {
         label: 'Format on save',
-        help: `Format the tab each time you press ${MOD_KEY}+S.`,
+        help: 'Format the tab each time you press Save: Cmd+S on macOS, Ctrl+S elsewhere.',
       },
       'format.useProjectFormatter': {
         label: "Use the project's formatter",

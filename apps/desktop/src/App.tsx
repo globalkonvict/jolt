@@ -13,6 +13,7 @@ import { StatusLine } from './chrome/StatusLine';
 import { TopStrip } from './chrome/TopStrip';
 import { useCommands } from './commands/useCommands';
 import { Editor } from './editor/Editor';
+import { Onboarding } from './onboarding/Onboarding';
 import { ResultsColumn } from './results/ResultsColumn';
 import { errorLines as errorLinesOf } from './results/rows';
 import { SettingsPage } from './settings/SettingsPage';
@@ -43,6 +44,7 @@ export function App({ themes }: AppProps) {
   const runCommand = useCommands(context, kind === 'desktop');
 
   if (!tab) return null;
+  if (screen === 'onboarding') return <Onboarding />;
   return (
     <div className={styles.window}>
       <TopStrip tab={tab} />

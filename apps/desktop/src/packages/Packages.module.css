@@ -1,0 +1,165 @@
+/* Packages.module.css: the packages panel and the missing-package prompt.
+ * Rows sit on the 24px line; Update and Remove are quiet text buttons. */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.prompt,
+.promptCompact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-warning);
+}
+
+.prompt {
+  padding: var(--space-1) var(--space-3);
+  border-bottom: var(--hairline) solid var(--color-rule);
+  background: var(--color-warning-ground);
+}
+
+.promptCompact {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-3);
+}
+
+.promptText {
+  overflow: hidden;
+  font-family: var(--font-code);
+  font-size: var(--ui-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.input {
+  flex: 1;
+  max-width: 420px;
+  height: 26px;
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--color-rule-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-code);
+  font-size: var(--ui-small);
+}
+
+.input::placeholder {
+  color: var(--color-ink-muted);
+}
+
+.button {
+  height: 26px;
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--color-rule-strong);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.button:disabled {
+  color: var(--color-ink-muted);
+  cursor: default;
+}
+
+.button:hover:enabled {
+  background: var(--color-active-line);
+}
+
+.busy,
+.empty {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-ink-muted);
+}
+
+.error {
+  margin: 0 var(--space-3) var(--space-2);
+  padding: var(--space-2);
+  overflow-x: auto;
+  border-radius: var(--radius-control);
+  background: var(--color-error-ground);
+  color: var(--color-error);
+  font-family: var(--font-code);
+  font-size: var(--ui-small);
+  white-space: pre-wrap;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.row {
+  height: var(--code-line);
+  border-top: var(--hairline) solid var(--color-rule);
+}
+
+.name {
+  padding: 0 var(--space-3);
+  font-family: var(--font-code);
+  font-size: var(--ui-small);
+  font-weight: 400;
+  text-align: left;
+}
+
+.wanted,
+.version {
+  padding: 0 var(--space-3);
+  font-family: var(--font-code);
+  font-size: var(--ui-small);
+  white-space: nowrap;
+}
+
+.wanted {
+  color: var(--color-ink-muted);
+}
+
+.actions {
+  width: 1%;
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+}
+
+.textButton {
+  height: 22px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+.textButton:disabled {
+  cursor: default;
+}
+
+.textButton:hover:enabled {
+  background: var(--color-active-line);
+  color: var(--color-ink);
+}
+
+.footnote {
+  margin: auto 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--hairline) solid var(--color-rule);
+  color: var(--color-ink-muted);
+  font-size: var(--ui-small);
+  overflow-wrap: anywhere;
+}
+
+.path {
+  font-family: var(--font-code);
+}

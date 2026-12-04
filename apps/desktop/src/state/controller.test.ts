@@ -1,5 +1,6 @@
 // controller.test.ts: when code runs, and how results reach the stores.
 
+import type { RunSpec, RunStart } from '@jolt/protocol/ipc';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotRecorded } from '../ipc/errors';
 import { defaults } from '../settings/registry';
@@ -255,5 +256,70 @@ describe('controller', () => {
     expect(controller.app.get().panelOpen).toBe(false);
     controller.showPanel('inspector');
     expect(controller.app.get()).toMatchObject({ panel: 'inspector', panelOpen: true });
+  });
+
+  it('offers packages a run is missing, installs them, and runs again', async () => {
+    let missing = ['zod'];
+    const answer = (_spec: RunSpec, runId: number): RunStart => ({
+      status: 'started',
+      runId,
+      warnings: [],
+      missingPackages: missing,
+    });
+    const { controller, ipc } = await ready(fakeIpc({ answer }));
+    await settle();
+    expect(controller.runs.get().t1.missing).toEqual(['zod']);
+    missing = [];
+    const installing = controller.installMissing('t1');
+    expect(controller.packages.state.get().busy).toBe(strings.packages.busy('install', ['zod']));
+    await vi.runAllTimersAsync();
+    await installing;
+    expect(await ipc.packages()).toMatchObject([{ name: 'zod' }]);
+    expect(ipc.runs).toHaveLength(2);
+    expect(controller.runs.get().t1.missing).toEqual([]);
+    expect(controller.packages.state.get()).toMatchObject({ busy: null, error: null });
+  });
+
+  it('installs missing packages at once when automatic installs are on', async () => {
+    const ipc = fakeIpc({
+      answer: (_spec, runId) => ({
+        status: 'started',
+        runId,
+        warnings: [],
+        missingPackages: runId === 100 ? ['zod'] : [],
+      }),
+    });
+    const controller = createController(
+      ipc,
+      { tabs: [tab], activeId: 't1' },
+      { settings: { ...defaults(), 'packages.autoInstall': true } },
+    );
+    await controller.init();
+    await vi.runAllTimersAsync();
+    expect(await ipc.packages()).toMatchObject([{ name: 'zod' }]);
+    expect(ipc.runs).toHaveLength(2);
+  });
+
+  it('keeps the message of a failed install for the panel', async () => {
+    const { controller, ipc } = await ready();
+    ipc.changePackages = async () => {
+      throw new Error('npm ERR! 404 Not Found - zzz-not-a-package');
+    };
+    expect(await controller.packages.change('install', ['zzz-not-a-package'], 'node')).toBe(false);
+    expect(controller.packages.state.get()).toMatchObject({
+      busy: null,
+      error: 'npm ERR! 404 Not Found - zzz-not-a-package',
+    });
+  });
+
+  it('shows onboarding while no supported runtime is found, and the code once one is', async () => {
+    const ipc = fakeIpc({ runtimes: [] });
+    const { controller } = await ready(ipc);
+    expect(controller.app.get().screen).toBe('onboarding');
+    ipc.runtimes = async () => [runtime()];
+    await controller.init();
+    expect(controller.app.get().screen).toBe('workspace');
+    expect(controller.app.get().tabs[0].runtimeId).toBe('node');
+    expect(ipc.runs).toHaveLength(1);
   });
 });

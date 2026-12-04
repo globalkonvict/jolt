@@ -63,7 +63,10 @@ export interface Controller {
   settings: Store<Settings>;
   /** The package list and its install and remove actions. */
   packages: PackageActions;
-  /** Loads runtimes and runs the active tab. */
+  /**
+   * Detects runtimes and runs the active tab; again when called again (Scan again).
+   * With no supported runtime, the onboarding screen shows instead of the code.
+   */
   init(): Promise<void>;
   /** Records an edit; in live mode, schedules a run. */
   edit(tabId: string, code: string): void;
@@ -180,8 +183,15 @@ export function createController(
       const pinned = (['node', 'bun', 'deno'] as const)
         .map((id): [string, string] => [id, values[`runtimes.${id}Path`].trim()])
         .filter(([, path]) => path !== '');
+      app.update((s) => (s.runtimes === null ? s : { ...s, runtimes: null }));
       const found = await ipc.runtimes(pinned);
-      app.update((s) => ({ ...s, runtimes: found }));
+      const usableFound = found.some((r) => r.support.status === 'supported');
+      // With no supported runtime there is nothing to run code in, so onboarding shows (section 5.2).
+      app.update((s) => ({
+        ...s,
+        runtimes: found,
+        screen: !usableFound ? 'onboarding' : s.screen === 'onboarding' ? 'workspace' : s.screen,
+      }));
       const preferred = preferredRuntime();
       const usable = (id: string | null) =>
         found.some((r) => r.id === id && r.support.status === 'supported');

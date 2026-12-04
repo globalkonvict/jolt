@@ -6,6 +6,7 @@
 // in step with this function.
 // Talks to: `registry.ts`, `keys.ts`, `strings.ts`.
 
+import { markdownTable as table } from '../markdownTable';
 import { strings } from '../strings';
 import { label } from './keys';
 import { COMMAND_IDS, COMMANDS, type CommandId, MENUS, type MenuId } from './registry';
@@ -52,11 +53,4 @@ export function shortcutsMarkdown(): string {
     );
   }
   return `${lines.join('\n')}\n`;
-}
-
-/** A markdown table with padded columns, as the repository's formatter writes them. */
-function table(header: string[], rows: string[][]): string[] {
-  const widths = header.map((_, i) => Math.max(...[header, ...rows].map((r) => r[i].length)));
-  const line = (cells: string[]) => `| ${cells.map((c, i) => c.padEnd(widths[i])).join(' | ')} |`;
-  return [line(header), line(widths.map((w) => '-'.repeat(w))), ...rows.map(line)];
 }

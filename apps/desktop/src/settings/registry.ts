@@ -74,8 +74,8 @@ export type SettingDef = BooleanSetting | NumberSetting | ChoiceSetting | TextSe
 
 /**
  * Every setting, in the order the settings page shows them. To add one, add an
- * entry here and its label in `strings.settings.items`; the guide is
- * docs/guides/add-a-setting.md.
+ * entry here and its label in `strings.settings.items`, then run `pnpm reference`
+ * in apps/desktop to update docs/reference/settings.md.
  */
 export const SETTINGS = {
   'editor.fontFamily': { section: 'editor', kind: 'text', default: '' },

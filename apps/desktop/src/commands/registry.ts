@@ -43,7 +43,7 @@ const workspace = ({ controller }: CommandContext) => controller.app.get().scree
 
 /**
  * Every command, in menu order. To add one, add an entry here and its title in
- * `strings.commands`; the guide is docs/guides/add-a-command.md.
+ * `strings.commands`; the types refuse a command without a title.
  */
 export const COMMANDS = {
   'tab.new': { menu: 'file', keys: ['Mod-t'], run: ({ controller }) => void controller.newTab() },

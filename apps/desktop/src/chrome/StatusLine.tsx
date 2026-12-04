@@ -3,9 +3,11 @@
 // Why it exists: the shape brief's states (running, finished with its time,
 // finished with an error, stopped and why, syntax error, edited since the last
 // run in manual mode, no runtime, browser preview) are said here in plain
-// words, and announced to screen readers through a polite live region.
+// words, beside the tab's project folder, runtime and mode, and announced
+// to screen readers through a polite live region.
 // Talks to: the controller.
 
+import { FolderOpen } from 'lucide-react';
 import type { Settings } from '../settings/registry';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
@@ -64,6 +66,17 @@ export function StatusLine({ tab }: StatusLineProps) {
         {notice ?? status.text}
       </span>
       {kind === 'preview' && <span className={styles.item}>{strings.status.previewMode}</span>}
+      {tab.folder && (
+        <button
+          type="button"
+          className={styles.itemButton}
+          title={strings.status.folderTitle(tab.folder)}
+          onClick={() => void controller.openFolder(tab.id)}
+        >
+          <FolderOpen size={12} aria-hidden="true" />
+          {tab.folder.split(/[\\/]/).filter(Boolean).at(-1) ?? tab.folder}
+        </button>
+      )}
       {runtime && (
         <span className={styles.item}>
           {runtime.name} {runtime.version.major}.{runtime.version.minor}.{runtime.version.patch}
