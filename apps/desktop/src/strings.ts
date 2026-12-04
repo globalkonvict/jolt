@@ -240,7 +240,9 @@ export const strings = {
     /** A runtime that was found but is older than supported. */
     tooOld: (name: string, path: string, minimum: string) =>
       `${name} at ${path} was found, but it is older than ${minimum}, the oldest version supported.`,
+    /** The recommended way's head. */
     installTitle: (product: string) => `Install Node.js for ${product} only`,
+    /** What the install does, said before it starts. */
     installText: (product: string) =>
       `Downloads the current long-term-support (LTS) Node.js from nodejs.org and checks it against the SHA-256 checksum nodejs.org publishes, so a damaged or altered download is refused. It is kept in ${product}'s own folder: no administrator rights, and nothing else on this computer changes, not even PATH. Remove it any time in Settings.`,
     install: 'Install Node.js LTS',
@@ -289,6 +291,7 @@ export const strings = {
     remove: 'Remove',
     /** Accessible names of the row buttons. */
     updateOne: (name: string) => `Update ${name}`,
+    /** The accessible name of a row's Remove button. */
     removeOne: (name: string) => `Remove ${name}`,
     /** What the panel says about where packages go and how. */
     footnote: (manager: string, scripts: boolean) =>

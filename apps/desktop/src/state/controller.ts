@@ -23,12 +23,12 @@ export type { Tab } from './session';
 /** A floating sheet: at most one is open. */
 export type SheetKind = 'palette' | 'shortcuts' | 'snippets' | 'saveSnippet' | 'env' | 'globalEnv';
 
-/** State shared across the window. */
 /** An automatic package install waits this long after the code last changed. */
 export const AUTO_INSTALL_AFTER_MS = 2000;
 /** How many closed tabs can be reopened. */
 const MAX_CLOSED = 20;
 
+/** State shared across the window. */
 export interface AppState {
   /** What fills the window below the strip: code, settings, or first-run onboarding. */
   screen: 'workspace' | 'settings' | 'onboarding';

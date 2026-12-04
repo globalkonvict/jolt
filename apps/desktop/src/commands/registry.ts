@@ -42,11 +42,9 @@ export interface Command {
 
 const workspace = ({ controller }: CommandContext) => controller.app.get().screen === 'workspace';
 
-/**
- * Every command, in menu order. To add one, add an entry here and its title in
- * `strings.commands`; the types refuse a command without a title.
- */
-export const COMMANDS = {
+// Every command, in menu order. To add one, add an entry here and its title in
+// `strings.commands`; the types refuse a command without a title.
+const DEFINITIONS = {
   'tab.new': { menu: 'file', keys: ['Mod-t'], run: ({ controller }) => void controller.newTab() },
   'tab.close': {
     menu: 'file',
@@ -172,7 +170,13 @@ export const COMMANDS = {
 } satisfies Record<string, Command>;
 
 /** The id of a command, such as `tab.new`. */
-export type CommandId = keyof typeof COMMANDS;
+export type CommandId = keyof typeof DEFINITIONS;
+
+/**
+ * Every command, in menu order. To add one, add an entry to the list above and
+ * its title in `strings.commands`; the types refuse a command without a title.
+ */
+export const COMMANDS: Readonly<Record<CommandId, Command>> = DEFINITIONS;
 
 /** Every command id, in menu order. */
 export const COMMAND_IDS = Object.keys(COMMANDS) as CommandId[];
