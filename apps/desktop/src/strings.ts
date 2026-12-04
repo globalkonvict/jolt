@@ -138,6 +138,38 @@ export const strings = {
     runFailed: (message: string) => `Could not run: ${message}`,
     noRuntime:
       'No JavaScript runtime found. Install Node.js 22.12 or newer, Bun 1.2 or newer, or Deno 2.0 or newer, then restart.',
+    /** Status-line item when a Deno tab runs with some permissions turned off (ADR 0024). */
+    limited: 'Limited permissions',
+    /** Its title: what is off, and what a click does. */
+    limitedTitle: (off: string[]) =>
+      `Deno may not: ${off.join(', ')}. Click to change this in Settings.`,
+  },
+  compare: {
+    /** What the sheet says before the list. */
+    lead: 'Run this tab on up to three runtimes side by side. Lines where they disagree are marked.',
+    /** The tab's own runtime in the list; it cannot be unticked. */
+    own: (runtime: string) => `${runtime}, this tab’s runtime`,
+    onlyOne:
+      'Only one runtime is installed. Install Bun, Deno or another Node.js to compare, then scan again in Settings.',
+    /** Shown once two runtimes are ticked besides the tab's own. */
+    full: 'Three runtimes at most.',
+    start: 'Compare',
+    /** The compare bar's label, in label caps. */
+    bar: 'Compare',
+    /** The compare bar's count of lines that differ. */
+    differ: (count: number) =>
+      count === 0 ? 'No differences' : count === 1 ? '1 line differs' : `${count} lines differ`,
+    /** The compare bar while a runtime is still running. */
+    waiting: 'Running…',
+    stop: 'Stop comparing',
+    /** One runtime's column head. */
+    head: (name: string, version: string) => `${name} ${version}`,
+    /** The tab's own result row's accessible name while comparing. */
+    rowLabel: (line: number, cells: string[], differs: boolean) =>
+      `Line ${line}: ${cells.join('; ')}${differs ? '. The runtimes differ' : ''}`,
+    /** One runtime's value inside {@link rowLabel}. */
+    cell: (runtime: string, text: string | null) => `${runtime} ${text ?? 'nothing'}`,
+    removed: 'A runtime this tab compared is no longer found, so the comparison now leaves it out.',
   },
   editor: {
     label: 'Code editor',
@@ -183,6 +215,8 @@ export const strings = {
     'run.stop': 'Stop',
     'run.logpoint': 'Add or remove a logpoint on this line',
     'run.toggleMode': 'Switch between live and manual',
+    'run.compare': 'Compare runtimes…',
+    'run.stopCompare': 'Stop comparing runtimes',
     'env.tab': 'Environment variables for this tab…',
     'env.global': 'Environment variables for every tab…',
     'packages.installMissing': 'Install missing packages',

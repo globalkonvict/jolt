@@ -8,11 +8,11 @@
 // Talks to: the controller.
 
 import { FolderOpen } from 'lucide-react';
-import type { Settings } from '../settings/registry';
+import { DENO_PERMISSIONS, type Settings } from '../settings/registry';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
 import type { TabRun } from '../state/run';
-import { runtimeOf } from '../state/session';
+import { comparedRuntimes, runtimeOf } from '../state/session';
 import { useStore } from '../state/store';
 import { MOD_KEY, strings } from '../strings';
 import styles from './StatusLine.module.css';
@@ -57,6 +57,14 @@ export function StatusLine({ tab }: StatusLineProps) {
   const runtime = useStore(controller.app, (s) => runtimeOf(s.runtimes, tab));
   const run = useStore(controller.runs, (all) => all[tab.id]);
   const status = statusOf(run, mode);
+  const deno = useStore(controller.app, (s) =>
+    comparedRuntimes(s.runtimes, tab).some((r) => r.id === 'deno'),
+  );
+  const values = useStore(controller.settings, (s) => s);
+  const off = deno ? DENO_PERMISSIONS.filter((id) => !values[id]) : [];
+  const limitedTitle = strings.status.limitedTitle(
+    off.map((id) => strings.settings.items[id].label.replace(/^Deno may /, '')),
+  );
 
   return (
     <footer className={styles.status}>
@@ -86,6 +94,20 @@ export function StatusLine({ tab }: StatusLineProps) {
       {runtime && (
         <span className={styles.item}>
           {runtime.name} {runtime.version.major}.{runtime.version.minor}.{runtime.version.patch}
+        </span>
+      )}
+      {off.length > 0 && (
+        <span className={styles.item}>
+          <button
+            type="button"
+            className={styles.itemButton}
+            // The visible words first, so speech matches the screen (WCAG 2.5.3).
+            aria-label={`${strings.status.limited}. ${limitedTitle}`}
+            title={limitedTitle}
+            onClick={() => controller.showScreen('settings', 'deno')}
+          >
+            {strings.status.limited}
+          </button>
         </span>
       )}
       <span className={styles.item}>

@@ -14,14 +14,30 @@ import { strings } from '../strings';
 import { createPackageActions, type PackageActions } from './packages';
 import { markStale, remap, type TabRun } from './run';
 import { createRunLoop } from './runLoop';
-import { CODE_EXTENSION, freeName, newTab, type Session, type Tab } from './session';
+import {
+  CODE_EXTENSION,
+  compareKey,
+  freeName,
+  MAX_COMPARED,
+  newTab,
+  runtimeOf,
+  type Session,
+  type Tab,
+} from './session';
 import { createStore, type Store } from './store';
 
 export { REVEAL_AFTER_MS } from './runLoop';
 export type { Tab } from './session';
 
 /** A floating sheet: at most one is open. */
-export type SheetKind = 'palette' | 'shortcuts' | 'snippets' | 'saveSnippet' | 'env' | 'globalEnv';
+export type SheetKind =
+  | 'palette'
+  | 'shortcuts'
+  | 'snippets'
+  | 'saveSnippet'
+  | 'env'
+  | 'globalEnv'
+  | 'compare';
 
 /** An automatic package install waits this long after the code last changed. */
 export const AUTO_INSTALL_AFTER_MS = 2000;
@@ -56,6 +72,8 @@ export interface AppState {
   info: string | null;
   /** The tab whose name is being edited in the strip, or null. */
   renaming: string | null;
+  /** What the settings search holds when Settings opens, such as `deno`. */
+  settingsQuery: string;
 }
 
 /** The functions and stores components use. */
@@ -87,6 +105,8 @@ export interface Controller {
   expand(tabId: string, handle: number): void;
   /** Picks a tab's runtime by the path of one detected install, and runs it again. */
   setRuntime(tabId: string, path: string): void;
+  /** Runs the tab on these other runtimes too, side by side (ADR 0024); empty stops comparing. */
+  setCompare(tabId: string, paths: string[]): void;
   /** Switches between live and manual mode; switching to live runs code edited since the last run. */
   setMode(mode: 'live' | 'manual'): void;
   /** Changes one setting. */
@@ -99,8 +119,11 @@ export interface Controller {
   showPanel(panel?: AppState['panel']): void;
   /** Opens a sheet, or closes the open one with null. */
   openSheet(sheet: SheetKind | null): void;
-  /** Shows the settings page, or goes back to the code (onboarding while no runtime is found). */
-  showScreen(screen: AppState['screen']): void;
+  /**
+   * Shows the settings page, its search starting at `query`, or goes back to
+   * the code (onboarding while no runtime is found).
+   */
+  showScreen(screen: AppState['screen'], query?: string): void;
   /** Opens a new tab after the active one, shows it, and returns its id. */
   newTab(code?: string, filename?: string): string;
   /** Closes a tab; closing the last one leaves a fresh empty tab. */
@@ -155,6 +178,7 @@ export function createController(
     notice: null,
     info: null,
     renaming: null,
+    settingsQuery: '',
     ...session,
   });
   const runs = createStore<Record<string, TabRun>>({});
@@ -195,6 +219,9 @@ export function createController(
       : freeName(taken);
   };
   const closed: Tab[] = [];
+  /** Every backend key a tab runs under: its own, then one per compared runtime (ADR 0024). */
+  const keysOf = (t: Tab) => [t.id, ...t.compare.map((path) => compareKey(t.id, path))];
+  const dropRun = (key: string) => runs.update(({ [key]: _gone, ...rest }) => rest);
   const freshId = () => {
     const taken = new Set(app.get().tabs.map((t) => t.id));
     while (taken.has(`tab-${nextTab}`)) nextTab++;
@@ -225,24 +252,30 @@ export function createController(
       const preferred = preferredRuntime();
       const usable = (id: string | null) =>
         found.some((r) => r.id === id && r.support.status === 'supported');
+      const present = (path: string) =>
+        found.some((r) => r.path === path && r.support.status === 'supported');
+      const lostCompared = app.get().tabs.some((t) => !t.compare.every(present));
       app.update((s) => ({
         ...s,
-        tabs: s.tabs.map((t) =>
-          usable(t.runtimeId) ? t : { ...t, runtimeId: preferred, runtimePath: null },
-        ),
+        tabs: s.tabs.map((t) => ({
+          ...(usable(t.runtimeId) ? t : { ...t, runtimeId: preferred, runtimePath: null }),
+          compare: t.compare.filter(present),
+        })),
       }));
       if (preferred === null) app.update((s) => ({ ...s, notice: strings.status.noRuntime }));
-      else loop.run(app.get().activeId);
+      else loop.run(app.get().activeId, lostCompared ? strings.compare.removed : null);
     },
     edit(tabId, code) {
       updateTab(tabId, (t) => ({ ...t, code }));
       if (app.get().info !== null) app.update((s) => ({ ...s, info: null }));
       // Nothing will run until Run: the results on screen no longer match the code.
+      const edited = tab(tabId);
       if (live()) loop.schedule(tabId);
-      else loop.updateRun(tabId, markStale);
+      else for (const key of edited ? keysOf(edited) : []) loop.updateRun(key, markStale);
     },
     remapLines(tabId, mapLine) {
-      loop.updateRun(tabId, (r) => remap(r, mapLine));
+      const moved = tab(tabId);
+      for (const key of moved ? keysOf(moved) : []) loop.updateRun(key, (r) => remap(r, mapLine));
       updateTab(tabId, (t) => ({
         ...t,
         logpoints: t.logpoints.flatMap((l) => mapLine(l) ?? []),
@@ -256,7 +289,8 @@ export function createController(
     run: loop.run,
     stop(tabId) {
       loop.cancel(tabId);
-      void ipc.stop(tabId);
+      const stopped = tab(tabId);
+      for (const key of stopped ? keysOf(stopped) : [tabId]) void ipc.stop(key);
     },
     expand(tabId, handle) {
       const runId = runs.get()[tabId]?.shown?.runId;
@@ -267,6 +301,20 @@ export function createController(
       if (!chosen) return;
       updateTab(tabId, (t) => ({ ...t, runtimeId: chosen.id, runtimePath: chosen.path }));
       loop.run(tabId);
+    },
+    setCompare(tabId, paths) {
+      const before = tab(tabId);
+      if (!before) return;
+      const own = runtimeOf(app.get().runtimes, before)?.path;
+      const next = [...new Set(paths)].filter((p) => p !== own).slice(0, MAX_COMPARED - 1);
+      for (const path of before.compare) {
+        if (next.includes(path)) continue;
+        const key = compareKey(tabId, path);
+        void ipc.closeTab(key);
+        dropRun(key);
+      }
+      updateTab(tabId, (t) => ({ ...t, compare: next }));
+      if (next.length > 0) loop.run(tabId);
     },
     setMode(mode) {
       controller.setSetting('run.mode', mode);
@@ -301,11 +349,13 @@ export function createController(
     openSheet(sheet) {
       app.update((s) => (s.sheet === sheet ? s : { ...s, sheet }));
     },
-    showScreen(screen) {
+    showScreen(screen, query = '') {
       // Without a runtime the code window cannot run anything: "back to code" means onboarding.
       const none = app.get().runtimes?.every((r) => r.support.status !== 'supported') ?? false;
       const next = screen === 'workspace' && none ? 'onboarding' : screen;
-      app.update((s) => (s.screen === next ? s : { ...s, screen: next, sheet: null }));
+      app.update((s) =>
+        s.screen === next ? s : { ...s, screen: next, sheet: null, settingsQuery: query },
+      );
     },
     newTab(code = '', filename) {
       const id = freshId();
@@ -322,7 +372,7 @@ export function createController(
       const index = tabs.findIndex((t) => t.id === tabId);
       if (index < 0) return;
       loop.cancel(tabId);
-      void ipc.closeTab(tabId);
+      for (const key of keysOf(tabs[index])) void ipc.closeTab(key);
       if (tabs.length === 1) controller.newTab();
       app.update((s) => {
         const rest = s.tabs.filter((t) => t.id !== tabId);
@@ -331,7 +381,7 @@ export function createController(
         const selection = s.selection?.tab === tabId ? null : s.selection;
         return { ...s, tabs: rest, activeId: nextActive, selection };
       });
-      runs.update(({ [tabId]: _closed, ...rest }) => rest);
+      for (const key of keysOf(tabs[index])) dropRun(key);
       if (activeId === tabId) controller.activate(app.get().activeId);
       // Closing has no confirmation, so a stray Mod-W (Vim's delete-word on Ctrl-W) is undoable.
       closed.push(tabs[index]);

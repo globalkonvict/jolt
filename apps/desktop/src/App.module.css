@@ -13,6 +13,20 @@
   min-height: 0;
 }
 
+/* Comparing runtimes (ADR 0024): the results need room for two or three
+ * columns, and the compare bar takes the first line of both panes. */
+.workspace[data-columns] {
+  grid-template-rows: var(--code-line) minmax(0, 1fr);
+}
+
+.workspace[data-columns="2"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.workspace[data-columns="3"] {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
 .code {
   display: flex;
   flex-direction: column;

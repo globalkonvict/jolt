@@ -181,6 +181,15 @@ export function comparedRuntimes(runtimes: Installed[] | null, tab: Tab): Instal
 }
 
 /**
+ * A runtime's name and version as shown everywhere, such as `Node.js 26.9.0`.
+ * @param runtime a detected runtime
+ */
+export function runtimeName(runtime: Installed): string {
+  const { major, minor, patch } = runtime.version;
+  return `${runtime.name} ${major}.${minor}.${patch}`;
+}
+
+/**
  * The supported runtime a tab runs on: its chosen install, else the first of its kind.
  * @param runtimes what detection found, or null while scanning
  * @param tab the tab

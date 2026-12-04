@@ -124,6 +124,12 @@ const DEFINITIONS = {
     run: ({ controller }) =>
       controller.setMode(controller.settings.get()['run.mode'] === 'live' ? 'manual' : 'live'),
   },
+  'run.compare': { menu: 'run', run: ({ controller }) => controller.openSheet('compare') },
+  'run.stopCompare': {
+    menu: 'run',
+    enabled: ({ tab }) => tab.compare.length > 0,
+    run: ({ controller, tab }) => controller.setCompare(tab.id, []),
+  },
   'env.tab': {
     menu: 'run',
     keys: ['Mod-Shift-e'],

@@ -4,7 +4,8 @@
 // gives it a token, and feeds its events to `run.ts`, which decides what is
 // shown. A run asked for while another is still being prepared (reading a
 // `.env` file) wins: the older one is never sent, so it cannot stop the newer
-// one in the backend.
+// one in the backend. A tab comparing runtimes is sent once per runtime, each
+// under its own key, with one token (ADR 0024).
 // Talks to: `ipc` (the backend), `run.ts` (result rules), the stores.
 
 import type { Event } from '@jolt/protocol';
@@ -16,7 +17,7 @@ import type { Settings } from '../settings/registry';
 import { strings } from '../strings';
 import type { AppState } from './controller';
 import { apply, begin, emptyTab, failed, reveal, started, type TabRun } from './run';
-import { runtimeOf, type Tab } from './session';
+import { comparedRuntimes, compareKey, type Tab } from './session';
 import type { Store } from './store';
 
 /** A pending run stays off screen at most this long, then shows what it has so far. */
@@ -26,8 +27,8 @@ const BATCH_MS = 8;
 
 /** Starting, scheduling and stopping runs. */
 export interface RunLoop {
-  /** Runs a tab now. */
-  run(tabId: string): void;
+  /** Runs a tab now; `note` is a notice to show once it starts, as a run clears older ones. */
+  run(tabId: string, note?: string | null): void;
   /** Runs a tab after the live-mode pause, unless it is edited again first. */
   schedule(tabId: string): void;
   /** Drops a scheduled run. */
@@ -63,13 +64,19 @@ export function createRunLoop(
       return after === before ? all : { ...all, [id]: after };
     });
 
+  /**
+   * Sends one run: the tab's own (`key` is the tab id) or one compared runtime's.
+   * Only the tab's own run reports notices and missing packages.
+   */
   function send(
     tab: Tab,
+    key: string,
     token: number,
     runtime: { id: string; path: string },
     env: EnvVars,
     warning: string | null = null,
   ) {
+    const own = key === tab.id;
     const values = settings.get();
     let batch: Event[] = [];
     let scheduled = false;
@@ -77,7 +84,7 @@ export function createRunLoop(
       const events = batch;
       batch = [];
       scheduled = false;
-      updateRun(tab.id, (r) => apply(r, token, events));
+      updateRun(key, (r) => apply(r, token, events));
     };
     const onEvent = (event: Event) => {
       batch.push(event);
@@ -87,7 +94,7 @@ export function createRunLoop(
       }
     };
     const spec: RunSpec = {
-      tab: tab.id,
+      tab: key,
       code: tab.code,
       filename: tab.filename,
       folder: tab.folder,
@@ -111,13 +118,14 @@ export function createRunLoop(
     };
     ipc.run(spec, onEvent).then(
       (start) => {
-        updateRun(tab.id, (r) => started(r, token, start));
+        updateRun(key, (r) => started(r, token, start));
+        if (!own) return;
         notice(warning);
         if (start.status === 'started' && start.missingPackages.length > 0) {
           onMissing(tab.id, start.missingPackages);
         }
       },
-      (error: unknown) => fail(tab.id, token, error),
+      (error: unknown) => fail(key, token, error),
     );
   }
 
@@ -130,22 +138,31 @@ export function createRunLoop(
     );
   }
 
-  function run(tabId: string) {
+  function run(tabId: string, note: string | null = null) {
     clearTimeout(debounce.get(tabId));
     const state = app.get();
     const tab = state.tabs.find((t) => t.id === tabId);
-    const runtime = tab && runtimeOf(state.runtimes, tab);
-    if (!tab || !runtime) {
+    const runtimes = tab ? comparedRuntimes(state.runtimes, tab) : [];
+    if (!tab || runtimes.length === 0) {
       if (state.runtimes !== null) notice(strings.status.noRuntime);
       return;
     }
     const token = nextToken++;
     latest.set(tabId, token);
-    updateRun(tabId, (r) => begin(r, token));
-    setTimeout(() => updateRun(tabId, (r) => reveal(r, token)), REVEAL_AFTER_MS);
+    const targets = runtimes.map((runtime, index) => ({
+      key: index === 0 ? tab.id : compareKey(tab.id, runtime.path),
+      runtime,
+    }));
+    for (const { key } of targets) {
+      updateRun(key, (r) => begin(r, token));
+      setTimeout(() => updateRun(key, (r) => reveal(r, token)), REVEAL_AFTER_MS);
+    }
+    const sendAll = (env: EnvVars, warning: string | null = null) => {
+      for (const { key, runtime } of targets) send(tab, key, token, runtime, env, warning);
+    };
     const envFile = tab.envFile;
     if (envFile === null) {
-      send(tab, token, runtime, mergeEnv(state.globalEnv, tab.env));
+      sendAll(mergeEnv(state.globalEnv, tab.env), note);
       return;
     }
     ipc.readEnvFile(envFile).then(
@@ -154,11 +171,13 @@ export function createRunLoop(
         const file = parseDotenv(text);
         const skipped =
           file.badLines.length > 0 ? strings.env.fileBadLines(envFile, file.badLines) : null;
-        send(tab, token, runtime, mergeEnv(state.globalEnv, file.vars, tab.env), skipped);
+        const notes = [note, skipped].filter((n) => n !== null);
+        sendAll(mergeEnv(state.globalEnv, file.vars, tab.env), notes.join(' ') || null);
       },
       (error: unknown) => {
         if (latest.get(tabId) !== token) return;
-        fail(tabId, token, new Error(strings.env.fileFailed(envFile, String(error))));
+        const failure = new Error(strings.env.fileFailed(envFile, String(error)));
+        for (const { key } of targets) fail(key, token, failure);
       },
     );
   }

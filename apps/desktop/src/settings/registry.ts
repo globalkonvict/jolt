@@ -134,6 +134,18 @@ export const SETTINGS = {
   'advanced.snippetsFolder': { section: 'advanced', kind: 'text', default: '' },
 } as const satisfies Record<string, SettingDef>;
 
+/** Deno's permission switches, in the order `RunSpec.permissions` lists them (ADR 0024). */
+export const DENO_PERMISSIONS = [
+  'runtimes.denoRead',
+  'runtimes.denoWrite',
+  'runtimes.denoNet',
+  'runtimes.denoEnv',
+  'runtimes.denoRun',
+  'runtimes.denoSys',
+  'runtimes.denoFfi',
+  'runtimes.denoImport',
+] as const satisfies readonly (keyof typeof SETTINGS)[];
+
 /** The id of a setting, such as `editor.fontSize`. */
 export type SettingId = keyof typeof SETTINGS;
 

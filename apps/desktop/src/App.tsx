@@ -14,8 +14,10 @@ import { TopStrip } from './chrome/TopStrip';
 import { useCommands } from './commands/useCommands';
 import { Editor } from './editor/Editor';
 import { Onboarding } from './onboarding/Onboarding';
+import { CompareBar } from './results/CompareBar';
 import { ResultsColumn } from './results/ResultsColumn';
 import { errorLines as errorLinesOf } from './results/rows';
+import { useComparison } from './results/useComparison';
 import { SettingsPage } from './settings/SettingsPage';
 import { Sheets } from './sheets/Sheets';
 import { useController } from './state/context';
@@ -38,6 +40,7 @@ export function App({ themes }: AppProps) {
   const [view, setView] = useState<EditorView | null>(null);
   const [geometry, setGeometry] = useState(0);
   const onGeometry = useCallback(() => setGeometry((n) => n + 1), []);
+  const compared = useComparison(tab);
   const errorLines = useMemo(() => errorLinesOf(run), [run]);
 
   const context = useMemo(() => (tab ? { controller, tab, view } : null), [controller, tab, view]);
@@ -57,7 +60,8 @@ export function App({ themes }: AppProps) {
       {screen === 'settings' && <SettingsPage themes={themes} />}
       {/* Hidden, not removed, under settings: the editor keeps its undo history. */}
       <div className={styles.code} hidden={screen !== 'workspace'}>
-        <main className={styles.workspace}>
+        <main className={styles.workspace} data-columns={compared?.runtimes.length}>
+          {compared && <CompareBar tab={tab} compared={compared} />}
           <Editor
             // A new name can switch between TypeScript and JavaScript, so the editor starts again.
             key={`${tab.id}\n${tab.filename}`}
@@ -66,7 +70,7 @@ export function App({ themes }: AppProps) {
             onView={setView}
             onGeometry={onGeometry}
           />
-          <ResultsColumn tab={tab} view={view} geometry={geometry} />
+          <ResultsColumn tab={tab} view={view} geometry={geometry} compared={compared} />
         </main>
         <BottomPanel tab={tab} view={view} />
       </div>

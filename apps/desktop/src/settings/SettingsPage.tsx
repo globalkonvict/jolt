@@ -29,7 +29,7 @@ export interface SettingsPageProps {
 /** The settings page. */
 export function SettingsPage({ themes }: SettingsPageProps) {
   const controller = useController();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => controller.app.get().settingsQuery);
   const [paths, setPaths] = useState<{ data: string; themes: string } | null>(null);
   const search = useRef<HTMLInputElement>(null);
 

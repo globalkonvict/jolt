@@ -87,6 +87,44 @@
   display: none;
 }
 
+/* Runtime compare (ADR 0024): one column per runtime, hairlines between.
+ * Where the runtimes agree every column recedes and where they disagree the
+ * line takes the warning ground, so differences are found without reading. */
+.item[data-compare] {
+  display: grid;
+}
+
+.cell {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 var(--space-3);
+  border-left: var(--hairline) solid var(--color-rule);
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell[data-kind="error"] {
+  color: var(--color-error);
+}
+
+.cell[data-kind="console"] {
+  color: var(--color-ink-muted);
+}
+
+.cell[data-kind="warning"] {
+  color: var(--color-warning);
+}
+
+.item[data-differs] {
+  background: var(--color-warning-ground);
+}
+
+.item[data-agrees] .cell,
+.item[data-agrees] .row:not([data-kind="error"]) {
+  color: var(--color-ink-muted);
+}
+
 /* The result open in the inspector: plum selection with a plum outline, as
  * DESIGN.md gives plum to selection; the outline keeps 3:1 against the ground. */
 .item .row[aria-current="true"] {
