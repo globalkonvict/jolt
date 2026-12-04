@@ -41,7 +41,7 @@ User code that prints JSON shaped like an event, the `0x1E` byte, or a made-up n
 1. Jolt starts a runner: `node harness.mjs` (or the Bun or Deno equivalent) with `JOLT_FRAME_NONCE` set. The harness sends `ready`. Runners are started ahead of time so a run does not wait for the runtime to boot.
 2. Jolt writes the instrumented module to a temporary file and sends a `run` command.
 3. The harness sends `runStarted`, imports the module, and streams `value`, `console` and `error` events while it runs.
-4. When the module has finished, including top-level `await` and any reported promises, the harness sends `finished`.
+4. When the module has finished evaluating, including top-level `await`, the harness sends `finished`. Promises that settle later, timers and late console output can still send events after it.
 5. The process stays alive so the UI can ask for more of a truncated value (`expand` → `expanded`), and so timers can keep reporting. Each runner runs **one** module; the next run uses a fresh runner, so no state leaks between runs.
 6. Jolt kills the process when a newer run starts, when the user presses Stop, on timeout, on output flood, or when the tab closes. It then sends `stopped` with the reason.
 
@@ -103,11 +103,11 @@ Example `value` event:
 Values are serialized in the harness as a `Preview`, tagged by `kind`. Serialization is depth-limited, cycle-safe and size-capped:
 
 - Numbers and BigInts are strings, so `NaN`, `Infinity`, `-0` and large integers survive JSON.
-- Long strings are cut short; `length` keeps the full length.
+- Long strings are cut short; `length` keeps the full length. All the values in one event (for example every argument of one `console.log`) share one budget of 2,000 values and 100,000 characters, so an event always fits within the supervisor's 1 MiB line limit.
 - Arrays, objects, maps and sets show their first items. When items were left out, the preview has a `handle`; a container beyond the depth limit becomes `{"kind":"truncated","summary":"Object","handle":7}`.
 - A value that refers back to one being printed becomes `{"kind":"circular"}`.
 - Getters are not called; they show as `{"kind":"getter"}`.
-- A promise reported at top level is awaited, so its preview is settled.
+- A reported promise is sent as `pending` at once, then sent again with the same `line`, `column` and `iteration` when it settles; the later value replaces the earlier one. A promise nested inside another value shows as `pending`, because JavaScript cannot read a promise's state synchronously.
 
 ```json
 {

@@ -12,7 +12,11 @@ name = "jolt"
 path = "src/main.rs"
 
 [dependencies]
+# Ctrl+C must kill the runner's process group, which the terminal cannot reach (ADR 0016).
+ctrlc = { version = "3.5", features = ["termination"] }
 jolt-core.workspace = true
+jolt-transform.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

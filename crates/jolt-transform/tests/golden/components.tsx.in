@@ -1,0 +1,16 @@
+// A little JSX with types, as people write it to try a component.
+type Props = { name: string; count?: number };
+
+function Greeting({ name, count = 1 }: Props) {
+  const label = `${name} x${count}`; //?
+  console.debug('render', label);
+  return (
+    <p className="greeting">
+      Hello, {label}!
+    </p>
+  );
+}
+
+const element = <Greeting name="Ada" count={2} />;
+element.props;
+<></>;

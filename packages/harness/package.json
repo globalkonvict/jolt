@@ -1,0 +1,19 @@
+{
+  "name": "@jolt/harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The zero-dependency program Jolt starts inside Node.js, Bun or Deno to run instrumented code and report results.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "harness.mjs",
+    "preview.mjs"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "@jolt/protocol": "workspace:*"
+  }
+}
