@@ -88,3 +88,15 @@ test('the console prints console.table and groups', async ({ page }) => {
   await totals.click();
   await expect(panel).not.toContainText('people 3');
 });
+
+test('the inspected line stays in view when the inspector opens over it', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await open(page, 'viewers');
+  await inspect(page, 18);
+  const scroller = await page.locator('.cm-scroller').boundingBox();
+  const number = page.locator('.cm-lineNumbers .cm-gutterElement').getByText('18', { exact: true });
+  await expect(async () => {
+    const box = await number.boundingBox();
+    expect(box && scroller && box.y + box.height <= scroller.y + scroller.height).toBe(true);
+  }).toPass({ timeout: 2_000 });
+});

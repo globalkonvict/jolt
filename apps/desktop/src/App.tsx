@@ -5,7 +5,7 @@
 // view to the results column and console, which need its line geometry.
 // Talks to: the controller and every surface component.
 
-import type { EditorView } from '@codemirror/view';
+import { EditorView } from '@codemirror/view';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import styles from './App.module.css';
 import { BottomPanel } from './chrome/BottomPanel';
@@ -37,6 +37,7 @@ export function App({ themes }: AppProps) {
   const kind = useStore(controller.app, (s) => s.ipcKind);
   const screen = useStore(controller.app, (s) => s.screen);
   const sheet = useStore(controller.app, (s) => s.sheet);
+  const selection = useStore(controller.app, (s) => s.selection);
   const run = useStore(controller.runs, (all) => (tab ? all[tab.id] : undefined));
   const [view, setView] = useState<EditorView | null>(null);
   const [geometry, setGeometry] = useState(0);
@@ -55,6 +56,13 @@ export function App({ themes }: AppProps) {
     const lost = document.activeElement === null || document.activeElement === document.body;
     if (screen === 'workspace' && sheet === null && lost) view?.focus();
   }, [screen, view, sheet, comparing]);
+
+  // Opening the inspector can cover the inspected line on a short window; bring it back into view.
+  useEffect(() => {
+    if (!view || selection === null || selection.tab !== tab?.id) return;
+    const line = view.state.doc.line(Math.min(selection.line, view.state.doc.lines));
+    view.dispatch({ effects: EditorView.scrollIntoView(line.from, { y: 'nearest' }) });
+  }, [view, selection, tab?.id]);
 
   if (!tab) return null;
   if (screen === 'onboarding') return <Onboarding />;
