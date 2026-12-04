@@ -4,9 +4,12 @@
 // Talks to: Vitest (setupFiles in vite.config.ts).
 
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 
 afterEach(cleanup);
+
+// jsdom has no Tauri; the fake backend says it is the desktop app, which builds the native menu.
+vi.mock('../commands/menu', () => ({ buildMenu: async () => {} }));
 
 // jsdom has no layout, so CodeMirror's measuring calls need stand-ins.
 if (!document.createRange().getClientRects) {

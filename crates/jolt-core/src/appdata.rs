@@ -16,9 +16,15 @@ use std::path::{Path, PathBuf};
 use ts_rs::TS;
 
 /// The files the frontend may load and save by name.
-pub const APP_FILES: [&str; 3] = ["settings.json", "session.json", "env.json"];
+/// `session.unreadable.json` keeps a session.json that could not be fully restored.
+pub const APP_FILES: [&str; 4] = [
+    "settings.json",
+    "session.json",
+    "env.json",
+    "session.unreadable.json",
+];
 /// The ones that can hold environment values, so only the user may read them.
-const PRIVATE_FILES: [&str; 2] = ["session.json", "env.json"];
+const PRIVATE_FILES: [&str; 3] = ["session.json", "env.json", "session.unreadable.json"];
 /// Theme files larger than this are skipped: a theme is a few hundred tokens.
 const MAX_THEME_BYTES: u64 = 256 * 1024;
 
@@ -256,8 +262,9 @@ mod tests {
     fn files_that_can_hold_secrets_are_private() {
         use std::os::unix::fs::PermissionsExt;
         let (data, root) = data();
-        data.save("env.json", "[]").unwrap();
-        data.save("session.json", "{}").unwrap();
+        for name in PRIVATE_FILES {
+            data.save(name, "{}").unwrap();
+        }
         for name in PRIVATE_FILES {
             let mode = fs::metadata(data.root().join(name))
                 .unwrap()

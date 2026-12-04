@@ -52,6 +52,11 @@ export const COMMANDS = {
     keys: ['Mod-w'],
     run: ({ controller, tab }) => controller.closeTab(tab.id),
   },
+  'tab.reopen': {
+    menu: 'file',
+    keys: ['Mod-Shift-t'],
+    run: ({ controller }) => controller.reopenTab(),
+  },
   'tab.rename': {
     menu: 'file',
     keys: ['F2'],
@@ -182,9 +187,15 @@ async function save(controller: Controller, tab: Tab, view: EditorView | null) {
   if (controller.settings.get()['format.onSave']) await formatInto(controller, tab, view);
 }
 
-/** Replaces the editor's text with the formatted code as one undoable change. */
+/**
+ * Replaces the editor's text with the formatted code as one undoable change.
+ * A project formatter can take a second; anything typed meanwhile wins over its result.
+ */
 async function formatInto(controller: Controller, tab: Tab, view: EditorView | null) {
+  const before = view?.state.doc.toString();
   const formatted = await controller.formatCode(tab.id);
-  if (formatted === null || view === null || formatted === view.state.doc.toString()) return;
+  if (formatted === null || view === null) return;
+  const now = view.state.doc.toString();
+  if (now !== before || formatted === now) return;
   view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: formatted } });
 }

@@ -326,8 +326,15 @@ impl Session {
         }
     }
 
-    /// Stops every tab. Call on app exit, where destructors may not run.
+    /// Stops every tab and deletes the run folder. Call on app exit only.
     pub fn shutdown(&mut self) {
+        self.stop_runners();
+        // Tauri exits without running destructors, so `RunDir`'s own clean-up never runs.
+        let _ = std::fs::remove_dir_all(self.dir.path());
+    }
+
+    /// Ends every tab's runner; the next run of a tab starts a new one.
+    pub fn stop_runners(&mut self) {
         let tabs: Vec<String> = self.tabs.keys().cloned().collect();
         tabs.iter().for_each(|tab| self.close_tab(tab));
     }
@@ -526,6 +533,20 @@ mod tests {
             let error = session.launch(&spec(id, path)).unwrap_err();
             assert!(error.to_string().contains("Scan for runtimes again"));
         }
+    }
+
+    #[test]
+    fn shutdown_deletes_the_run_folder() {
+        let mut session = Session::new(vec![fake_node()], test_packages()).unwrap();
+        let dir = session.dir.path().to_path_buf();
+        assert!(dir.is_dir());
+        session.stop_runners();
+        assert!(
+            dir.is_dir(),
+            "stopping runners keeps the folder for the next run"
+        );
+        session.shutdown();
+        assert!(!dir.exists());
     }
 
     #[test]

@@ -62,7 +62,7 @@ Settings are kept in `settings.json` in the app data folder (the settings page s
 
 | Key                    | Value             | Default | What it does                                                                                                                                       |
 | ---------------------- | ----------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages.autoInstall` | `true` or `false` | `false` | Install missing packages automatically. Otherwise you are asked first.                                                                             |
+| `packages.autoInstall` | `true` or `false` | `false` | Install missing packages automatically. Once the code has not changed for two seconds. Otherwise you are asked first.                              |
 | `packages.runScripts`  | `true` or `false` | `false` | Let packages run install scripts. Install scripts run with your permissions and can do anything you can. Leave this off unless a package needs it. |
 
 ## Advanced

@@ -123,7 +123,13 @@ pub fn cancel_install(app: State<'_, App>) {
 
 /// Deletes a Node.js that Jolt installed. Refuses anything else.
 #[tauri::command(async)]
-pub fn remove_managed(path: String, folders: State<'_, Folders>) -> Result<(), String> {
+pub fn remove_managed(
+    path: String,
+    folders: State<'_, Folders>,
+    app: State<'_, App>,
+) -> Result<(), String> {
+    // Windows cannot delete a running node.exe, and every tab keeps a runner warm.
+    app.session().stop_runners();
     managed::remove(folders.data.root(), Path::new(&path)).map_err(|e| e.to_string())
 }
 

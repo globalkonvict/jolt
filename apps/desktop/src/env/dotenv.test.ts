@@ -14,6 +14,7 @@ describe('parseDotenv', () => {
       'DOUBLE="line one\\nsays \\"hi\\""',
       'EMPTY=',
       'HASH=a#b',
+      'WIN="x" # see C:\\temp',
     ].join('\n');
     expect(parseDotenv(text)).toEqual({
       vars: [
@@ -23,6 +24,7 @@ describe('parseDotenv', () => {
         ['DOUBLE', 'line one\nsays "hi"'],
         ['EMPTY', ''],
         ['HASH', 'a#b'],
+        ['WIN', 'x'],
       ],
       badLines: [],
     });

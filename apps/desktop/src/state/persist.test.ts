@@ -27,6 +27,23 @@ describe('persist', () => {
     expect(stored.notice).toBe(strings.settings.invalid(['editor.tabWidth']));
   });
 
+  it('keeps a session.json it cannot fully restore before anything replaces it', async () => {
+    const storage = memoryStorage();
+    const text = '{"activeId": "a", "tabs": [{"id": "a", "filename": "a.ts", "code": "1"},]}';
+    storage.setItem('jolt-file:session.json', text);
+    const stored = await loadStored(fakeIpc({ storage }));
+    expect(stored.session).toBeNull();
+    expect(stored.notice).toBe(strings.tabs.sessionKept);
+    expect(storage.getItem('jolt-file:session.unreadable.json')).toBe(text);
+    // One good tab and one broken one: the good one comes back, the file is still kept.
+    const partly = JSON.stringify({ tabs: [newTab('a', 'a.ts', '1'), { id: 'b' }] });
+    storage.setItem('jolt-file:session.json', partly);
+    expect((await loadStored(fakeIpc({ storage }))).session?.tabs).toHaveLength(1);
+    expect(storage.getItem('jolt-file:session.unreadable.json')).toBe(partly);
+    storage.setItem('jolt-file:session.json', JSON.stringify({ tabs: [newTab('a', 'a.ts')] }));
+    expect((await loadStored(fakeIpc({ storage }))).notice).toBeNull();
+  });
+
   it('saves each file once after a pause, and only when its state changed', async () => {
     const storage = memoryStorage();
     const ipc = fakeIpc({ storage });

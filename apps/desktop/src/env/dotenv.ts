@@ -42,20 +42,14 @@ export function parseDotenv(text: string): ParsedEnv {
 function unquote(raw: string): string | null {
   const quote = raw[0];
   if (quote === "'" || quote === '"') {
-    const end = raw.indexOf(quote, 1 + (quote === '"' ? skipEscapes(raw) : 0));
-    if (end < 0 || !/^\s*(#.*)?$/.test(raw.slice(end + 1))) return null;
-    const inner = raw.slice(1, end);
+    // A double-quoted value ends at the first quote that is not escaped.
+    const match = (quote === '"' ? /^"((?:\\.|[^"\\])*)"(.*)$/ : /^'([^']*)'(.*)$/).exec(raw);
+    if (!match || !/^\s*(#.*)?$/.test(match[2])) return null;
+    const inner = match[1];
     return quote === "'" ? inner : inner.replace(/\\([n"\\])/g, (_, c) => (c === 'n' ? '\n' : c));
   }
   // Unquoted: a ` #` starts a comment.
   return raw.replace(/\s+#.*$/, '');
-}
-
-/** How far into a double-quoted value its escaped quotes reach, so `indexOf` skips them. */
-function skipEscapes(raw: string): number {
-  let last = 0;
-  for (const match of raw.matchAll(/\\./g)) last = (match.index ?? 0) + 1;
-  return last;
 }
 
 /**

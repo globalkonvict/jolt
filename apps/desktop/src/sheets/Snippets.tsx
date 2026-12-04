@@ -70,7 +70,7 @@ export function Snippets({ context }: { context: CommandContext }) {
         role="combobox"
         aria-expanded={shown.length > 0}
         aria-controls={shown.length > 0 ? 'snippet-list' : undefined}
-        aria-activedescendant={current ? `snippet-${current.name}` : undefined}
+        aria-activedescendant={current ? `snippet-${shown.indexOf(current)}` : undefined}
         aria-label={strings.snippets.search}
         placeholder={strings.snippets.search}
         // biome-ignore lint/a11y/noAutofocus: the sheet opens to be searched.
@@ -102,16 +102,17 @@ export function Snippets({ context }: { context: CommandContext }) {
             aria-label={strings.snippets.title}
             className={sheet.list}
           >
-            {shown.map((snippet) => (
+            {/* Ids by position: a snippet name may contain a space, which an id may not. */}
+            {shown.map((snippet, index) => (
               // biome-ignore lint/a11y/useKeyWithClickEvents: options are chosen from the combobox's keys (APG pattern).
               <div
                 key={snippet.name}
-                id={`snippet-${snippet.name}`}
+                id={`snippet-${index}`}
                 role="option"
                 tabIndex={-1}
                 aria-selected={snippet === current}
                 className={`${sheet.row} ${styles.name}`}
-                onClick={() => setActive(shown.indexOf(snippet))}
+                onClick={() => setActive(index)}
                 onDoubleClick={() => open(snippet)}
               >
                 <span className={sheet.rowTitle}>{snippet.name}</span>

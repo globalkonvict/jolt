@@ -6,15 +6,16 @@ Every command is also in the command palette (Cmd+Shift+P or Ctrl+Shift+P). The 
 
 ## File
 
-| Command          | macOS | Windows and Linux |
-| ---------------- | ----- | ----------------- |
-| New tab          | `⌘T`  | `Ctrl+T`          |
-| Close tab        | `⌘W`  | `Ctrl+W`          |
-| Rename tab       | `F2`  | `F2`              |
-| Open folder…     | `⌘O`  | `Ctrl+O`          |
-| Save             | `⌘S`  | `Ctrl+S`          |
-| Save as snippet… | `⇧⌘S` | `Ctrl+Shift+S`    |
-| Snippets…        | `⇧⌘O` | `Ctrl+Shift+O`    |
+| Command           | macOS | Windows and Linux |
+| ----------------- | ----- | ----------------- |
+| New tab           | `⌘T`  | `Ctrl+T`          |
+| Close tab         | `⌘W`  | `Ctrl+W`          |
+| Reopen closed tab | `⇧⌘T` | `Ctrl+Shift+T`    |
+| Rename tab        | `F2`  | `F2`              |
+| Open folder…      | `⌘O`  | `Ctrl+O`          |
+| Save              | `⌘S`  | `Ctrl+S`          |
+| Save as snippet…  | `⇧⌘S` | `Ctrl+Shift+S`    |
+| Snippets…         | `⇧⌘O` | `Ctrl+Shift+O`    |
 
 ## Edit
 

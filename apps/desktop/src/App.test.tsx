@@ -123,7 +123,7 @@ describe('App', () => {
     expect(ipc.runs).toHaveLength(3);
     await user.selectOptions(
       screen.getByRole('combobox', { name: strings.strip.runtimeLabel }),
-      'deno',
+      '/usr/bin/deno',
     );
     expect(ipc.runs.at(-1)?.spec.runtime).toBe('deno');
     await user.click(screen.getByRole('radio', { name: strings.strip.manual }));

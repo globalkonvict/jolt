@@ -13,8 +13,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use ts_rs::TS;
 
-/// Extensions a snippet may have.
-const EXTENSIONS: [&str; 6] = ["ts", "tsx", "js", "jsx", "mjs", "mts"];
+/// Extensions a snippet may have; also the import dialog's filter.
+pub const EXTENSIONS: [&str; 6] = ["ts", "tsx", "js", "jsx", "mjs", "mts"];
 /// Files larger than this are listed without their text: a snippet is short.
 const MAX_TEXT_BYTES: u64 = 256 * 1024;
 
@@ -80,6 +80,12 @@ pub fn import(folder: &Path, source: &Path) -> Result<String, FileError> {
 /// Copies the snippet `name` to `destination`, a path the user chose.
 pub fn export(folder: &Path, name: &str, destination: &Path) -> Result<(), FileError> {
     let path = path_of(folder, name)?;
+    // Copying a file onto itself empties it, so choosing the snippet's own file is a no-op.
+    if let (Ok(from), Ok(to)) = (fs::canonicalize(&path), fs::canonicalize(destination))
+        && from == to
+    {
+        return Ok(());
+    }
     fs::copy(&path, destination).map_err(io_error(destination))?;
     Ok(())
 }
@@ -185,6 +191,9 @@ mod tests {
         let copy = outside.join("copy.ts");
         export(&dir, "tool-2.ts", &copy).unwrap();
         assert_eq!(fs::read_to_string(copy).unwrap(), "new");
+        // The save dialog can pick the snippet's own file; it must keep its text.
+        export(&dir, "tool-2.ts", &dir.join("tool-2.ts")).unwrap();
+        assert_eq!(fs::read_to_string(dir.join("tool-2.ts")).unwrap(), "new");
         fs::remove_dir_all(dir).unwrap();
         fs::remove_dir_all(outside).unwrap();
     }

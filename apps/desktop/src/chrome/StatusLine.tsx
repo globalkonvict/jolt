@@ -12,6 +12,7 @@ import type { Settings } from '../settings/registry';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
 import type { TabRun } from '../state/run';
+import { runtimeOf } from '../state/session';
 import { useStore } from '../state/store';
 import { MOD_KEY, strings } from '../strings';
 import styles from './StatusLine.module.css';
@@ -52,7 +53,7 @@ export function StatusLine({ tab }: StatusLineProps) {
   const notice = useStore(controller.app, (s) => s.notice);
   const kind = useStore(controller.app, (s) => s.ipcKind);
   const mode = useStore(controller.settings, (s) => s['run.mode']);
-  const runtime = useStore(controller.app, (s) => s.runtimes?.find((r) => r.id === tab.runtimeId));
+  const runtime = useStore(controller.app, (s) => runtimeOf(s.runtimes, tab));
   const run = useStore(controller.runs, (all) => all[tab.id]);
   const status = statusOf(run, mode);
 

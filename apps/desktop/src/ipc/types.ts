@@ -22,7 +22,7 @@ import type {
 } from '@jolt/protocol/ipc';
 
 /** The app files the frontend may load and save (ADR 0021). */
-export type AppFile = 'settings.json' | 'session.json' | 'env.json';
+export type AppFile = 'settings.json' | 'session.json' | 'env.json' | 'session.unreadable.json';
 
 /** Everything the frontend can ask of the backend. Command reference: docs/reference/ipc.md. */
 export interface Ipc {

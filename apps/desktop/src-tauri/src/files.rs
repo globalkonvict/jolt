@@ -75,7 +75,7 @@ pub fn import_snippet(folder: String, app: AppHandle) -> Result<Option<String>, 
     let Some(source) = pick(
         app.dialog()
             .file()
-            .add_filter("Code", &CODE)
+            .add_filter("Code", &snippets::EXTENSIONS)
             .blocking_pick_file(),
     ) else {
         return Ok(None);
@@ -115,8 +115,6 @@ pub fn pick_env_file(app: AppHandle) -> Option<String> {
 pub fn read_env_file(path: String) -> Result<String, String> {
     appdata::read_env_file(Path::new(&path)).map_err(|e| e.to_string())
 }
-
-const CODE: [&str; 6] = ["ts", "tsx", "js", "jsx", "mjs", "mts"];
 
 fn pick(chosen: Option<tauri_plugin_dialog::FilePath>) -> Option<PathBuf> {
     chosen.and_then(|p| p.into_path().ok())

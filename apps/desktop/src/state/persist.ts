@@ -13,7 +13,7 @@ import { parseSettings, serializeSettings } from '../settings/file';
 import type { Settings } from '../settings/registry';
 import { strings } from '../strings';
 import type { Controller } from './controller';
-import { parseSession, type Session, serializeSession } from './session';
+import { lostTabs, parseSession, type Session, serializeSession } from './session';
 
 /** Saves wait this long after the last change. */
 export const SAVE_AFTER_MS = 400;
@@ -45,13 +45,24 @@ export async function loadStored(ipc: Ipc): Promise<Stored> {
     read('env.json'),
   ]);
   const loaded = parseSettings(settingsText);
-  const notice = loaded.unreadable
+  const settingsNotice = loaded.unreadable
     ? strings.settings.unreadable
     : loaded.invalid.length > 0
       ? strings.settings.invalid(loaded.invalid)
       : null;
+  const session = parseSession(sessionText);
+  // Autosave rewrites session.json soon after start; keep what could not be restored first.
+  let sessionNotice: string | null = null;
+  if (sessionText !== null && lostTabs(sessionText, session)) {
+    const kept = await ipc.saveFile('session.unreadable.json', sessionText).then(
+      () => true,
+      () => false,
+    );
+    sessionNotice = kept ? strings.tabs.sessionKept : strings.tabs.sessionLost;
+  }
+  const notice = [settingsNotice, sessionNotice].filter(Boolean).join(' ') || null;
   return {
-    session: parseSession(sessionText),
+    session,
     settings: loaded.settings,
     extraSettings: loaded.extra,
     globalEnv: envText === null ? [] : parseDotenv(envText).vars,

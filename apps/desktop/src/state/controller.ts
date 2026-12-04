@@ -24,6 +24,11 @@ export type { Tab } from './session';
 export type SheetKind = 'palette' | 'shortcuts' | 'snippets' | 'saveSnippet' | 'env' | 'globalEnv';
 
 /** State shared across the window. */
+/** An automatic package install waits this long after the code last changed. */
+export const AUTO_INSTALL_AFTER_MS = 2000;
+/** How many closed tabs can be reopened. */
+const MAX_CLOSED = 20;
+
 export interface AppState {
   /** What fills the window below the strip: code, settings, or first-run onboarding. */
   screen: 'workspace' | 'settings' | 'onboarding';
@@ -78,8 +83,8 @@ export interface Controller {
   stop(tabId: string): void;
   /** Asks for one more level of a truncated value in the tab's shown run. */
   expand(tabId: string, handle: number): void;
-  /** Picks a tab's runtime and runs it again. */
-  setRuntime(tabId: string, runtimeId: string): void;
+  /** Picks a tab's runtime by the path of one detected install, and runs it again. */
+  setRuntime(tabId: string, path: string): void;
   /** Switches between live and manual mode; switching to live runs code edited since the last run. */
   setMode(mode: 'live' | 'manual'): void;
   /** Changes one setting. */
@@ -98,6 +103,8 @@ export interface Controller {
   newTab(code?: string, filename?: string): string;
   /** Closes a tab; closing the last one leaves a fresh empty tab. */
   closeTab(tabId: string): void;
+  /** Opens the most recently closed tab again, with its code; nothing if none was closed. */
+  reopenTab(): void;
   /** Shows a tab, running it if it has not run yet. */
   activate(tabId: string): void;
   /** Shows the tab `offset` places along the strip, wrapping around. */
@@ -150,8 +157,19 @@ export function createController(
   const runs = createStore<Record<string, TabRun>>({});
   const settings = createStore<Settings>(options.settings ?? defaults());
   const packages = createPackageActions(ipc, settings);
+  // A pause in typing starts a live run, so an import can name a half-typed
+  // package; install only once the code has stayed the same a while longer.
+  const autoInstall = new Map<string, ReturnType<typeof setTimeout>>();
   const loop = createRunLoop(ipc, app, runs, settings, (tabId) => {
-    if (settings.get()['packages.autoInstall']) void controller.installMissing(tabId);
+    if (!settings.get()['packages.autoInstall']) return;
+    const code = tab(tabId)?.code;
+    clearTimeout(autoInstall.get(tabId));
+    autoInstall.set(
+      tabId,
+      setTimeout(() => {
+        if (tab(tabId)?.code === code) void controller.installMissing(tabId);
+      }, AUTO_INSTALL_AFTER_MS),
+    );
   });
   let nextTab = 1;
 
@@ -165,6 +183,15 @@ export function createController(
     const wanted = settings.get()['runtimes.preferred'];
     return (supported.find((r) => r.id === wanted) ?? supported[0])?.id ?? null;
   };
+  /** `filename`, or `name-2.ts` and so on when a tab already has it: two tabs never share a name. */
+  const unusedName = (filename?: string) => {
+    const taken = app.get().tabs.map((t) => t.filename);
+    const dot = filename?.lastIndexOf('.') ?? -1;
+    return filename && dot > 0
+      ? freeName(taken, filename.slice(0, dot), filename.slice(dot + 1))
+      : freeName(taken);
+  };
+  const closed: Tab[] = [];
   const freshId = () => {
     const taken = new Set(app.get().tabs.map((t) => t.id));
     while (taken.has(`tab-${nextTab}`)) nextTab++;
@@ -197,7 +224,9 @@ export function createController(
         found.some((r) => r.id === id && r.support.status === 'supported');
       app.update((s) => ({
         ...s,
-        tabs: s.tabs.map((t) => (usable(t.runtimeId) ? t : { ...t, runtimeId: preferred })),
+        tabs: s.tabs.map((t) =>
+          usable(t.runtimeId) ? t : { ...t, runtimeId: preferred, runtimePath: null },
+        ),
       }));
       if (preferred === null) app.update((s) => ({ ...s, notice: strings.status.noRuntime }));
       else loop.run(app.get().activeId);
@@ -229,8 +258,10 @@ export function createController(
       const runId = runs.get()[tabId]?.shown?.runId;
       if (runId != null) void ipc.expand(tabId, runId, handle);
     },
-    setRuntime(tabId, runtimeId) {
-      updateTab(tabId, (t) => ({ ...t, runtimeId }));
+    setRuntime(tabId, path) {
+      const chosen = app.get().runtimes?.find((r) => r.path === path);
+      if (!chosen) return;
+      updateTab(tabId, (t) => ({ ...t, runtimeId: chosen.id, runtimePath: chosen.path }));
       loop.run(tabId);
     },
     setMode(mode) {
@@ -271,14 +302,7 @@ export function createController(
     },
     newTab(code = '', filename) {
       const id = freshId();
-      const taken = app.get().tabs.map((t) => t.filename);
-      // A snippet opened twice gets `name-2.ts`: two tabs never share a name.
-      const dot = filename?.lastIndexOf('.') ?? -1;
-      const name =
-        filename && dot > 0
-          ? freeName(taken, filename.slice(0, dot), filename.slice(dot + 1))
-          : freeName(taken);
-      const created = { ...newTab(id, name, code), runtimeId: preferredRuntime() };
+      const created = { ...newTab(id, unusedName(filename), code), runtimeId: preferredRuntime() };
       app.update((s) => {
         const at = s.tabs.findIndex((t) => t.id === s.activeId) + 1;
         return { ...s, tabs: [...s.tabs.slice(0, at), created, ...s.tabs.slice(at)], activeId: id };
@@ -302,6 +326,17 @@ export function createController(
       });
       runs.update(({ [tabId]: _closed, ...rest }) => rest);
       if (activeId === tabId) controller.activate(app.get().activeId);
+      // Closing has no confirmation, so a stray Mod-W (Vim's delete-word on Ctrl-W) is undoable.
+      closed.push(tabs[index]);
+      if (closed.length > MAX_CLOSED) closed.shift();
+    },
+    reopenTab() {
+      const last = closed.pop();
+      if (!last) return;
+      const id = tab(last.id) ? freshId() : last.id;
+      const reopened = { ...last, id, filename: unusedName(last.filename) };
+      app.update((s) => ({ ...s, tabs: [...s.tabs, reopened] }));
+      controller.activate(id);
     },
     activate(tabId) {
       if (!tab(tabId)) return;
@@ -351,8 +386,9 @@ export function createController(
       const project = await ipc.projectRuntime(folder).catch(() => null);
       if (project) {
         const [asked, chosen] = project;
-        if (chosen) updateTab(tabId, (t) => ({ ...t, runtimeId: chosen.id }));
-        else app.update((s) => ({ ...s, notice: strings.project.notInstalled(asked) }));
+        if (chosen) {
+          updateTab(tabId, (t) => ({ ...t, runtimeId: chosen.id, runtimePath: chosen.path }));
+        } else app.update((s) => ({ ...s, notice: strings.project.notInstalled(asked) }));
       }
       loop.run(tabId);
     },

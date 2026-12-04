@@ -5,7 +5,7 @@
 // component re-render only when the slice it reads changes.
 // Talks to: React's `useSyncExternalStore`. Used by every module in `state/`.
 
-import { useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 
 /** A value that components and plain code can read, update and subscribe to. */
 export interface Store<T> {
@@ -41,10 +41,19 @@ export function createStore<T>(initial: T): Store<T> {
 
 /**
  * Reads a slice of a store in a component and re-renders when that slice changes.
- * The selector must return a stable value (the same object when nothing changed).
+ * The slice is kept until the store value or the selector changes, so a
+ * selector that builds a new object (`?? []`) cannot make React loop.
  * @param store the store to read
  * @param select picks the slice this component needs
  */
 export function useStore<T, S>(store: Store<T>, select: (value: T) => S): S {
-  return useSyncExternalStore(store.subscribe, () => select(store.get()));
+  const last = useRef<{ value: T; select: (value: T) => S; slice: S } | null>(null);
+  return useSyncExternalStore(store.subscribe, () => {
+    const value = store.get();
+    const kept = last.current;
+    if (kept && kept.value === value && kept.select === select) return kept.slice;
+    const slice = select(value);
+    last.current = { value, select, slice };
+    return slice;
+  });
 }

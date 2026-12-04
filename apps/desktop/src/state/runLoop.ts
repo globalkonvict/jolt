@@ -16,7 +16,7 @@ import type { Settings } from '../settings/registry';
 import { strings } from '../strings';
 import type { AppState } from './controller';
 import { apply, begin, emptyTab, failed, reveal, started, type TabRun } from './run';
-import type { Tab } from './session';
+import { runtimeOf, type Tab } from './session';
 import type { Store } from './store';
 
 /** A pending run stays off screen at most this long, then shows what it has so far. */
@@ -63,7 +63,13 @@ export function createRunLoop(
       return after === before ? all : { ...all, [id]: after };
     });
 
-  function send(tab: Tab, token: number, runtime: { id: string; path: string }, env: EnvVars) {
+  function send(
+    tab: Tab,
+    token: number,
+    runtime: { id: string; path: string },
+    env: EnvVars,
+    warning: string | null = null,
+  ) {
     const values = settings.get();
     let batch: Event[] = [];
     let scheduled = false;
@@ -95,7 +101,7 @@ export function createRunLoop(
     ipc.run(spec, onEvent).then(
       (start) => {
         updateRun(tab.id, (r) => started(r, token, start));
-        notice(null);
+        notice(warning);
         if (start.status === 'started' && start.missingPackages.length > 0) {
           onMissing(tab.id, start.missingPackages);
         }
@@ -117,9 +123,7 @@ export function createRunLoop(
     clearTimeout(debounce.get(tabId));
     const state = app.get();
     const tab = state.tabs.find((t) => t.id === tabId);
-    const runtime = state.runtimes?.find(
-      (r) => r.id === tab?.runtimeId && r.support.status === 'supported',
-    );
+    const runtime = tab && runtimeOf(state.runtimes, tab);
     if (!tab || !runtime) {
       if (state.runtimes !== null) notice(strings.status.noRuntime);
       return;
@@ -136,7 +140,10 @@ export function createRunLoop(
     ipc.readEnvFile(envFile).then(
       (text) => {
         if (latest.get(tabId) !== token) return;
-        send(tab, token, runtime, mergeEnv(state.globalEnv, parseDotenv(text).vars, tab.env));
+        const file = parseDotenv(text);
+        const skipped =
+          file.badLines.length > 0 ? strings.env.fileBadLines(envFile, file.badLines) : null;
+        send(tab, token, runtime, mergeEnv(state.globalEnv, file.vars, tab.env), skipped);
       },
       (error: unknown) => {
         if (latest.get(tabId) !== token) return;

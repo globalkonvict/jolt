@@ -39,8 +39,9 @@ Chosen option: JSON files in the app data folder, with the schema in TypeScript.
   - `settings.json`: only the values that differ from their defaults, keyed by setting id, such as `"editor.fontSize": 15`;
   - `session.json`: tabs, the active tab, and each tab's code, runtime, logpoints, folder and environment;
   - `env.json`: global environment variables;
+  - `session.unreadable.json`: a `session.json` that could not be fully restored, copied once at start before autosave replaces it (added after the M3 review, so a typo in a hand edit never loses tabs);
   - `themes/*.json`: user themes.
-- **Writes are atomic.** A file is written to a temporary name in the same folder, flushed, then renamed over the old one. `env.json` and `session.json`, which can hold environment values, are created readable by the user only (mode 0600 on macOS and Linux).
+- **Writes are atomic.** A file is written to a temporary name in the same folder, flushed, then renamed over the old one. `env.json`, `session.json` and `session.unreadable.json`, which can hold environment values, are created readable by the user only (mode 0600 on macOS and Linux).
 - **Rust stays schema-free.** Two commands do all the work:
   - `load_file(name)` returns the text or nothing;
   - `save_file(name, text)` writes atomically.

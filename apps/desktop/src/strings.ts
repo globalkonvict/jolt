@@ -123,6 +123,10 @@ export const strings = {
   },
   tabs: {
     label: 'Open tabs',
+    /** Notices when session.json could not be fully restored at start. */
+    sessionKept:
+      'Some tabs in session.json could not be restored. The file as it was is kept as session.unreadable.json in the same folder.',
+    sessionLost: 'Some tabs in session.json could not be restored.',
     newTab: 'New tab',
     /** Close button label for one tab. */
     close: (name: string) => `Close ${name}`,
@@ -136,6 +140,7 @@ export const strings = {
   commands: {
     'tab.new': 'New tab',
     'tab.close': 'Close tab',
+    'tab.reopen': 'Reopen closed tab',
     'tab.rename': 'Rename tab',
     'folder.open': 'Open folder…',
     'folder.close': 'Close folder',
@@ -300,6 +305,9 @@ export const strings = {
     /** Error when a tab's .env file could not be read before a run. */
     fileFailed: (path: string, message: string) =>
       `The .env file ${path} could not be read (${message}). Choose it again or remove it from the tab.`,
+    /** Notice when lines of a tab's .env file were skipped; values over several lines are not supported. */
+    fileBadLines: (path: string, lines: readonly number[]) =>
+      `Skipped ${lines.length === 1 ? 'line' : 'lines'} ${lines.join(', ')} of ${path}: not NAME=value. A quoted value must end on its own line.`,
   },
   themes: {
     system: 'Match the system',
@@ -414,7 +422,7 @@ export const strings = {
       },
       'packages.autoInstall': {
         label: 'Install missing packages automatically',
-        help: 'Otherwise you are asked first.',
+        help: 'Once the code has not changed for two seconds. Otherwise you are asked first.',
       },
       'packages.runScripts': {
         label: 'Let packages run install scripts',

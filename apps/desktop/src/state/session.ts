@@ -6,6 +6,7 @@
 // starts fresh. Also names new tabs.
 // Talks to: nothing. Used by `persist.ts` and the controller.
 
+import type { Installed } from '@jolt/protocol/ipc';
 import type { EnvVars } from '../env/dotenv';
 
 /** One editor tab. */
@@ -18,6 +19,8 @@ export interface Tab {
   code: string;
   /** Chosen runtime id, or null until runtimes are known. */
   runtimeId: string | null;
+  /** The chosen install of that runtime, or null for the first one found. */
+  runtimePath: string | null;
   /** 1-based lines with a logpoint. */
   logpoints: number[];
   /** Project folder the code runs in (project mode), or null for the home folder. */
@@ -51,6 +54,7 @@ export function newTab(id: string, filename: string, code = ''): Tab {
     filename,
     code,
     runtimeId: null,
+    runtimePath: null,
     logpoints: [],
     folder: null,
     env: [],
@@ -66,6 +70,21 @@ export function freeName(taken: readonly string[], base = 'scratch', extension =
   for (let n = 1; ; n++) {
     const name = n === 1 ? `${base}.${extension}` : `${base}-${n}.${extension}`;
     if (!taken.includes(name)) return name;
+  }
+}
+
+/**
+ * Whether restoring dropped something: text that is not JSON, or tabs that were skipped.
+ * @param text session.json's text, or null when it does not exist
+ * @param session what {@link parseSession} made of it
+ */
+export function lostTabs(text: string | null, session: Session | null): boolean {
+  if (text === null || text.trim() === '') return false;
+  try {
+    const stored = JSON.parse(text) as { tabs?: unknown } | null;
+    return !Array.isArray(stored?.tabs) || stored.tabs.length !== (session?.tabs.length ?? 0);
+  } catch {
+    return true;
   }
 }
 
@@ -103,6 +122,7 @@ function readTab(value: unknown): Tab[] {
       filename: t.filename,
       code: t.code,
       runtimeId: isString(t.runtimeId) ? t.runtimeId : null,
+      runtimePath: isString(t.runtimePath) ? t.runtimePath : null,
       logpoints: Array.isArray(t.logpoints) ? t.logpoints.filter(Number.isInteger) : [],
       folder: isString(t.folder) ? t.folder : null,
       env: Array.isArray(t.env)
@@ -121,4 +141,17 @@ function readTab(value: unknown): Tab[] {
  */
 export function serializeSession(session: Session): string {
   return `${JSON.stringify({ activeId: session.activeId, tabs: session.tabs }, null, 2)}\n`;
+}
+
+/**
+ * The supported runtime a tab runs on: its chosen install, else the first of its kind.
+ * @param runtimes what detection found, or null while scanning
+ * @param tab the tab
+ */
+export function runtimeOf(runtimes: Installed[] | null, tab: Tab): Installed | undefined {
+  const supported = runtimes?.filter((r) => r.support.status === 'supported') ?? [];
+  return (
+    supported.find((r) => r.path === tab.runtimePath) ??
+    supported.find((r) => r.id === tab.runtimeId)
+  );
 }

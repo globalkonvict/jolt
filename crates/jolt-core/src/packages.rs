@@ -236,10 +236,13 @@ fn make_link(target: &Path, link: &Path) -> io::Result<()> {
 // A junction needs no administrator rights, unlike a Windows symlink.
 #[cfg(windows)]
 fn make_link(target: &Path, link: &Path) -> io::Result<()> {
+    use std::os::windows::process::CommandExt;
+    // Quoted by hand: Rust quotes only paths with spaces, and cmd reads `&` or `|`
+    // in a bare path (`C:\R&D\app`) as its own operators.
     let status = Command::new("cmd")
         .args(["/C", "mklink", "/J"])
-        .arg(link)
-        .arg(target)
+        .raw_arg(format!("\"{}\"", link.display()))
+        .raw_arg(format!("\"{}\"", target.display()))
         .output()?
         .status;
     if status.success() {
