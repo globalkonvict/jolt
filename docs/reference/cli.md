@@ -41,7 +41,7 @@ Exit codes:
 | 0    | The run finished without an uncaught error.                                                                                                |
 | 1    | A syntax error, an uncaught error, a timeout, an output flood (more than 4 MiB in one second), a crash, or a problem starting the runtime. |
 | 2    | The command line was wrong.                                                                                                                |
-| 130  | Interrupted with Ctrl+C.                                                                                                                   |
+| 130  | Interrupted with Ctrl+C, or the reader of `--json` output went away (for example `jolt run --json file.ts \| head`).                       |
 
 ## `jolt runtimes [--json]`
 

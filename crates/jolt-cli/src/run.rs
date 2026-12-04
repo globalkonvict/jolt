@@ -105,12 +105,10 @@ fn try_run(
         Duration::from_millis(u64::from(timeout_ms)),
         |mut event| {
             mapper.apply(&mut event);
-            if json {
-                println!(
-                    "{}",
-                    serde_json::to_string(&event).expect("events always serialize")
-                );
-                let _ = std::io::stdout().flush();
+            let line = serde_json::to_string(&event).expect("events always serialize");
+            // Nobody reads any more (`jolt run --json | head`): stop like Ctrl+C, never panic.
+            if json && writeln!(std::io::stdout(), "{line}").is_err() {
+                INTERRUPTED.store(true, Ordering::SeqCst);
             }
             report.add(event);
         },
@@ -119,12 +117,14 @@ fn try_run(
     if !json {
         let (runtime_id, version) = runner.runtime();
         let name = adapter.display_name();
-        println!(
-            "{} · {name} {version} ({runtime_id}) · {} ms",
+        // The run is over, so a closed pipe (`| head`) only loses text nobody wanted.
+        let _ = write!(
+            std::io::stdout(),
+            "{} · {name} {version} ({runtime_id}) · {} ms\n{}",
             file.display(),
-            started.elapsed().as_millis()
+            started.elapsed().as_millis(),
+            report.listing(&source)
         );
-        print!("{}", report.listing(&source));
     }
     Ok(match (INTERRUPTED.load(Ordering::SeqCst), report.failed) {
         (true, _) => ExitCode::from(INTERRUPTED_EXIT),

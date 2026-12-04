@@ -270,6 +270,7 @@ fn ctrl_c_kills_the_runner_and_exits_with_130() {
     let deadline = Instant::now() + Duration::from_secs(3);
     while Command::new("kill")
         .args(["-0", &runner_pid.to_string()])
+        .stderr(Stdio::null())
         .status()
         .unwrap()
         .success()
@@ -293,4 +294,31 @@ fn runtimes_lists_node() {
             .any(|l| l.starts_with("node") && l.contains("supported")),
         "{stdout}"
     );
+}
+
+/// `jolt run --json | head` closes the pipe while the run goes on; `jolt` must
+/// stop the runner and exit like an interruption instead of panicking.
+#[test]
+fn a_closed_output_pipe_stops_the_run_without_a_panic() {
+    let files = Files::new(
+        "pipe",
+        &[("tick.js", "setInterval(() => console.log(\"tick\"), 10);\n")],
+    );
+    let started = Instant::now();
+    let mut child = jolt()
+        .arg("run")
+        .arg(files.path("tick.js"))
+        .args(["--runtime", "node", "--json", "--timeout", "20000"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
+    assert!(lines.next().unwrap().unwrap().contains("runStarted"));
+    drop(lines);
+    let out = child.wait_with_output().unwrap();
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(130), "{stderr}");
+    assert!(!stderr.contains("panicked"), "{stderr}");
+    assert!(started.elapsed() < Duration::from_secs(5));
 }
