@@ -136,6 +136,15 @@ export function failed(tab: TabRun, token: number): TabRun {
 }
 
 /**
+ * Records that the code changed with no run on its way (manual mode), so the
+ * shown results are from older code until the next run swaps in.
+ * @param tab the tab's runs
+ */
+export function markStale(tab: TabRun): TabRun {
+  return tab.shown === null || tab.stale ? tab : { ...tab, stale: true };
+}
+
+/**
  * Applies a batch of events from the run with `token`. Stale events are dropped.
  * A pending run that finishes or stops is swapped onto the screen.
  * @param tab the tab's runs

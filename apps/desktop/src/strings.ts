@@ -19,6 +19,8 @@ export const strings = {
     /** Run button tooltip, with the platform modifier key. */
     runShortcut: (mod: string) => `Run (${mod}+Enter)`,
     stop: 'Stop',
+    /** Stop button tooltip, with the platform modifier key. */
+    stopShortcut: (mod: string) => `Stop (${mod}+.)`,
     live: 'Live',
     manual: 'Manual',
     modeLabel: 'Run mode',
@@ -36,6 +38,7 @@ export const strings = {
     /** Tooltip of the count badge. */
     moreLabel: (count: number) => `${count} values from this line`,
     changed: 'changed since the last run',
+    outdatedRow: 'from before your last edit',
     outdated: 'Results from before your last edit',
     /** A result's accessible name. */
     lineLabel: (line: number, text: string) => `Line ${line}: ${text}`,
@@ -59,6 +62,11 @@ export const strings = {
     tree: (line: number) => `Value from line ${line}`,
     /** Which of a loop line's values the inspector shows. */
     iteration: (n: number, total: number) => `Value ${n} of ${total}`,
+    /** The inspector's label: which line it shows. */
+    heading: (line: number) => `Line ${line}`,
+    /** What wrote the inspected value, for console output. */
+    logged: (method: string, count: number) =>
+      count === 1 ? `console.${method}` : `console.${method}, ${count} arguments`,
     previous: 'Previous value',
     next: 'Next value',
     loading: 'Loading…',
@@ -71,7 +79,15 @@ export const strings = {
     running: 'Running…',
     /** Status after a run ends. */
     finished: (ms: string) => `Finished in ${ms} ms`,
-    syntaxError: 'Syntax error, so nothing ran. Fix the line marked in red.',
+    syntaxError:
+      'Syntax error, so nothing ran. The mistake is on the line marked in red or just before it.',
+    /** Status in manual mode after the code changed: the results are from before the edit. */
+    edited: (mod: string) => `Edited since the last run. Press Run (${mod}+Enter).`,
+    /** Status after a run that threw an error nothing caught. */
+    finishedWithError: (ms: string, line: number | null) =>
+      line === null
+        ? `Finished in ${ms} ms with an uncaught error. See the console.`
+        : `Finished in ${ms} ms with an error at line ${line}.`,
     /** Status after a run stops early, with the reason and what to do. */
     stopped: (reason: StopReason) => stopText(reason),
     previewMode: 'Browser preview: replaying recorded runs',

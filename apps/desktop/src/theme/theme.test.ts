@@ -29,6 +29,9 @@ describe('themes', () => {
       ['error', 'error-ground'],
       ['warning', 'warning-ground'],
       ['strip-ink', 'strip'],
+      ['strip-ink', 'strip-hover'],
+      ['ink', 'selection'],
+      ['ink-muted', 'selection'],
       ['strip-ink-muted', 'strip'],
       ...Object.keys(theme.syntax).map((s): [string, string] => [`syntax:${s}`, 'ground']),
     ];
@@ -37,6 +40,16 @@ describe('themes', () => {
       expect(contrast(color, c[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it.each(Object.values(THEMES))(
+    '$name keeps state outlines at 3:1 or more (WCAG 1.4.11)',
+    (theme) => {
+      const c = theme.colors;
+      for (const bg of ['ground', 'selection']) {
+        expect(contrast(c.accent, c[bg]), `accent on ${bg}`).toBeGreaterThanOrEqual(3);
+      }
+    },
+  );
 
   it('sets custom properties and the colour scheme', () => {
     const root = document.createElement('div');

@@ -6,8 +6,7 @@
 // Talks to: `run.ts` (entries) and `format.ts`.
 
 import { formatArgs } from '../results/format';
-import type { ConsoleEntry } from '../state/run';
-import type { RunData } from '../state/run';
+import type { ConsoleEntry, RunData } from '../state/run';
 import { strings } from '../strings';
 
 /** How a row is coloured. */

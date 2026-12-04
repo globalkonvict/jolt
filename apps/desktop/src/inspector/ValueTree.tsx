@@ -10,9 +10,9 @@
 
 import type { Preview } from '@jolt/protocol';
 import { ChevronRight } from 'lucide-react';
-import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, useMemo, useRef, useState } from 'react';
 import { formatPreview } from '../results/format';
-import { type TreeRow, visibleRows } from './tree';
+import { openSummary, type TreeRow, visibleRows } from './tree';
 import styles from './ValueTree.module.css';
 
 /** Props for {@link ValueTree}. */
@@ -50,11 +50,6 @@ export function ValueTree({ value, expanded, onFetch, label }: ValueTreeProps) {
     setActive(id);
     list.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)?.focus();
   };
-
-  // Keep keyboard focus on the active row when rows appear or vanish around it.
-  useEffect(() => {
-    if (list.current?.contains(document.activeElement)) focus(current.id);
-  });
 
   const onKeyDown = (event: KeyboardEvent, row: TreeRow) => {
     const index = rows.indexOf(row);
@@ -100,14 +95,14 @@ export function ValueTree({ value, expanded, onFetch, label }: ValueTreeProps) {
           <span className={styles.twisty} aria-hidden="true">
             {row.openable && <ChevronRight size={12} data-open={row.open || undefined} />}
           </span>
-          <RowContent row={row} />
+          <RowContent row={row} expanded={expanded} />
         </div>
       ))}
     </div>
   );
 }
 
-function RowContent({ row }: { row: TreeRow }) {
+function RowContent({ row, expanded }: { row: TreeRow; expanded: Map<number, Preview> }) {
   const { child } = row;
   if (child.kind === 'note') return <span className={styles.note}>{child.text}</span>;
   if (child.kind === 'text') {
@@ -122,7 +117,7 @@ function RowContent({ row }: { row: TreeRow }) {
     <span className={styles.entry}>
       {row.level > 1 && <span className={styles.key}>{child.key}</span>}
       <span className={styles.value} data-kind={child.value.kind}>
-        {formatPreview(child.value)}
+        {(row.open && openSummary(child.value, expanded)) || formatPreview(child.value)}
       </span>
     </span>
   );

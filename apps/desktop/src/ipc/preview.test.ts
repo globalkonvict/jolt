@@ -85,8 +85,24 @@ describe('preview ipc', () => {
     expect(recordedCode('missing', recordings)).toBeNull();
   });
 
-  it('ships recordings of the default snippet for every recorded runtime', () => {
-    const shipped = recordedCode('welcome');
-    expect(shipped).toContain('//?');
+  it('has a recording of every snippet, as it is now, on every recorded runtime', async () => {
+    const shipped = (await import('./fixtures/recordings.json')).default as Recordings;
+    const snippets = import.meta.glob<string>('../../fixtures/snippets/*', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    });
+    expect(Object.keys(snippets).length).toBeGreaterThan(0);
+    for (const [path, code] of Object.entries(snippets)) {
+      const name = path
+        .split('/')
+        .at(-1)
+        ?.replace(/\.[^.]+$/, '');
+      for (const { id } of shipped.runtimes) {
+        const recording = shipped.runs.find((r) => r.name === name && r.runtime === id);
+        // If this fails, a snippet changed: run `cargo run -p jolt-core --example record_fixtures`.
+        expect(recording?.code, `${name} on ${id}`).toBe(code);
+      }
+    }
   });
 });

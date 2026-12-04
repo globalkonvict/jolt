@@ -10,10 +10,11 @@ import type { EditorView } from '@codemirror/view';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { type KeyboardEvent, useRef } from 'react';
 import { ConsolePanel, goToLine } from '../console/ConsolePanel';
-import { describeEntry } from '../console/entry';
+import { describeEntry, type Tone } from '../console/entry';
 import { Inspector } from '../inspector/Inspector';
-import type { AppState, Tab } from '../state/controller';
 import { useController } from '../state/context';
+import type { AppState, Tab } from '../state/controller';
+import type { TabRun } from '../state/run';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
 import styles from './BottomPanel.module.css';
@@ -28,15 +29,33 @@ export interface BottomPanelProps {
 
 const PANELS: AppState['panel'][] = ['console', 'inspector'];
 
+/**
+ * What the collapsed bar shows: a syntax error first, otherwise the newest
+ * console entry. Stop notices are left out; the status line already says them.
+ */
+function latestOf(
+  tabRun: TabRun | undefined,
+): { line: number | null; text: string; tone: Tone; outdated: boolean } | null {
+  const problem = tabRun?.problems[0];
+  if (problem) {
+    const text = `SyntaxError: ${problem.message}`;
+    return { line: problem.line, text, tone: 'error', outdated: false };
+  }
+  const run = tabRun?.shown;
+  const entry = run?.console.findLast((e) => e.method !== 'stopped');
+  if (!run || !entry) return null;
+  return { line: entry.line, ...describeEntry(entry, run), outdated: tabRun?.stale ?? false };
+}
+
 /** The bottom panel. */
 export function BottomPanel({ tab, view }: BottomPanelProps) {
   const controller = useController();
   const panel = useStore(controller.app, (s) => s.panel);
   const open = useStore(controller.app, (s) => s.panelOpen);
-  const run = useStore(controller.runs, (all) => all[tab.id]?.shown);
+  const tabRun = useStore(controller.runs, (all) => all[tab.id]);
+  const run = tabRun?.shown;
   const tabs = useRef<HTMLDivElement>(null);
-  const latest = run?.console.at(-1);
-  const latestText = latest && run ? describeEntry(latest, run) : null;
+  const latest = latestOf(tabRun);
 
   const onTabKey = (event: KeyboardEvent) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -73,17 +92,18 @@ export function BottomPanel({ tab, view }: BottomPanelProps) {
             </button>
           ))}
         </div>
-        {!open && latest && latestText && (
+        {!open && latest && (
           <button
             type="button"
             className={styles.latest}
-            data-tone={latestText.tone}
+            data-tone={latest.tone}
+            data-outdated={latest.outdated || undefined}
             onClick={() =>
               latest.line === null ? controller.showPanel('console') : goToLine(view, latest.line)
             }
           >
             {latest.line !== null && <span className={styles.latestLine}>{latest.line}</span>}
-            <span className={styles.latestText}>{latestText.text}</span>
+            <span className={styles.latestText}>{latest.text}</span>
           </button>
         )}
         <button

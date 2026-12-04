@@ -39,12 +39,30 @@ describe('rows', () => {
       },
     );
     const all = rows(tab);
-    expect(all.get(1)).toMatchObject({ kind: 'console', text: 'logged' });
+    expect(all.get(1)).toMatchObject({ kind: 'console', text: 'logged', outdated: false });
     expect(all.get(2)).toMatchObject({ kind: 'value', text: '5' });
     expect(all.get(3)).toMatchObject({ kind: 'error', text: 'TypeError: bad' });
     expect(all.get(4)).toMatchObject({ kind: 'error', text: 'SyntaxError: Unexpected token' });
     expect(all.get(6)).toMatchObject({ kind: 'warning' });
     expect(errorLines(tab)).toEqual([3, 4]);
+  });
+
+  it('colours console warnings and errors as the console does', () => {
+    const tab = tabWith([
+      log(1, 1, [str('careful')], 'warn'),
+      log(1, 2, [str('Assertion failed')], 'error'),
+    ]);
+    expect(rows(tab).get(1)?.kind).toBe('warning');
+    expect(rows(tab).get(2)?.kind).toBe('error');
+  });
+
+  it('marks rows of older code as outdated, but never a current syntax error', () => {
+    const tab = tabWith([value(1, 1, num(1))], {
+      stale: true,
+      problems: [{ message: 'Unexpected token', line: 2, column: 1 }],
+    });
+    expect(rows(tab).get(1)?.outdated).toBe(true);
+    expect(rows(tab).get(2)?.outdated).toBe(false);
   });
 
   it('leaves console groups out of the column', () => {

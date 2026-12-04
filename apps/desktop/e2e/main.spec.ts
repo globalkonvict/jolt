@@ -103,13 +103,22 @@ test('errors show at their line and in the console', async ({ page }) => {
   const summary = panel.locator('summary', { hasText: /TypeError: Cannot read properties/ });
   await expect(summary).toBeVisible();
   await summary.click();
-  await expect(panel.getByText(/scratch\.ts:7/)).toBeVisible();
+  // The user's frames only, under the user's file name.
+  await expect(panel.getByText('at domain (scratch.ts:7:16)')).toBeVisible();
+  await expect(panel.getByText(/harness|node:internal|file:/)).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText(/with an error at line 7/);
 });
 
 test('a syntax error says so and nothing runs', async ({ page }) => {
   await page.goto('/?snippet=syntax');
   await expect(page.getByRole('status')).toHaveText(/Syntax error/);
-  await expect(results(page).getByRole('button', { name: /SyntaxError/ })).toBeVisible();
+  const row = results(page).getByRole('button', { name: /SyntaxError/ });
+  await expect(row).toBeVisible();
+  // Current, so never dimmed, and readable in full in the inspector.
+  await expect(row.locator('xpath=..')).not.toHaveAttribute('data-outdated');
+  await row.click();
+  await expect(page.getByRole('tabpanel')).toContainText('Line 3');
+  await expect(page.getByRole('tabpanel')).toContainText(/SyntaxError: Expected `,` or `\)`/);
 });
 
 test('a runaway loop is stopped by the timeout', async ({ page }) => {
@@ -125,6 +134,10 @@ test('console output keeps its line and tone', async ({ page }) => {
   await expect(panel.locator('[data-tone="warning"]').first()).toContainText('careful');
   await panel.getByRole('button', { name: 'Go to line 5' }).click();
   await expect(page.locator('.cm-activeLine')).toContainText('console.error');
+  // A console result opens in the inspector like a value does.
+  await results(page).locator('[data-line="2"]').click();
+  await expect(page.getByRole('tabpanel')).toContainText('console.log');
+  await expect(page.getByRole('tree')).toContainText('"plain log"');
 });
 
 test('code with no recording is said plainly and old results dim', async ({ page }) => {
@@ -143,4 +156,10 @@ test('Stop is only enabled while a run is going, and live and manual switch', as
   await expect(page.getByRole('contentinfo')).toContainText('Manual');
   await page.keyboard.press('ControlOrMeta+Enter');
   await expect(page.getByRole('status')).toHaveText(/Finished/);
+  // An edit in manual mode runs nothing, and says the results are from before it.
+  await page.locator('.cm-content').click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' ');
+  await expect(page.getByRole('status')).toHaveText(/Edited since the last run/);
+  await expect(results(page).locator('li[data-outdated]').first()).toBeVisible();
 });

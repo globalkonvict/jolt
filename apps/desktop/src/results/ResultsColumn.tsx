@@ -11,12 +11,12 @@
 
 import type { EditorView } from '@codemirror/view';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { Tab } from '../state/controller';
 import { useController } from '../state/context';
+import type { Tab } from '../state/controller';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
-import { rows as rowsOf } from './rows';
 import styles from './ResultsColumn.module.css';
+import { rows as rowsOf } from './rows';
 
 /** Props for {@link ResultsColumn}. */
 export interface ResultsColumnProps {
@@ -106,16 +106,27 @@ export function ResultsColumn({ tab, view, geometry }: ResultsColumnProps) {
             row.kind === 'error'
               ? strings.results.errorLabel(row.line, row.text)
               : strings.results.lineLabel(row.line, row.text);
+          // The same notes for the tooltip (full text, as rows are cut to fit) and screen readers.
+          const notes = [
+            row.changed ? strings.results.changed : null,
+            row.outdated ? strings.results.outdatedRow : null,
+          ].filter((note) => note !== null);
           return (
-            <li key={row.line} className={styles.item} style={{ top }}>
-              {row.changed && <span className={styles.bar} title={strings.results.changed} />}
+            <li
+              key={row.line}
+              className={styles.item}
+              style={{ top }}
+              data-outdated={row.outdated || undefined}
+            >
+              {row.changed && <span className={styles.bar} aria-hidden="true" />}
               <button
                 type="button"
                 data-line={row.line}
                 data-kind={row.kind}
                 className={styles.row}
                 tabIndex={row.line === tabStop ? 0 : -1}
-                aria-label={row.changed ? `${label}, ${strings.results.changed}` : label}
+                aria-label={[label, ...notes].join(', ')}
+                title={[row.text, ...notes].join('\n')}
                 aria-current={
                   selection?.tab === tab.id && selection.line === row.line ? 'true' : undefined
                 }

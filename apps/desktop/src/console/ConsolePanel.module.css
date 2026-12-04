@@ -37,6 +37,13 @@
   color: var(--color-ink-muted);
 }
 
+/* From a run of older code: still readable, plainly not current. */
+.entry[data-outdated] {
+  color: var(--color-ink-muted);
+  font-style: italic;
+  background: transparent;
+}
+
 .line {
   flex: none;
   width: 48px;

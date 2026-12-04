@@ -27,10 +27,6 @@
   display: flex;
 }
 
-.column[data-outdated] .item {
-  opacity: 0.45;
-}
-
 /* The signature move: a margin change bar beside every value that changed. */
 .bar {
   position: absolute;
@@ -59,8 +55,7 @@
   cursor: pointer;
 }
 
-.row:hover,
-.row[aria-current="true"] {
+.row:hover {
   background: var(--color-active-line);
 }
 
@@ -79,6 +74,24 @@
 
 .row[data-kind="warning"] {
   color: var(--color-warning);
+}
+
+/* From a run of older code: still readable (AA), plainly not current. */
+.item[data-outdated] .row {
+  color: var(--color-ink-muted);
+  font-style: italic;
+  background: transparent;
+}
+
+.item[data-outdated] .bar {
+  display: none;
+}
+
+/* The result open in the inspector: plum selection with a plum outline, as
+ * DESIGN.md gives plum to selection; the outline keeps 3:1 against the ground. */
+.item .row[aria-current="true"] {
+  background: var(--color-selection);
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-accent);
 }
 
 .text {

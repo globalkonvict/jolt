@@ -1,20 +1,46 @@
 // StatusLine.tsx: one line at the bottom saying what the run is doing.
 //
 // Why it exists: the shape brief's states (running, finished with its time,
-// stopped and why, syntax error, no runtime, browser preview) are said here in
-// plain words, and announced to screen readers through a polite live region.
+// finished with an error, stopped and why, syntax error, edited since the last
+// run in manual mode, no runtime, browser preview) are said here in plain
+// words, and announced to screen readers through a polite live region.
 // Talks to: the controller.
 
-import type { Tab } from '../state/controller';
 import { useController } from '../state/context';
+import type { AppState, Tab } from '../state/controller';
+import type { TabRun } from '../state/run';
 import { useStore } from '../state/store';
-import { strings } from '../strings';
+import { MOD_KEY, strings } from '../strings';
 import styles from './StatusLine.module.css';
 
 /** Props for {@link StatusLine}. */
 export interface StatusLineProps {
   /** The active tab. */
   tab: Tab;
+}
+
+/** The status text for a tab's runs, and whether it reports a failure. */
+function statusOf(
+  run: TabRun | undefined,
+  mode: AppState['mode'],
+): { text: string; error: boolean } {
+  // A syntax error has no run behind it, so it is checked before the run is.
+  if (run && run.problems.length > 0) return { text: strings.status.syntaxError, error: true };
+  const current = run?.pending ?? run?.shown;
+  if (!run || !current) return { text: strings.status.idle, error: false };
+  if (run.stale && mode === 'manual' && !run.pending) {
+    return { text: strings.status.edited(MOD_KEY), error: false };
+  }
+  if (current.status === 'starting') return { text: strings.status.starting, error: false };
+  if (current.status === 'running') return { text: strings.status.running, error: false };
+  if (current.status === 'stopped' && current.stop) {
+    return { text: strings.status.stopped(current.stop), error: current.stop.kind !== 'user' };
+  }
+  const ms = (current.durationMs ?? 0).toFixed(1);
+  const failed = current.console.some((e) => e.error !== null);
+  if (!failed) return { text: strings.status.finished(ms), error: false };
+  const firstLine = [...current.errors.keys()].sort((a, b) => a - b)[0] ?? null;
+  return { text: strings.status.finishedWithError(ms, firstLine), error: true };
 }
 
 /** The status line. */
@@ -25,26 +51,16 @@ export function StatusLine({ tab }: StatusLineProps) {
   const mode = useStore(controller.app, (s) => s.mode);
   const runtime = useStore(controller.app, (s) => s.runtimes?.find((r) => r.id === tab.runtimeId));
   const run = useStore(controller.runs, (all) => all[tab.id]);
-
-  let status: string = strings.status.idle;
-  let tone = 'plain';
-  const current = run?.pending ?? run?.shown;
-  if (run && run.problems.length > 0) {
-    status = strings.status.syntaxError;
-    tone = 'error';
-  } else if (current?.status === 'starting') status = strings.status.starting;
-  else if (current?.status === 'running') status = strings.status.running;
-  else if (current?.status === 'stopped' && current.stop) {
-    status = strings.status.stopped(current.stop);
-    tone = current.stop.kind === 'user' ? 'plain' : 'error';
-  } else if (current?.status === 'finished' && current.durationMs !== null) {
-    status = strings.status.finished(current.durationMs.toFixed(1));
-  }
+  const status = statusOf(run, mode);
 
   return (
     <footer className={styles.status}>
-      <span className={styles.main} role="status" data-tone={notice ? 'error' : tone}>
-        {notice ?? status}
+      <span
+        className={styles.main}
+        role="status"
+        data-tone={notice || status.error ? 'error' : 'plain'}
+      >
+        {notice ?? status.text}
       </span>
       {kind === 'preview' && <span className={styles.item}>{strings.status.previewMode}</span>}
       {runtime && (

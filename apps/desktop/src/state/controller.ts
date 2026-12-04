@@ -11,7 +11,17 @@ import type { Installed, RunSpec } from '@jolt/protocol/ipc';
 import type { Ipc } from '../ipc';
 import { NotRecorded } from '../ipc/errors';
 import { strings } from '../strings';
-import { apply, begin, emptyTab, failed, remap, reveal, started, type TabRun } from './run';
+import {
+  apply,
+  begin,
+  emptyTab,
+  failed,
+  markStale,
+  remap,
+  reveal,
+  started,
+  type TabRun,
+} from './run';
 import { createStore, type Store } from './store';
 
 /** One editor tab. */
@@ -203,7 +213,11 @@ export function createController(
     },
     edit(tabId, code) {
       updateTab(tabId, (t) => ({ ...t, code }));
-      if (app.get().mode !== 'live') return;
+      if (app.get().mode !== 'live') {
+        // Nothing will run until Run: the results on screen no longer match the code.
+        updateRun(tabId, markStale);
+        return;
+      }
       clearTimeout(debounce.get(tabId));
       debounce.set(
         tabId,

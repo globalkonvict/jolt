@@ -3,7 +3,7 @@
 import type { Preview } from '@jolt/protocol';
 import { describe, expect, it } from 'vitest';
 import { num, str } from '../test/build';
-import { childrenOf, visibleRows } from './tree';
+import { childrenOf, openSummary, visibleRows } from './tree';
 
 const deep: Preview = { kind: 'truncated', summary: 'Object', handle: 7 };
 const root: Preview = {
@@ -44,6 +44,19 @@ describe('visibleRows', () => {
     const rows = visibleRows(root, open, arrived);
     expect(rows.at(-1)).toMatchObject({ id: 'root/inner/b', level: 3 });
     expect(rows.find((r) => r.id === 'root/inner')?.fetch).toBeNull();
+  });
+});
+
+describe('openSummary', () => {
+  it('names containers by kind and size, and leaves other values alone', () => {
+    const arr: Preview = { kind: 'array', length: 120, items: [], handle: 1 };
+    expect(openSummary(arr, new Map())).toBe('Array(120)');
+    expect(openSummary(root, new Map())).toBe('Object');
+    expect(openSummary(deep, new Map())).toBe('Object');
+    expect(
+      openSummary(deep, new Map([[7, { kind: 'map', size: 2, entries: [], handle: null }]])),
+    ).toBe('Map(2)');
+    expect(openSummary(num(1), new Map())).toBeNull();
   });
 });
 

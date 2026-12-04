@@ -84,6 +84,12 @@
   color: var(--color-warning);
 }
 
+/* From a run of older code, set like outdated rows in the results column. */
+.latest[data-outdated] {
+  color: var(--color-ink-muted);
+  font-style: italic;
+}
+
 .latest:focus-visible {
   outline-offset: -2px;
 }

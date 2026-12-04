@@ -1,12 +1,14 @@
 // rows.ts: what the results column shows on each line.
 //
-// Why it exists: a line can have a value (or several, from a loop), a runtime
-// error, a syntax error or a warning. This decides which one wins and how it
-// reads, as a pure function the tests can check.
-// Talks to: `run.ts` (the tab's runs) and `format.ts`.
+// Why it exists: a line can have a value (or several, from a loop), console
+// output, a runtime error, a syntax error or a warning. This decides which one
+// wins, how it reads, and whether it is current, as a pure function the tests
+// can check.
+// Talks to: `run.ts` (the tab's runs), `format.ts` and the console's `entry.ts`.
 
-import { formatArgs, formatPreview } from './format';
+import { describeEntry } from '../console/entry';
 import type { TabRun } from '../state/run';
+import { formatPreview } from './format';
 
 /** One line's entry in the results column. */
 export interface Row {
@@ -20,6 +22,8 @@ export interface Row {
   count: number | null;
   /** Whether the value differs from the previous run's. */
   changed: boolean;
+  /** True when the row comes from a run of older code (see `TabRun.stale`). */
+  outdated: boolean;
 }
 
 /**
@@ -31,56 +35,44 @@ export function rows(run: TabRun | undefined): Map<number, Row> {
   if (!run) return out;
   const shown = run.shown;
   if (shown) {
+    const base = (line: number) => ({
+      line,
+      count: null,
+      changed: run.changed.has(line),
+      outdated: run.stale,
+    });
     // Console output shows beside its line, as in the CLI, unless the line also has a value.
     for (const entry of shown.console) {
       if (entry.line === null || entry.error || entry.method.startsWith('group')) continue;
-      out.set(entry.line, {
-        line: entry.line,
-        kind: 'console',
-        text: formatArgs(entry.args),
-        count: null,
-        changed: run.changed.has(entry.line),
-      });
+      const { text, tone } = describeEntry(entry, shown);
+      const kind = tone === 'error' ? 'error' : tone === 'warning' ? 'warning' : 'console';
+      out.set(entry.line, { ...base(entry.line), kind, text });
     }
     for (const [line, entry] of shown.values) {
       const latest = entry.values.at(-1);
       if (latest === undefined) continue;
       out.set(line, {
-        line,
+        ...base(line),
         kind: 'value',
         text: formatPreview(latest),
         count: entry.total > 1 ? entry.total : null,
-        changed: run.changed.has(line),
       });
     }
     for (const [line, error] of shown.errors) {
-      out.set(line, {
-        line,
-        kind: 'error',
-        text: `${error.name}: ${error.message}`,
-        count: null,
-        changed: run.changed.has(line),
-      });
+      out.set(line, { ...base(line), kind: 'error', text: `${error.name}: ${error.message}` });
     }
   }
+  const current = (line: number) => ({ line, count: null, changed: false, outdated: false });
   for (const warning of run.warnings) {
     if (!out.has(warning.line)) {
-      out.set(warning.line, {
-        line: warning.line,
-        kind: 'warning',
-        text: warning.message,
-        count: null,
-        changed: false,
-      });
+      out.set(warning.line, { ...current(warning.line), kind: 'warning', text: warning.message });
     }
   }
   for (const problem of run.problems) {
     out.set(problem.line, {
-      line: problem.line,
+      ...current(problem.line),
       kind: 'error',
       text: `SyntaxError: ${problem.message}`,
-      count: null,
-      changed: false,
     });
   }
   return out;

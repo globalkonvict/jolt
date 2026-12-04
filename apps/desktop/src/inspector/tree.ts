@@ -141,3 +141,33 @@ export function visibleRows(
   add({ kind: 'value', key: '', value: root }, 'root', 1, 1, 1);
   return rows;
 }
+
+/**
+ * What an open row shows instead of its one-line preview, which would only
+ * repeat the children listed under it: `Array(120)`, `Map(2)`, `Point`.
+ * Returns null for values that read the same open or closed.
+ * @param value the row's value
+ * @param expanded replies to `expand`, by handle
+ */
+export function openSummary(value: Preview, expanded: Map<number, Preview>): string | null {
+  switch (value.kind) {
+    case 'array':
+      return `Array(${value.length})`;
+    case 'typedArray':
+      return `${value.constructor}(${value.length})`;
+    case 'object':
+      return value.constructor ?? '[Object: null prototype]';
+    case 'map':
+      return `Map(${value.size})`;
+    case 'set':
+      return `Set(${value.size})`;
+    case 'promise':
+      return `Promise <${value.state}>`;
+    case 'truncated': {
+      const next = expanded.get(value.handle);
+      return next === undefined ? value.summary : openSummary(next, expanded);
+    }
+    default:
+      return null;
+  }
+}

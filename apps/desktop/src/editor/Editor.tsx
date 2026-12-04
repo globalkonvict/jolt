@@ -10,11 +10,11 @@
 import { Prec } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { useEffect, useRef } from 'react';
-import type { Tab } from '../state/controller';
 import { useController } from '../state/context';
+import type { Tab } from '../state/controller';
+import styles from './Editor.module.css';
 import { editorExtensions, setErrorLines, setLogpoints } from './extensions';
 import { lineMapper } from './lines';
-import styles from './Editor.module.css';
 
 /** Props for {@link Editor}. */
 export interface EditorProps {
@@ -24,7 +24,7 @@ export interface EditorProps {
   errorLines: number[];
   /** Receives the CodeMirror view once it exists, and null when it goes. */
   onView(view: EditorView | null): void;
-  /** Called whenever line positions may have changed (edits, scrolling, resizing). */
+  /** Called whenever line positions may have changed (edits, resizing, other lines rendered). */
   onGeometry(): void;
 }
 
@@ -85,13 +85,12 @@ export function Editor({ tab, errorLines, onView, onGeometry }: EditorProps) {
         }),
       ],
     });
-    const onScroll = () => latest.current.onGeometry();
-    created.scrollDOM.addEventListener('scroll', onScroll, { passive: true });
+    // Scrolling needs no geometry tick: the results column follows the scroll with a
+    // transform, and CodeMirror reports `viewportChanged` when it renders other lines.
     view.current = created;
     onView(created);
     created.focus();
     return () => {
-      created.scrollDOM.removeEventListener('scroll', onScroll);
       created.destroy();
       view.current = null;
       onView(null);

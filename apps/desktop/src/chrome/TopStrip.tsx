@@ -6,8 +6,8 @@
 // Talks to: the controller.
 
 import { Play, Square } from 'lucide-react';
-import type { Tab } from '../state/controller';
 import { useController } from '../state/context';
+import type { Tab } from '../state/controller';
 import { isRunning } from '../state/run';
 import { useStore } from '../state/store';
 import { MOD_KEY, strings } from '../strings';
@@ -86,6 +86,7 @@ export function TopStrip({ tab }: TopStripProps) {
         <button
           type="button"
           className={styles.stop}
+          title={strings.strip.stopShortcut(MOD_KEY)}
           disabled={!running}
           onClick={() => controller.stop(tab.id)}
         >

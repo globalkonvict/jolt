@@ -1,14 +1,15 @@
 // ConsolePanel.tsx: everything the run wrote, each row with the line that wrote it.
 //
-// Why it exists: BUILD_BRIEF section 3.1 (a console with the originating line)
-// and section 3.1 again (errors appear in the console too). `console.group`
-// indents. A row's line number moves the editor's cursor to that line.
+// Why it exists: BUILD_BRIEF section 3.1 (a console with the originating line;
+// errors, syntax errors included, appear in the console too). `console.group`
+// indents. A row's line number moves the editor's cursor to that line. Rows
+// from a run of older code are set as outdated, like the results column.
 // Talks to: the controller (the tab's shown run) and `entry.ts`.
 
 import { EditorSelection } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import type { Tab } from '../state/controller';
 import { useController } from '../state/context';
+import type { Tab } from '../state/controller';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
 import styles from './ConsolePanel.module.css';
@@ -40,19 +41,39 @@ export function goToLine(view: EditorView | null, line: number): void {
 /** The console panel's content. */
 export function ConsolePanel({ tab, view }: ConsolePanelProps) {
   const controller = useController();
-  const run = useStore(controller.runs, (all) => all[tab.id]?.shown);
-  if (!run || run.console.length === 0) {
+  const tabRun = useStore(controller.runs, (all) => all[tab.id]);
+  const run = tabRun?.shown;
+  const problems = tabRun?.problems ?? [];
+  if (problems.length === 0 && (!run || run.console.length === 0)) {
     return <p className={styles.empty}>{strings.panel.emptyConsole}</p>;
   }
   return (
     <ol className={styles.list}>
-      {run.console.map((entry) => {
+      {problems.map((problem) => (
+        <li
+          key={`problem:${problem.line}:${problem.column}`}
+          className={styles.entry}
+          data-tone="error"
+        >
+          <button
+            type="button"
+            className={styles.line}
+            aria-label={strings.panel.lineLink(problem.line)}
+            onClick={() => goToLine(view, problem.line)}
+          >
+            {problem.line}
+          </button>
+          <span className={styles.text}>SyntaxError: {problem.message}</span>
+        </li>
+      ))}
+      {run?.console.map((entry) => {
         const { text, tone } = describeEntry(entry, run);
         return (
           <li
             key={entry.id}
             className={styles.entry}
             data-tone={tone}
+            data-outdated={tabRun?.stale || undefined}
             style={{ '--depth': entry.depth } as React.CSSProperties}
           >
             {entry.line === null ? (

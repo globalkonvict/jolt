@@ -10,11 +10,33 @@
   color: var(--color-ink-muted);
 }
 
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 24px;
+  margin-bottom: var(--space-2);
+}
+
+/* Set like the panel tabs: a manual's section head. */
+.heading {
+  margin: 0;
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.source {
+  color: var(--color-ink-muted);
+  font-family: var(--font-code);
+  font-size: var(--ui-small);
+}
+
 .stepper {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-2);
 }
 
 .step {
@@ -38,4 +60,13 @@
 .position {
   color: var(--color-ink-muted);
   font-size: var(--ui-small);
+}
+
+.problem {
+  margin: 0;
+  color: var(--color-error);
+  font-family: var(--font-code);
+  font-size: var(--code-size);
+  line-height: var(--code-line);
+  white-space: pre-wrap;
 }

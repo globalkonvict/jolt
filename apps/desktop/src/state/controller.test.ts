@@ -64,10 +64,15 @@ describe('controller', () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(ipc.runs).toHaveLength(2);
     expect(ipc.runs[1].spec.code).toBe('22');
+    const [, second] = ipc.runs;
+    second.emit(finished(second.runId));
+    await settle();
     controller.setMode('manual');
     controller.edit('t1', '3');
     await vi.advanceTimersByTimeAsync(1000);
     expect(ipc.runs).toHaveLength(2);
+    // The shown results are from older code until the next run.
+    expect(controller.runs.get().t1.stale).toBe(true);
     controller.run('t1');
     expect(ipc.runs).toHaveLength(3);
   });

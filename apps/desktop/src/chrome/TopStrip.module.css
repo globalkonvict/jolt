@@ -71,9 +71,13 @@
   cursor: pointer;
 }
 
+/* State, not an action: the selected mode is underlined like a panel tab, so
+ * Run stays the strip's one solid control. */
 .modeOption:has(input:checked) {
-  background: var(--color-strip-ink);
-  color: var(--color-strip);
+  background: var(--color-strip-hover);
+  box-shadow: inset 0 -2px 0 var(--color-strip-ink);
+  color: var(--color-strip-ink);
+  font-weight: 700;
 }
 
 .modeOption:has(input:focus-visible) {

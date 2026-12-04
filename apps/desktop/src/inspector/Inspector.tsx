@@ -1,68 +1,108 @@
-// Inspector.tsx: the selected result, as a tree, with a stepper through loop values.
+// Inspector.tsx: everything one line reported, as a tree, with a stepper through loop values.
 //
 // Why it exists: the results column shows one line per value; the inspector
-// shows all of a value (BUILD_BRIEF section 3.1), fetching truncated parts on
-// demand. A line that reported several values (a loop) can be stepped through.
+// shows all of it (BUILD_BRIEF section 3.1), fetching truncated parts on
+// demand. Whatever a line reported can be opened here: a value (stepping
+// through a loop's values), an error with its stack, console output, or a
+// syntax error. A visible label names the line, so the panel never has to be
+// matched to its result from memory.
 // Talks to: the controller (selection, expand) and `ValueTree`.
 
+import type { Preview } from '@jolt/protocol';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { useController } from '../state/context';
+import type { RunData } from '../state/run';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
 import styles from './Inspector.module.css';
 import { ValueTree } from './ValueTree';
+
+/** What a line reported, in the form the inspector shows it. */
+type Subject =
+  | { kind: 'values'; values: Preview[] }
+  | { kind: 'one'; value: Preview; source: string }
+  | { kind: 'problem'; text: string };
+
+function subjectOf(line: number, shown: RunData | null, problem: string | null): Subject | null {
+  if (problem !== null) return { kind: 'problem', text: problem };
+  const error = shown?.errors.get(line);
+  if (error) return { kind: 'one', value: { kind: 'error', error }, source: error.name };
+  const values = shown?.values.get(line)?.values;
+  if (values && values.length > 0) return { kind: 'values', values };
+  const logged = shown?.console.findLast((e) => e.line === line && !e.method.startsWith('group'));
+  if (!logged) return null;
+  const value: Preview =
+    logged.args.length === 1
+      ? logged.args[0]
+      : { kind: 'array', length: logged.args.length, items: logged.args, handle: null };
+  return {
+    kind: 'one',
+    value,
+    source: strings.inspector.logged(logged.method, logged.args.length),
+  };
+}
 
 /** The inspector panel's content. */
 export function Inspector() {
   const controller = useController();
   const selection = useStore(controller.app, (s) => s.selection);
   const run = useStore(controller.runs, (all) => (selection ? all[selection.tab] : undefined));
-  const shown = run?.shown;
-  const entry = selection ? shown?.values.get(selection.line) : undefined;
-  const error = selection ? shown?.errors.get(selection.line) : undefined;
-  const values = entry?.values ?? [];
   const [picked, setPicked] = useState<number | null>(null);
-  const index = picked !== null && picked < values.length ? picked : values.length - 1;
-
-  if (!selection || !shown || (!entry && !error)) {
+  const line = selection?.line ?? 0;
+  const problem = run?.problems.find((p) => p.line === line);
+  const subject =
+    selection && run
+      ? subjectOf(line, run.shown, problem ? `SyntaxError: ${problem.message}` : null)
+      : null;
+  if (!selection || !run || !subject) {
     return <p className={styles.empty}>{strings.panel.emptyInspector}</p>;
   }
-  const value = error ? ({ kind: 'error', error } as const) : values[index];
+
+  const values = subject.kind === 'values' ? subject.values : [];
+  const index = picked !== null && picked < values.length ? picked : values.length - 1;
   return (
     <div className={styles.inspector}>
-      {!error && values.length > 1 && (
-        <div className={styles.stepper}>
-          <button
-            type="button"
-            className={styles.step}
-            aria-label={strings.inspector.previous}
-            disabled={index === 0}
-            onClick={() => setPicked(index - 1)}
-          >
-            <ChevronLeft size={14} aria-hidden="true" />
-          </button>
-          <span className={styles.position}>
-            {strings.inspector.iteration(index + 1, values.length)}
-          </span>
-          <button
-            type="button"
-            className={styles.step}
-            aria-label={strings.inspector.next}
-            disabled={index === values.length - 1}
-            onClick={() => setPicked(index + 1)}
-          >
-            <ChevronRight size={14} aria-hidden="true" />
-          </button>
-        </div>
+      <div className={styles.header}>
+        <h2 className={styles.heading}>{strings.inspector.heading(line)}</h2>
+        {subject.kind === 'one' && <span className={styles.source}>{subject.source}</span>}
+        {values.length > 1 && (
+          <div className={styles.stepper}>
+            <button
+              type="button"
+              className={styles.step}
+              aria-label={strings.inspector.previous}
+              disabled={index === 0}
+              onClick={() => setPicked(index - 1)}
+            >
+              <ChevronLeft size={14} aria-hidden="true" />
+            </button>
+            <span className={styles.position}>
+              {strings.inspector.iteration(index + 1, values.length)}
+            </span>
+            <button
+              type="button"
+              className={styles.step}
+              aria-label={strings.inspector.next}
+              disabled={index === values.length - 1}
+              onClick={() => setPicked(index + 1)}
+            >
+              <ChevronRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+      {subject.kind === 'problem' ? (
+        <p className={styles.problem}>{subject.text}</p>
+      ) : (
+        <ValueTree
+          key={`${selection.tab}:${line}:${index}:${run.shown?.token}`}
+          value={subject.kind === 'values' ? values[index] : subject.value}
+          expanded={run.shown?.expanded ?? new Map()}
+          onFetch={(handle) => controller.expand(selection.tab, handle)}
+          label={strings.inspector.tree(line)}
+        />
       )}
-      <ValueTree
-        key={`${selection.tab}:${selection.line}:${index}:${shown.token}`}
-        value={value}
-        expanded={shown.expanded}
-        onFetch={(handle) => controller.expand(selection.tab, handle)}
-        label={strings.inspector.tree(selection.line)}
-      />
     </div>
   );
 }

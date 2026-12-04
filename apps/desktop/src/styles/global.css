@@ -77,6 +77,16 @@ input {
   outline-offset: 1px;
 }
 
+/* The parts the browser draws carry the palette too. */
+::selection {
+  background: var(--color-selection);
+  color: var(--color-ink);
+}
+
+:root {
+  scrollbar-color: var(--color-rule-strong) transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
