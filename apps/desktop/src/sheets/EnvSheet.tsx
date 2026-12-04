@@ -26,10 +26,12 @@ export interface EnvSheetProps {
 export function EnvSheet({ tab }: EnvSheetProps) {
   const controller = useController();
   const globalEnv = useStore(controller.app, (s) => s.globalEnv);
-  const [text, setText] = useState(() => formatDotenv(tab ? tab.env : globalEnv));
+  const [saved] = useState(() => formatDotenv(tab ? tab.env : globalEnv));
+  const [text, setText] = useState(saved);
   const [envFile, setEnvFile] = useState(tab?.envFile ?? null);
   const parsed = parseDotenv(text);
   const bad = parsed.badLines;
+  const dirty = text !== saved || envFile !== (tab?.envFile ?? null);
 
   const save = () => {
     if (bad.length > 0) return;
@@ -39,7 +41,10 @@ export function EnvSheet({ tab }: EnvSheetProps) {
   };
 
   return (
-    <Sheet title={tab ? strings.envSheet.tabTitle(tab.filename) : strings.envSheet.globalTitle}>
+    <Sheet
+      title={tab ? strings.envSheet.tabTitle(tab.filename) : strings.envSheet.globalTitle}
+      dirty={dirty}
+    >
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -68,7 +73,9 @@ export function EnvSheet({ tab }: EnvSheetProps) {
             }}
           />
           <span id="env-note" className={bad.length > 0 ? sheet.error : sheet.muted}>
-            {bad.length > 0 ? strings.envSheet.badLines(bad) : strings.envSheet.hint}
+            {bad.length > 0
+              ? strings.envSheet.badLines(bad, text.split(/\r?\n/)[bad[0] - 1])
+              : strings.envSheet.hint}
           </span>
         </label>
         {tab && (

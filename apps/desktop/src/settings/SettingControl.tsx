@@ -3,7 +3,8 @@
 // Why it exists: a registry entry's kind (boolean, number, choice, text) is
 // all the settings page needs to draw its row (BUILD_BRIEF section 7, the
 // "setting" extension point). Number and text fields keep what you type until
-// you leave them or press Enter, then save it if it is valid.
+// you leave them or press Enter, then save it if it is valid; an invalid value
+// stays on screen with its range after Enter, and goes back on leaving.
 // Talks to: the controller's settings; `registry.ts`.
 
 import { useState } from 'react';
@@ -96,9 +97,11 @@ function Field({
   }
   const parsed = def.kind === 'number' ? Number(text) : text;
   const valid = isValid(def, parsed);
-  const commit = () => {
+  // Enter keeps an invalid value on screen with its message, so it can be fixed;
+  // leaving the field puts the saved value back.
+  const commit = (leaving: boolean) => {
     if (valid && parsed !== value) onSave(parsed);
-    else if (!valid) setText(String(value));
+    else if (!valid && leaving) setText(String(value));
   };
   return (
     <>
@@ -113,8 +116,8 @@ function Field({
         value={text}
         aria-invalid={!valid}
         onChange={(event) => setText(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => event.key === 'Enter' && commit()}
+        onBlur={() => commit(true)}
+        onKeyDown={(event) => event.key === 'Enter' && commit(false)}
         {...labelled}
       />
       {!valid && def.kind === 'number' && (

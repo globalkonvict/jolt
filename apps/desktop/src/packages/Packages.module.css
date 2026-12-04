@@ -29,14 +29,18 @@
 
 .promptText {
   overflow: hidden;
-  font-family: var(--font-code);
   font-size: var(--ui-small);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.code {
+  font-family: var(--font-code);
+}
+
 .add {
   display: flex;
+  align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
 }
@@ -44,7 +48,7 @@
 .input {
   flex: 1;
   max-width: 420px;
-  height: 26px;
+  height: 28px;
   padding: 0 var(--space-2);
   border: var(--hairline) solid var(--color-rule-strong);
   border-radius: var(--radius-control);
@@ -59,7 +63,8 @@
 }
 
 .button {
-  height: 26px;
+  flex: none;
+  height: 28px;
   padding: 0 var(--space-3);
   border: var(--hairline) solid var(--color-rule-strong);
   border-radius: var(--radius-control);
@@ -69,6 +74,7 @@
 }
 
 .button:disabled {
+  border-color: var(--color-rule);
   color: var(--color-ink-muted);
   cursor: default;
 }
@@ -77,7 +83,24 @@
   background: var(--color-active-line);
 }
 
-.busy,
+/* In the 28px console bar a full-height button would touch both rules. */
+.compactButton {
+  height: 24px;
+}
+
+.button[aria-disabled="true"] {
+  color: var(--color-ink-muted);
+  cursor: default;
+}
+
+.busy {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-ink-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .empty {
   margin: 0;
   padding: var(--space-1) var(--space-3);
@@ -96,9 +119,23 @@
   white-space: pre-wrap;
 }
 
+/* A listing, not a spreadsheet: columns sit at their content's width
+ * (the panel is a flex column, which would otherwise stretch it). */
 .table {
-  width: 100%;
+  align-self: flex-start;
+  min-width: min(480px, 100%);
   border-collapse: collapse;
+}
+
+.headRow th {
+  height: var(--code-line);
+  padding: 0 var(--space-3);
+  color: var(--color-ink-muted);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-align: left;
+  text-transform: uppercase;
 }
 
 .row {
@@ -127,13 +164,12 @@
 }
 
 .actions {
-  width: 1%;
   padding: 0 var(--space-2);
   white-space: nowrap;
 }
 
 .textButton {
-  height: 22px;
+  height: 24px;
   padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-control);

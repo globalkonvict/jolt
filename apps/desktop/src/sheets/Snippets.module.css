@@ -23,6 +23,6 @@
 .code {
   margin: 0;
   font-family: var(--font-code);
-  font-size: var(--ui-small);
+  font-size: var(--code-size);
   line-height: var(--code-line);
 }

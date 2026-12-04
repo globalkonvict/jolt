@@ -60,7 +60,18 @@ export function Tabs() {
 
   return (
     <div className={styles.strip}>
-      <div ref={list} role="tablist" aria-label={strings.tabs.label} className={styles.list}>
+      <div
+        ref={list}
+        role="tablist"
+        aria-label={strings.tabs.label}
+        className={styles.list}
+        // A mouse wheel scrolls up and down; the strip only scrolls sideways.
+        onWheel={(event) => {
+          if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+            event.currentTarget.scrollLeft += event.deltaY;
+          }
+        }}
+      >
         {tabs.map((tab, index) => {
           const active = tab.id === activeId;
           return (
@@ -162,27 +173,34 @@ function RenameField({
   };
 
   return (
-    <input
-      ref={input}
-      className={styles.rename}
-      aria-label={strings.tabs.renameLabel}
-      aria-invalid={error !== null}
-      title={error ?? undefined}
-      value={value}
-      size={Math.max(value.length, 8)}
-      spellCheck={false}
-      onChange={(event) => {
-        setValue(event.target.value);
-        setError(null);
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') finish(true);
-        else if (event.key === 'Escape') finish(false);
-        else return;
-        event.preventDefault();
-        event.stopPropagation();
-      }}
-      onBlur={() => finish(error === null, false)}
-    />
+    <>
+      <input
+        ref={input}
+        className={styles.rename}
+        aria-label={strings.tabs.renameLabel}
+        aria-invalid={error !== null}
+        aria-describedby={error ? 'rename-error' : undefined}
+        title={error ?? undefined}
+        value={value}
+        size={Math.max(value.length, 8)}
+        spellCheck={false}
+        onChange={(event) => {
+          setValue(event.target.value);
+          setError(null);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') finish(true);
+          else if (event.key === 'Escape') finish(false);
+          else return;
+          event.preventDefault();
+          event.stopPropagation();
+        }}
+        onBlur={() => finish(error === null, false)}
+      />
+      {/* The strip has no room to show the reason; it is read out, and the field turns red. */}
+      <span id="rename-error" className="visually-hidden" role="alert">
+        {error}
+      </span>
+    </>
   );
 }

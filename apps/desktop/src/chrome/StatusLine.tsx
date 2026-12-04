@@ -51,6 +51,7 @@ function statusOf(
 export function StatusLine({ tab }: StatusLineProps) {
   const controller = useController();
   const notice = useStore(controller.app, (s) => s.notice);
+  const info = useStore(controller.app, (s) => s.info);
   const kind = useStore(controller.app, (s) => s.ipcKind);
   const mode = useStore(controller.settings, (s) => s['run.mode']);
   const runtime = useStore(controller.app, (s) => runtimeOf(s.runtimes, tab));
@@ -64,19 +65,23 @@ export function StatusLine({ tab }: StatusLineProps) {
         role="status"
         data-tone={notice || status.error ? 'error' : 'plain'}
       >
-        {notice ?? status.text}
+        {notice ?? info ?? status.text}
       </span>
       {kind === 'preview' && <span className={styles.item}>{strings.status.previewMode}</span>}
       {tab.folder && (
-        <button
-          type="button"
-          className={styles.itemButton}
-          title={strings.status.folderTitle(tab.folder)}
-          onClick={() => void controller.openFolder(tab.id)}
-        >
-          <FolderOpen size={12} aria-hidden="true" />
-          {tab.folder.split(/[\\/]/).filter(Boolean).at(-1) ?? tab.folder}
-        </button>
+        // In an item, so it gets the same "·" separator as its neighbours.
+        <span className={styles.item}>
+          <button
+            type="button"
+            className={styles.itemButton}
+            aria-label={strings.status.folderLabel(folderName(tab.folder))}
+            title={strings.status.folderTitle(tab.folder)}
+            onClick={() => void controller.openFolder(tab.id)}
+          >
+            <FolderOpen size={12} aria-hidden="true" />
+            {folderName(tab.folder)}
+          </button>
+        </span>
       )}
       {runtime && (
         <span className={styles.item}>
@@ -88,4 +93,9 @@ export function StatusLine({ tab }: StatusLineProps) {
       </span>
     </footer>
   );
+}
+
+/** The last part of a folder path, as shown in the status line. */
+function folderName(folder: string): string {
+  return folder.split(/[\\/]/).filter(Boolean).at(-1) ?? folder;
 }

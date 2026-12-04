@@ -7,6 +7,7 @@
 // so where it matters.
 // Talks to: the controller's package actions, `ipc.appPaths`.
 
+import type { EditorView } from '@codemirror/view';
 import { useEffect, useState } from 'react';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
@@ -19,10 +20,15 @@ import styles from './Packages.module.css';
 export interface PackagesPanelProps {
   /** The active tab; its runtime picks the package manager. */
   tab: Tab;
+  /** The editor, for the missing-package prompt. */
+  view: EditorView | null;
 }
 
+/** The add field's id; "Show packages" puts the cursor there. */
+export const PACKAGES_INPUT_ID = 'packages-add';
+
 /** The packages panel. */
-export function PackagesPanel({ tab }: PackagesPanelProps) {
+export function PackagesPanel({ tab, view }: PackagesPanelProps) {
   const controller = useController();
   const { list, busy, error } = useStore(controller.packages.state, (s) => s);
   const scripts = useStore(controller.settings, (s) => s['packages.runScripts']);
@@ -46,7 +52,7 @@ export function PackagesPanel({ tab }: PackagesPanelProps) {
 
   return (
     <div className={styles.panel}>
-      <MissingPrompt tab={tab} />
+      <MissingPrompt tab={tab} view={view} />
       <form
         className={styles.add}
         onSubmit={(event) => {
@@ -55,6 +61,7 @@ export function PackagesPanel({ tab }: PackagesPanelProps) {
         }}
       >
         <input
+          id={PACKAGES_INPUT_ID}
           className={styles.input}
           aria-label={strings.packages.addLabel}
           placeholder={strings.packages.addPlaceholder}
@@ -70,12 +77,11 @@ export function PackagesPanel({ tab }: PackagesPanelProps) {
         >
           {strings.packages.install}
         </button>
-      </form>
-      {busy && (
-        <p className={styles.busy} role="status">
+        {/* Beside the field, not above the list, so the rows never jump during a change. */}
+        <span className={styles.busy} role="status">
           {busy}
-        </p>
-      )}
+        </span>
+      </form>
       {error && (
         <pre className={styles.error} role="alert">
           {error}
@@ -86,12 +92,14 @@ export function PackagesPanel({ tab }: PackagesPanelProps) {
       ) : (
         <table className={styles.table}>
           <caption className="visually-hidden">{strings.packages.tab}</caption>
-          <thead className="visually-hidden">
-            <tr>
+          <thead>
+            <tr className={styles.headRow}>
               <th scope="col">{strings.packages.name}</th>
               <th scope="col">{strings.packages.wanted}</th>
               <th scope="col">{strings.packages.version}</th>
-              <th scope="col">{strings.packages.actions}</th>
+              <th scope="col">
+                <span className="visually-hidden">{strings.packages.actions}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -128,7 +136,10 @@ export function PackagesPanel({ tab }: PackagesPanelProps) {
         </table>
       )}
       <p className={styles.footnote}>
-        {strings.packages.footnote(scripts)}{' '}
+        {strings.packages.footnote(
+          strings.packages.managers[tab.runtimeId ?? 'node'] ?? strings.packages.managers.node,
+          scripts,
+        )}{' '}
         {folder && <span className={styles.path}>{folder}</span>}
       </p>
     </div>

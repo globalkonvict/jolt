@@ -71,7 +71,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
      - section heads are bold tracked capitals;
      - no boxes, no cards, no field borders heavier than a hairline;
      - changes apply at once, and a closing line names the settings.json path.
-   - **Onboarding** is a report's title page: the product name, one sentence on what is missing, then a numbered procedure with three steps (install Node.js for Jolt only; install one yourself; scan again). It is the only screen without Run, so its install button may take the solid fill; one solid control per screen still holds.
+   - **Onboarding** is a report's title page: the product name, one sentence on what is missing, then the recommended install and the alternative (planned as a numbered procedure of three steps; the M3 critique found the numbers read as a sequence, so they were dropped). It is the only screen without Run, so its install button may take the solid fill; one solid control per screen still holds.
    - **Floating sheets** share one frame: the palette, the shortcuts reference, snippets and the environment editor. A sheet is the raised ground with a hairline, anchored under the strip and never shadowed (the Paper Rule). Escape closes it and focus returns to where it was. There is one sheet primitive, not four designs.
    - **The packages panel** is a third bottom-panel tab beside Console and Inspector:
      - an add line at the top;
@@ -117,15 +117,16 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
    - **The browser preview** shows all of these from stand-ins. `?runtimes=none` opens onboarding.
 6. **Interaction and layout.**
    - **Settings** replaces the workspace (editor and results) and keeps the strip and status line. It opens with Cmd/Ctrl+, the palette or the menu, and closes with Escape or the strip's back control.
-   - **Sheets** open under the strip, about 640px wide, at most 60% of the window high, and their lists scroll.
+   - **Sheets** open under the strip, about 640px wide, at most 560px high and never past the window; the sheet scrolls and its action row stays pinned. While a form holds unsaved text, a click outside does nothing.
    - **The palette** opens with Cmd/Ctrl+Shift+P or Cmd/Ctrl+K. It filters by words and initials. Up and Down move, Enter runs. Each row shows the title, then its section muted, then the shortcut at the right in the mono.
    - **Tabs** form a WAI-ARIA tablist in the strip:
-     - the selected tab borrows the mode switch's selected style (strip-hover fill, strip-ink underline, bold);
+     - the selected tab is cut from the ground below it (as built, following DESIGN.md's ground rather than the mode switch's selected style first planned here);
      - the close button shows on the active tab and on hover or focus;
      - double-click or F2 renames in place;
-     - Cmd/Ctrl+T opens a tab, Cmd/Ctrl+W closes one, Ctrl+Tab and Ctrl+Shift+Tab cycle, and Cmd/Ctrl+1 to 9 jump.
+     - Cmd/Ctrl+T opens a tab, Cmd/Ctrl+W closes one, Cmd/Ctrl+Shift+T reopens the last closed one, and Ctrl+Tab and Ctrl+Shift+Tab cycle. The planned Cmd/Ctrl+1 to 9 jump was dropped: the palette and cycling cover it.
+   - **Saving:** Cmd/Ctrl+S is Save (it formats when format-on-save is on; everything else autosaves); Save as snippet is Cmd/Ctrl+Shift+S.
    - **The packages panel's** add line takes `name` or `name@version`, and several separated by spaces. Enter installs.
-   - **Onboarding** replaces the workspace. The strip shows the product and no Run. The procedure's steps are a numbered list, and each step has one action.
+   - **Onboarding** replaces the workspace. The strip shows the product and no Run. After the M3 critique it is not numbered: the recommended install comes first, then "Or install one yourself" with the install pages and Scan again, each under a manual's section head. Focus moves with the control that replaces the one clicked (Install and Cancel), and success is said in the status line of the code window.
    - **Motion:** none beyond the existing quick colour change. Sheets appear at once and respect reduced motion.
 7. **Constraints and open decisions.** These are fixed:
    - The tokens and type stay as they are. New colour pairs go into the contrast test in both themes.
@@ -142,3 +143,14 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
    - decorative empty-state art;
    - a confirmation dialog;
    - a sidebar.
+
+### After the M3 critique and audit (2026-12-04)
+
+Critique 24/40 (dual-agent, T-011 and T-012) and audit 16/20; every P0 to P2 finding was fixed. Decisions that change the plan above:
+
+- The packages panel is a listing at its content's width, with visible column heads (Package, Asked for, Installed); the busy line sits beside the add field, so rows never move.
+- The missing-package prompt sets package names in the mono and the sentence in the sans, and its Install button stays in place while busy.
+- Successes (a snippet saved, Node.js installed) show in plain ink in the status line until the next edit; notices stay for problems.
+- Settings search also finds the rows that act (theme files, global variables, detected runtimes) and other words for a setting (dark finds Theme); the first Escape clears the search.
+- Page titles use one title step (20px, bold), recorded in DESIGN.md.
+- Left for M5: an overflow marker on the tab strip, a current-section marker in the settings index, Run staying live while Settings shows, and the missing-package prompt on the import line itself.

@@ -1,6 +1,7 @@
 /* Onboarding.module.css: a report's title page. The product on the strip, a
- * title, one sentence, then a numbered procedure. Its install button is the
- * screen's one solid control, as Run is in the code window. */
+ * title, one sentence, then the recommended install and the alternative, each
+ * under a manual's section head. Its install button is the screen's one solid
+ * control, as Run is in the code window. */
 
 .screen {
   display: flex;
@@ -19,7 +20,6 @@
 }
 
 .product {
-  font-family: var(--font-code);
   font-weight: 700;
 }
 
@@ -34,16 +34,16 @@
 
 .title {
   margin: var(--space-6) 0 var(--space-2);
-  font-size: 24px;
+  font-size: var(--title-size);
   line-height: 1.25;
 }
 
+/* About 70 characters a line in the interface face. */
 .lead {
-  max-width: 62ch;
-  margin: 0 0 var(--space-4);
-  color: var(--color-ink-muted);
-  font-size: 15px;
+  max-width: 34em;
+  margin: 0 0 var(--space-6);
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .tooOld {
@@ -55,50 +55,34 @@
   list-style: none;
 }
 
-.steps {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-
-/* The procedure's numbers are the manual's step numbers, set in the mono. */
+/* Set like a manual's section: a strong rule, then a tracked capital head. */
 .step {
-  position: relative;
-  padding: var(--space-4) 0 var(--space-4) 44px;
-  border-top: var(--hairline) solid var(--color-rule);
-  counter-increment: step;
-}
-
-.step::before {
-  content: counter(step) ".";
-  position: absolute;
-  top: var(--space-4);
-  left: 0;
-  color: var(--color-accent);
-  font-family: var(--font-code);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 22px;
+  padding: var(--space-2) 0 var(--space-6);
+  border-top: var(--hairline) solid var(--color-rule-strong);
 }
 
 .stepTitle {
   margin: 0;
-  font-size: 15px;
-  line-height: 22px;
+  color: var(--color-ink);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  line-height: 20px;
+  text-transform: uppercase;
 }
 
 .text {
-  max-width: 60ch;
-  margin: var(--space-1) 0 var(--space-3);
+  max-width: 34em;
+  margin: var(--space-2) 0 var(--space-3);
   color: var(--color-ink-muted);
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .primary,
 .button,
 .link {
-  height: 30px;
+  height: 28px;
   padding: 0 var(--space-4);
   border-radius: var(--radius-control);
   cursor: pointer;
@@ -123,6 +107,7 @@
 }
 
 .button:disabled {
+  border-color: var(--color-rule);
   color: var(--color-ink-muted);
   cursor: default;
 }
@@ -139,8 +124,22 @@
 }
 
 .note {
+  max-width: 34em;
   margin: var(--space-2) 0 0;
   color: var(--color-ink-muted);
+  line-height: 1.5;
+}
+
+/* A text button inside a sentence, such as Open Settings. */
+.inline {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .failed {
@@ -193,8 +192,14 @@
 }
 
 .phase[data-state="done"]::before {
-  border-color: var(--color-ink-muted);
-  background: var(--color-ink-muted);
+  content: none;
+}
+
+.tick {
+  position: absolute;
+  top: 6px;
+  left: 3px;
+  color: var(--color-accent);
 }
 
 .bytes {

@@ -6,7 +6,7 @@
 // Talks to: the controller and every surface component.
 
 import type { EditorView } from '@codemirror/view';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import styles from './App.module.css';
 import { BottomPanel } from './chrome/BottomPanel';
 import { StatusLine } from './chrome/StatusLine';
@@ -42,6 +42,12 @@ export function App({ themes }: AppProps) {
 
   const context = useMemo(() => (tab ? { controller, tab, view } : null), [controller, tab, view]);
   const runCommand = useCommands(context, kind === 'desktop');
+
+  // Leaving settings removes the element that had focus; give the keyboard back to the code.
+  useEffect(() => {
+    const lost = document.activeElement === null || document.activeElement === document.body;
+    if (screen === 'workspace' && lost) view?.focus();
+  }, [screen, view]);
 
   if (!tab) return null;
   if (screen === 'onboarding') return <Onboarding />;

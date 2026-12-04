@@ -104,7 +104,7 @@ export const BottomPanel = memo(function BottomPanel({ tab, view }: BottomPanelP
             </button>
           ))}
         </div>
-        {!open && missing && <MissingPrompt tab={tab} compact />}
+        {!open && missing && <MissingPrompt tab={tab} view={view} compact />}
         {!open && !missing && latest && (
           <button
             type="button"
@@ -144,12 +144,12 @@ export const BottomPanel = memo(function BottomPanel({ tab, view }: BottomPanelP
         >
           {panel === 'console' && (
             <>
-              <MissingPrompt tab={tab} />
+              <MissingPrompt tab={tab} view={view} />
               <ConsolePanel tab={tab} view={view} />
             </>
           )}
           {panel === 'inspector' && <Inspector />}
-          {panel === 'packages' && <PackagesPanel tab={tab} />}
+          {panel === 'packages' && <PackagesPanel tab={tab} view={view} />}
         </div>
       )}
     </section>

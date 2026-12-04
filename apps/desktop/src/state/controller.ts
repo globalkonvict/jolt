@@ -52,6 +52,8 @@ export interface AppState {
   panelOpen: boolean;
   /** A message for the status line, or null. */
   notice: string | null;
+  /** A short success message (a snippet saved, Node.js installed), in plain ink until the next edit. */
+  info: string | null;
   /** The tab whose name is being edited in the strip, or null. */
   renaming: string | null;
 }
@@ -97,7 +99,7 @@ export interface Controller {
   showPanel(panel?: AppState['panel']): void;
   /** Opens a sheet, or closes the open one with null. */
   openSheet(sheet: SheetKind | null): void;
-  /** Shows the settings page, or goes back to the code. */
+  /** Shows the settings page, or goes back to the code (onboarding while no runtime is found). */
   showScreen(screen: AppState['screen']): void;
   /** Opens a new tab after the active one, shows it, and returns its id. */
   newTab(code?: string, filename?: string): string;
@@ -151,6 +153,7 @@ export function createController(
     panel: 'console',
     panelOpen: false,
     notice: null,
+    info: null,
     renaming: null,
     ...session,
   });
@@ -233,6 +236,7 @@ export function createController(
     },
     edit(tabId, code) {
       updateTab(tabId, (t) => ({ ...t, code }));
+      if (app.get().info !== null) app.update((s) => ({ ...s, info: null }));
       // Nothing will run until Run: the results on screen no longer match the code.
       if (live()) loop.schedule(tabId);
       else loop.updateRun(tabId, markStale);
@@ -298,7 +302,10 @@ export function createController(
       app.update((s) => (s.sheet === sheet ? s : { ...s, sheet }));
     },
     showScreen(screen) {
-      app.update((s) => (s.screen === screen ? s : { ...s, screen, sheet: null }));
+      // Without a runtime the code window cannot run anything: "back to code" means onboarding.
+      const none = app.get().runtimes?.every((r) => r.support.status !== 'supported') ?? false;
+      const next = screen === 'workspace' && none ? 'onboarding' : screen;
+      app.update((s) => (s.screen === next ? s : { ...s, screen: next, sheet: null }));
     },
     newTab(code = '', filename) {
       const id = freshId();

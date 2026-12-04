@@ -9,6 +9,11 @@
   column-gap: var(--space-6);
 }
 
+/* Inside the scrolling box, so the focus ring is not cut off. */
+.body:focus-visible {
+  outline-offset: -2px;
+}
+
 .table {
   width: 100%;
   margin-bottom: var(--space-3);

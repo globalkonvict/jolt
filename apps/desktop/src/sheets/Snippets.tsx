@@ -90,42 +90,45 @@ export function Snippets({ context }: { context: CommandContext }) {
           event.preventDefault();
         }}
       />
-      <div className={styles.body}>
-        {list !== null && shown.length === 0 ? (
-          <p className={sheet.empty}>
-            {list.length === 0 ? strings.snippets.none : strings.snippets.noMatch(query)}
-          </p>
-        ) : (
-          <div
-            id="snippet-list"
-            role="listbox"
-            aria-label={strings.snippets.title}
-            className={sheet.list}
-          >
-            {/* Ids by position: a snippet name may contain a space, which an id may not. */}
-            {shown.map((snippet, index) => (
-              // biome-ignore lint/a11y/useKeyWithClickEvents: options are chosen from the combobox's keys (APG pattern).
-              <div
-                key={snippet.name}
-                id={`snippet-${index}`}
-                role="option"
-                tabIndex={-1}
-                aria-selected={snippet === current}
-                className={`${sheet.row} ${styles.name}`}
-                onClick={() => setActive(index)}
-                onDoubleClick={() => open(snippet)}
-              >
-                <span className={sheet.rowTitle}>{snippet.name}</span>
-              </div>
-            ))}
-          </div>
-        )}
-        <section className={styles.preview} aria-label={strings.snippets.preview}>
-          <pre className={styles.code}>
-            {current ? (current.text ?? strings.snippets.tooLarge) : ''}
-          </pre>
-        </section>
-      </div>
+      {/* With no snippets at all there is nothing to preview: the sentence gets the width. */}
+      {list !== null && list.length === 0 ? (
+        <p className={sheet.empty}>{strings.snippets.none}</p>
+      ) : (
+        <div className={styles.body}>
+          {list !== null && shown.length === 0 ? (
+            <p className={sheet.empty}>{strings.snippets.noMatch(query)}</p>
+          ) : (
+            <div
+              id="snippet-list"
+              role="listbox"
+              aria-label={strings.snippets.title}
+              className={sheet.list}
+            >
+              {/* Ids by position: a snippet name may contain a space, which an id may not. */}
+              {shown.map((snippet, index) => (
+                // biome-ignore lint/a11y/useKeyWithClickEvents: options are chosen from the combobox's keys (APG pattern).
+                <div
+                  key={snippet.name}
+                  id={`snippet-${index}`}
+                  role="option"
+                  tabIndex={-1}
+                  aria-selected={snippet === current}
+                  className={`${sheet.row} ${styles.name}`}
+                  onClick={() => setActive(index)}
+                  onDoubleClick={() => open(snippet)}
+                >
+                  <span className={sheet.rowTitle}>{snippet.name}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <section className={styles.preview} aria-label={strings.snippets.preview}>
+            <pre className={styles.code}>
+              {current ? (current.text ?? strings.snippets.tooLarge) : ''}
+            </pre>
+          </section>
+        </div>
+      )}
       {error && (
         <p className={`${sheet.footnote} ${sheet.error}`} role="alert">
           {error}
@@ -145,49 +148,64 @@ export function Snippets({ context }: { context: CommandContext }) {
         >
           {strings.snippets.import}
         </button>
-        <button
-          type="button"
-          className={sheet.button}
-          disabled={!current || folder === null}
-          onClick={() => act(() => controller.ipc.exportSnippet(folder ?? '', current?.name ?? ''))}
-        >
-          {strings.snippets.export}
-        </button>
-        <button
-          type="button"
-          className={sheet.button}
-          disabled={!current || folder === null}
-          onClick={() => {
-            if (!current || folder === null) return;
-            if (confirming !== current.name) return setConfirming(current.name);
-            setConfirming(null);
-            void act(async () => {
-              await controller.ipc.removeSnippet(folder, current.name);
-              await load();
-            });
-          }}
-        >
-          {current && confirming === current.name
-            ? strings.snippets.confirmDelete(current.name)
-            : strings.snippets.delete}
-        </button>
-        <span className={sheet.spacer} />
-        <button
-          type="button"
-          className={sheet.button}
-          disabled={current?.text == null || !view}
-          onClick={() => insert(current)}
-        >
-          {strings.snippets.insert}
-        </button>
-        <button
-          type="button"
-          className={`${sheet.button} ${sheet.primary}`}
-          disabled={current?.text == null}
-          onClick={() => open(current)}
-        >
-          {strings.snippets.open}
-        </button>
+        {/* With no snippets, Import is the only thing to do. */}
+        {list !== null && list.length > 0 && (
+          <>
+            <button
+              type="button"
+              className={sheet.button}
+              disabled={!current || folder === null}
+              onClick={() =>
+                act(() => controller.ipc.exportSnippet(folder ?? '', current?.name ?? ''))
+              }
+            >
+              {strings.snippets.export}
+            </button>
+            {/* Delete becomes Keep in place and the confirmation follows it: a double-click cannot delete. */}
+            <button
+              type="button"
+              className={sheet.button}
+              disabled={!current || folder === null}
+              onClick={() => setConfirming(confirming === null && current ? current.name : null)}
+            >
+              {current && confirming === current.name
+                ? strings.snippets.keep
+                : strings.snippets.delete}
+            </button>
+            {current && folder !== null && confirming === current.name && (
+              <button
+                type="button"
+                className={`${sheet.button} ${sheet.danger}`}
+                onClick={() => {
+                  setConfirming(null);
+                  void act(async () => {
+                    await controller.ipc.removeSnippet(folder, current.name);
+                    await load();
+                  });
+                }}
+              >
+                {strings.snippets.confirmDelete(current.name)}
+              </button>
+            )}
+            <span className={sheet.spacer} />
+            <button
+              type="button"
+              className={sheet.button}
+              disabled={current?.text == null || !view}
+              onClick={() => insert(current)}
+            >
+              {strings.snippets.insert}
+            </button>
+            <button
+              type="button"
+              className={`${sheet.button} ${sheet.primary}`}
+              disabled={current?.text == null}
+              onClick={() => open(current)}
+            >
+              {strings.snippets.open}
+            </button>
+          </>
+        )}
       </div>
       {folder && (
         <p className={sheet.footnote}>

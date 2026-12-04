@@ -8,6 +8,7 @@
 // Talks to: the controller and the editor view passed in `CommandContext`.
 
 import type { EditorView } from '@codemirror/view';
+import { PACKAGES_INPUT_ID } from '../packages/PackagesPanel';
 import type { Controller, Tab } from '../state/controller';
 import { isRunning } from '../state/run';
 
@@ -149,7 +150,14 @@ export const COMMANDS = {
   'view.panel': { menu: 'view', keys: ['Mod-j'], run: ({ controller }) => controller.showPanel() },
   'view.console': { menu: 'view', run: ({ controller }) => controller.showPanel('console') },
   'view.inspector': { menu: 'view', run: ({ controller }) => controller.showPanel('inspector') },
-  'view.packages': { menu: 'view', run: ({ controller }) => controller.showPanel('packages') },
+  'view.packages': {
+    menu: 'view',
+    run: ({ controller }) => {
+      controller.showPanel('packages');
+      // After the panel renders and any sheet has handed focus back: ready to type a name.
+      requestAnimationFrame(() => document.getElementById(PACKAGES_INPUT_ID)?.focus());
+    },
+  },
   'tab.next': { menu: 'view', keys: ['Ctrl-Tab'], run: ({ controller }) => controller.cycleTab(1) },
   'tab.previous': {
     menu: 'view',

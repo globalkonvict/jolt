@@ -5,10 +5,11 @@
   position: fixed;
   top: calc(var(--strip-height) + var(--space-2));
   width: min(640px, calc(100vw - 2 * var(--space-4)));
-  max-height: min(60vh, 560px);
+  /* Short windows get the whole height below the strip, so no button is cut off. */
+  max-height: min(560px, calc(100vh - var(--strip-height) - 2 * var(--space-4)));
   margin: 0 auto;
   padding: 0;
-  overflow: hidden;
+  overflow-y: auto;
   border: var(--hairline) solid var(--color-rule-strong);
   border-radius: var(--radius-control);
   background: var(--color-raised);
@@ -125,12 +126,15 @@
 }
 
 .actions {
+  position: sticky;
+  bottom: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   border-top: var(--hairline) solid var(--color-rule);
+  background: var(--color-raised);
 }
 
 .inline {
@@ -146,7 +150,7 @@
 
 /* Quiet text buttons: Run keeps the one solid fill in the window. */
 .button {
-  height: 26px;
+  height: 28px;
   padding: 0 var(--space-3);
   border: var(--hairline) solid var(--color-rule-strong);
   border-radius: var(--radius-control);
@@ -156,6 +160,7 @@
 }
 
 .button:disabled {
+  border-color: var(--color-rule);
   color: var(--color-ink-muted);
   cursor: default;
 }
@@ -170,7 +175,22 @@
   font-weight: 700;
 }
 
+/* A disabled primary must not look like the most active control. */
+.primary:disabled {
+  border-color: var(--color-rule);
+  font-weight: 400;
+}
+
 .error {
+  color: var(--color-error);
+}
+
+.warning {
+  color: var(--color-warning);
+}
+
+.danger {
+  border-color: var(--color-error);
   color: var(--color-error);
 }
 

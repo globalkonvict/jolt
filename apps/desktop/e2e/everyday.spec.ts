@@ -49,7 +49,7 @@ for (const colorScheme of ['dark', 'light'] as const) {
   });
 }
 
-test('tabs open, rename in place and close from the keyboard', async ({ page }) => {
+test('tabs open, rename in place, close and reopen from the keyboard', async ({ page }) => {
   await open(page, 'welcome');
   const tabs = page.getByRole('tab', { name: /\.ts$/ });
   await palette(page, 'new tab');
@@ -67,6 +67,19 @@ test('tabs open, rename in place and close from the keyboard', async ({ page }) 
   await expect(page.getByRole('tab', { name: 'scratch.ts' })).toBeFocused();
   await page.keyboard.press('Delete');
   await expect(page.getByRole('tab', { name: /\.(ts|js)$/ })).toHaveText(['notes.js']);
+  await page.keyboard.press('ControlOrMeta+Shift+T');
+  await expect(page.getByRole('tab', { name: /\.(ts|js)$/ })).toHaveText([
+    'notes.js',
+    'scratch.ts',
+  ]);
+});
+
+test('a new tab with the console open keeps the window', async ({ page }) => {
+  await open(page, 'welcome');
+  await page.keyboard.press('ControlOrMeta+J');
+  await palette(page, 'new tab');
+  await expect(page.getByRole('tab', { name: /\.ts$/ })).toHaveText(['scratch.ts', 'scratch-2.ts']);
+  await expect(page.getByRole('textbox', { name: /Code editor/ })).toBeVisible();
 });
 
 test('the palette narrows by words or initials, and the reference lists the shortcuts', async ({
@@ -87,7 +100,9 @@ test('the palette narrows by words or initials, and the reference lists the shor
 test('settings apply at once, narrow by search and close with Escape', async ({ page }) => {
   await open(page, 'welcome');
   await page.keyboard.press('ControlOrMeta+,');
-  await page.getByRole('searchbox', { name: 'Search settings' }).fill('font size');
+  const search = page.getByRole('searchbox', { name: 'Search settings' });
+  await expect(search).toBeFocused();
+  await search.fill('font size');
   await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Editor']);
   const size = page.getByRole('spinbutton', { name: 'Code font size' });
   await size.fill('18');
@@ -96,10 +111,23 @@ test('settings apply at once, narrow by search and close with Escape', async ({ 
     .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--code-size')))
     .toBe('18px');
   await size.fill('99');
+  await size.press('Enter');
+  // An invalid value stays, with its range, so it can be fixed.
   await expect(page.getByRole('alert')).toHaveText('From 10 to 28.');
-  await page.getByRole('searchbox', { name: 'Search settings' }).focus();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('textbox', { name: /Code editor/ })).toBeVisible();
+  await expect(size).toHaveValue('99');
+  // Rows that act, and other words for a setting, are found too.
+  await search.fill('dark');
+  await expect(page.getByRole('combobox', { name: 'Theme' })).toBeVisible();
+  await search.fill('environment');
+  await expect(page.getByRole('button', { name: 'Edit…' })).toBeVisible();
+  await search.fill('wrap');
+  await page.getByText('Wrap long lines', { exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: 'Wrap long lines' })).toBeChecked();
+  // The first Escape clears the search; the next goes back to the code, ready to type.
+  await search.press('Escape');
+  await expect(search).toHaveValue('');
+  await search.press('Escape');
+  await expect(page.getByRole('textbox', { name: /Code editor/ })).toBeFocused();
 });
 
 test('packages install, list and remove, and the panel says where they go', async ({ page }) => {
@@ -135,6 +163,13 @@ test('snippets save, show and open in a new tab', async ({ page }) => {
     'aria-selected',
     'true',
   );
+  // Deleting takes a second, separate click: a double-click on Delete only asks and takes it back.
+  await page.keyboard.press('ControlOrMeta+Shift+O');
+  await page.getByRole('button', { name: 'Delete', exact: true }).dblclick();
+  await expect(page.getByRole('option', { name: 'greeting.ts' })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('button', { name: 'Delete greeting.ts for good' }).click();
+  await expect(page.getByText('No snippets yet.', { exact: false })).toBeVisible();
 });
 
 test('environment variables name the lines that are not NAME=value', async ({ page }) => {
@@ -142,8 +177,11 @@ test('environment variables name the lines that are not NAME=value', async ({ pa
   await page.keyboard.press('ControlOrMeta+Shift+E');
   const text = page.getByRole('textbox', { name: /Variables/ });
   await text.fill('API_URL=http://localhost\nnot a variable');
-  await expect(page.getByText('Line 2 is not NAME=value.')).toBeVisible();
+  await expect(page.getByText('Line 2 is not NAME=value: “not a variable”.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+  // Unsaved text: a click outside the sheet does not throw it away.
+  await page.mouse.click(8, 300);
+  await expect(page.getByRole('dialog')).toBeVisible();
   await text.fill('API_URL=http://localhost');
   await text.press('ControlOrMeta+Enter');
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -153,10 +191,27 @@ test('onboarding installs Node.js for the app only, can be cancelled, then shows
   page,
 }) => {
   await page.goto('/?runtimes=none');
-  await page.getByRole('button', { name: 'Install Node.js LTS' }).click();
+  const install = page.getByRole('button', { name: 'Install Node.js LTS' });
+  await install.click();
   await expect(page.getByText(/MB/)).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.getByRole('status')).toHaveText(/Cancelled/);
-  await page.getByRole('button', { name: 'Install Node.js LTS' }).click();
+  // Focus follows the control that replaces the one clicked.
+  const cancel = page.getByRole('button', { name: 'Cancel' });
+  await expect(cancel).toBeFocused();
+  await cancel.press('Enter');
+  await expect(page.getByRole('status').filter({ hasText: 'Cancelled' })).toBeVisible();
+  await expect(install).toBeFocused();
+  await install.press('Enter');
   await expect(page.getByRole('textbox', { name: /Code editor/ })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('Node.js installed for Jolt at /preview/')).toBeVisible();
+});
+
+test('onboarding leads to Settings and back to itself while no runtime is found', async ({
+  page,
+}) => {
+  await page.goto('/?runtimes=none');
+  await page.getByRole('button', { name: 'Scan again' }).click();
+  await page.getByRole('button', { name: 'Open Settings' }).click();
+  await expect(page.getByRole('heading', { name: 'Settings', level: 2 })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to code' }).click();
+  await expect(page.getByRole('heading', { name: 'No JavaScript runtime found' })).toBeVisible();
 });

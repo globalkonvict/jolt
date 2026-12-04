@@ -10,11 +10,11 @@
 // Talks to: the controller, `registry.ts`, the theme list.
 
 import { ArrowLeft } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { matchesQuery } from '../sheets/filter';
 import { useController } from '../state/context';
 import { useStore } from '../state/store';
-import { strings } from '../strings';
+import { plainTitle, strings } from '../strings';
 import type { Themes } from '../theme/themes';
 import { SECTIONS, SETTING_IDS, SETTINGS, type SectionId, type SettingId } from './registry';
 import { SettingControl } from './SettingControl';
@@ -31,8 +31,11 @@ export function SettingsPage({ themes }: SettingsPageProps) {
   const controller = useController();
   const [query, setQuery] = useState('');
   const [paths, setPaths] = useState<{ data: string; themes: string } | null>(null);
+  const search = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    // The code is hidden now, so the keyboard starts in search instead of nowhere.
+    search.current?.focus();
     void controller.ipc.appPaths().then(setPaths, () => setPaths(null));
     const onKey = (event: KeyboardEvent) => {
       if (
@@ -48,13 +51,14 @@ export function SettingsPage({ themes }: SettingsPageProps) {
   }, [controller]);
 
   const found = (id: SettingId) => {
-    const item: { label: string; help?: string } = strings.settings.items[id];
-    return matchesQuery(`${item.label} ${item.help ?? ''} ${id}`, query);
+    const item: { label: string; help?: string; keywords?: string } = strings.settings.items[id];
+    return matchesQuery(`${item.label} ${item.help ?? ''} ${item.keywords ?? ''} ${id}`, query);
   };
   const sections = SECTIONS.map((section) => ({
     section,
     ids: SETTING_IDS.filter((id) => SETTINGS[id].section === section && found(id)),
-  })).filter((s) => s.ids.length > 0);
+    extras: section in EXTRA_TEXT && matchesQuery(EXTRA_TEXT[section] ?? '', query),
+  })).filter((s) => s.ids.length > 0 || s.extras);
 
   return (
     <main className={styles.page} aria-labelledby="settings-title">
@@ -68,6 +72,7 @@ export function SettingsPage({ themes }: SettingsPageProps) {
           {strings.settings.back}
         </button>
         <input
+          ref={search}
           className={styles.search}
           type="search"
           aria-label={strings.settings.search}
@@ -75,6 +80,13 @@ export function SettingsPage({ themes }: SettingsPageProps) {
           spellCheck={false}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            // The first Escape clears the search; the next one leaves the page.
+            if (event.key === 'Escape' && query !== '') {
+              event.preventDefault();
+              setQuery('');
+            }
+          }}
         />
         <ul className={styles.contents}>
           {sections.map(({ section }) => (
@@ -94,7 +106,7 @@ export function SettingsPage({ themes }: SettingsPageProps) {
           {sections.length === 0 && (
             <p className={styles.none}>{strings.settings.noMatch(query)}</p>
           )}
-          {sections.map(({ section, ids }) => (
+          {sections.map(({ section, ids, extras }) => (
             <section
               key={section}
               id={`settings-${section}`}
@@ -106,7 +118,7 @@ export function SettingsPage({ themes }: SettingsPageProps) {
               {ids.map((id) => (
                 <SettingRow key={id} id={id} themes={themes} />
               ))}
-              {query === '' && (
+              {extras && (
                 <SectionExtras
                   section={section}
                   themes={themes}
@@ -127,26 +139,39 @@ export function SettingsPage({ themes }: SettingsPageProps) {
   );
 }
 
-/** A row: label, key and help on the left, the control on the right. */
+/** What the rows that act instead of storing answer to in search, by section. */
+const EXTRA_TEXT: Partial<Record<SectionId, string>> = {
+  appearance: `${strings.settings.themesFolder} ${strings.settings.reloadThemes} ${strings.settings.themesKeywords}`,
+  run: `${strings.commands['env.global']} ${strings.settings.globalEnvHelp}`,
+  runtimes: `${strings.settings.detected} ${strings.settings.detectedHelp} ${strings.settings.scanAgain} ${strings.settings.remove}`,
+};
+
+/** A row: label, key and help on the left, the control on the right, and anything wide below. */
 function Row({
   labelId,
   label,
+  control,
   settingKey,
   help,
   children,
+  below,
 }: {
   labelId: string;
   label: string;
+  /** The id of the row's one form control, so a click on the label reaches it. */
+  control?: string;
   settingKey?: string;
   help?: string;
   children: ReactNode;
+  below?: ReactNode;
 }) {
+  const Label = control ? 'label' : 'span';
   return (
     <div className={styles.row}>
       <div className={styles.text}>
-        <span id={labelId} className={styles.label}>
+        <Label id={labelId} className={styles.label} htmlFor={control}>
           {label}
-        </span>
+        </Label>
         {settingKey && <code className={styles.key}>{settingKey}</code>}
         {help && (
           <p id={`${settingKey ?? labelId}-help`} className={styles.help}>
@@ -155,6 +180,7 @@ function Row({
         )}
       </div>
       <div className={styles.control}>{children}</div>
+      {below && <div className={styles.below}>{below}</div>}
     </div>
   );
 }
@@ -166,7 +192,7 @@ function SettingRow({ id, themes }: { id: SettingId; themes: Themes }) {
   const rescan =
     id.startsWith('runtimes.') && id.endsWith('Path') ? () => void controller.init() : undefined;
   return (
-    <Row labelId={`${id}-label`} label={item.label} settingKey={id} help={item.help}>
+    <Row labelId={`${id}-label`} label={item.label} control={id} settingKey={id} help={item.help}>
       <SettingControl
         id={id}
         onSaved={rescan}
@@ -229,7 +255,7 @@ function SectionExtras({
     return (
       <Row
         labelId="global-env"
-        label={strings.commands['env.global']}
+        label={plainTitle(strings.commands['env.global'])}
         help={strings.settings.globalEnvHelp}
       >
         <button
@@ -244,7 +270,49 @@ function SectionExtras({
   }
   if (section !== 'runtimes') return null;
   return (
-    <Row labelId="detected" label={strings.settings.detected} help={strings.settings.detectedHelp}>
+    <Row
+      labelId="detected"
+      label={strings.settings.detected}
+      help={strings.settings.detectedHelp}
+      below={
+        <ul className={styles.runtimes} aria-labelledby="detected">
+          {runtimes?.map((r) => (
+            <li key={r.path} className={styles.runtime}>
+              <div className={styles.runtimeText}>
+                <span className={styles.runtimeName}>
+                  {r.name} {r.version.major}.{r.version.minor}.{r.version.patch}
+                </span>
+                <span className={styles.foundBy}>{strings.settings.foundBy(r.foundBy)}</span>
+                {/* Paths wrap instead of being cut: this is where you check which binary runs. */}
+                <code className={styles.runtimePath} dir="ltr">
+                  {r.path}
+                </code>
+              </div>
+              {r.foundBy === 'managed' && (
+                <button
+                  type="button"
+                  className={styles.button}
+                  disabled={removing !== null}
+                  onClick={async () => {
+                    setRemoving(r.path);
+                    try {
+                      await controller.ipc.removeManaged(r.path);
+                      await controller.init();
+                    } catch (error) {
+                      controller.app.update((s) => ({ ...s, notice: String(error) }));
+                    } finally {
+                      setRemoving(null);
+                    }
+                  }}
+                >
+                  {removing === r.path ? strings.settings.removing : strings.settings.remove}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      }
+    >
       <button
         type="button"
         className={styles.button}
@@ -253,39 +321,6 @@ function SectionExtras({
       >
         {runtimes === null ? strings.strip.scanning : strings.settings.scanAgain}
       </button>
-      <ul className={styles.runtimes} aria-labelledby="detected">
-        {runtimes?.map((r) => (
-          <li key={`${r.id}:${r.path}`} className={styles.runtime}>
-            <span className={styles.runtimeName}>
-              {r.name} {r.version.major}.{r.version.minor}.{r.version.patch}
-            </span>
-            <span className={styles.foundBy}>{strings.settings.foundBy(r.foundBy)}</span>
-            <code className={styles.runtimePath} title={r.path}>
-              {r.path}
-            </code>
-            {r.foundBy === 'managed' && (
-              <button
-                type="button"
-                className={styles.button}
-                disabled={removing !== null}
-                onClick={async () => {
-                  setRemoving(r.path);
-                  try {
-                    await controller.ipc.removeManaged(r.path);
-                    await controller.init();
-                  } catch (error) {
-                    controller.app.update((s) => ({ ...s, notice: String(error) }));
-                  } finally {
-                    setRemoving(null);
-                  }
-                }}
-              >
-                {removing === r.path ? strings.settings.removing : strings.settings.remove}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
     </Row>
   );
 }

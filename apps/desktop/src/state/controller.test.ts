@@ -327,6 +327,10 @@ describe('controller', () => {
     const ipc = fakeIpc({ runtimes: [] });
     const { controller } = await ready(ipc);
     expect(controller.app.get().screen).toBe('onboarding');
+    // Settings are open to set a runtime path; leaving them goes back to onboarding.
+    controller.showScreen('settings');
+    controller.showScreen('workspace');
+    expect(controller.app.get().screen).toBe('onboarding');
     ipc.runtimes = async () => [runtime()];
     await controller.init();
     expect(controller.app.get().screen).toBe('workspace');

@@ -4,7 +4,7 @@
 
 .page {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 200px minmax(0, 1fr);
   flex: 1;
   min-height: 0;
   background: var(--color-ground);
@@ -80,6 +80,22 @@
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .body {
+    scroll-behavior: auto;
+  }
+}
+
+@media (max-width: 880px) {
+  .page {
+    grid-template-columns: 168px minmax(0, 1fr);
+  }
+
+  .column {
+    padding-inline: var(--space-4);
+  }
+}
+
 .column {
   max-width: 820px;
   padding: var(--space-4) var(--space-6) var(--space-6);
@@ -87,7 +103,7 @@
 
 .title {
   margin: 0 0 var(--space-2);
-  font-size: 20px;
+  font-size: var(--title-size);
   font-weight: 700;
 }
 
@@ -126,6 +142,10 @@ section {
   font-weight: 700;
 }
 
+label.label {
+  cursor: pointer;
+}
+
 .key {
   color: var(--color-ink-muted);
   font-family: var(--font-code);
@@ -139,6 +159,7 @@ section {
   color: var(--color-ink-muted);
   font-size: var(--ui-small);
   line-height: 18px;
+  text-wrap: pretty;
 }
 
 .control {
@@ -173,7 +194,9 @@ section {
 }
 
 .control > input[type="text"] {
-  width: min(320px, 100%);
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 320px;
   height: 28px;
   padding: 0 var(--space-2);
   border: var(--hairline) solid var(--color-rule-strong);
@@ -195,8 +218,10 @@ section {
 }
 
 .button {
+  flex: none;
   height: 28px;
   padding: 0 var(--space-3);
+  white-space: nowrap;
   border: var(--hairline) solid var(--color-rule-strong);
   border-radius: var(--radius-control);
   background: transparent;
@@ -205,6 +230,7 @@ section {
 }
 
 .button:disabled {
+  border-color: var(--color-rule);
   color: var(--color-ink-muted);
   cursor: default;
 }
@@ -223,8 +249,11 @@ section {
   text-align: right;
 }
 
+.below {
+  grid-column: 1 / -1;
+}
+
 .runtimes {
-  flex-basis: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -232,12 +261,18 @@ section {
 
 .runtime {
   display: grid;
-  grid-template-columns: auto auto;
-  justify-content: end;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0 var(--space-3);
+  gap: var(--space-3);
   padding: var(--space-1) 0;
-  text-align: right;
+}
+
+.runtimeText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  min-width: 0;
 }
 
 .runtimeName {
@@ -249,15 +284,11 @@ section {
 }
 
 .runtimePath {
-  grid-column: 1 / -1;
-  max-width: 420px;
-  overflow: hidden;
+  flex-basis: 100%;
   color: var(--color-ink-muted);
   font-family: var(--font-code);
   font-size: var(--ui-small);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  direction: rtl;
+  overflow-wrap: anywhere;
 }
 
 .none {

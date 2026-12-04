@@ -4,11 +4,13 @@
 // sheet is a native modal <dialog> (focus stays inside, the page behind is
 // inert) on the raised ground with a hairline and no shadow (DESIGN.md, the
 // Paper Rule). Escape or a click outside closes it, and focus goes back where
-// it was.
+// it was; while a form holds unsaved text, a click outside does nothing, so a
+// stray click cannot throw away pasted values.
 // Talks to: the controller (closing), the sheet bodies that render inside.
 
 import { type ReactNode, useEffect, useRef } from 'react';
 import { useController } from '../state/context';
+import { plainTitle } from '../strings';
 import styles from './Sheet.module.css';
 
 /** Props for {@link Sheet}. */
@@ -21,10 +23,12 @@ export interface SheetProps {
   children: ReactNode;
   /** Wider sheets hold a list beside a preview. */
   wide?: boolean;
+  /** Unsaved text in the sheet: a click outside does not close it. */
+  dirty?: boolean;
 }
 
 /** A floating sheet under the strip. */
-export function Sheet({ title, hideTitle, children, wide }: SheetProps) {
+export function Sheet({ title, hideTitle, children, wide, dirty }: SheetProps) {
   const controller = useController();
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -49,10 +53,10 @@ export function Sheet({ title, hideTitle, children, wide }: SheetProps) {
         close();
       }}
       // A click on the backdrop lands on the dialog itself.
-      onMouseDown={(event) => event.target === dialog.current && close()}
+      onMouseDown={(event) => event.target === dialog.current && !dirty && close()}
     >
       <h2 id="sheet-title" className={hideTitle ? 'visually-hidden' : styles.title}>
-        {title}
+        {plainTitle(title)}
       </h2>
       {children}
     </dialog>

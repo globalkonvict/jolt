@@ -158,4 +158,33 @@ describe('App', () => {
     expect(row(1)?.dataset.outdated).toBeUndefined();
     expect(screen.getByRole('status').textContent).toBe(strings.status.syntaxError);
   });
+
+  it('offers missing packages in the console bar, installs them, and gives focus back to the code', async () => {
+    const ipc = fakeIpc({
+      answer: (_spec, runId) => ({
+        status: 'started',
+        runId,
+        warnings: [],
+        missingPackages: runId === 100 ? ['zod'] : [],
+      }),
+    });
+    const controller = createController(ipc, {
+      tabs: [newTab('t1', 'scratch.ts', "import { z } from 'zod'\n")],
+      activeId: 't1',
+    });
+    render(
+      <ControllerContext.Provider value={controller}>
+        <App themes={startThemes(ipc, controller.settings)} />
+      </ControllerContext.Provider>,
+    );
+    await act(() => controller.init());
+    const user = userEvent.setup();
+    const prompt = await screen.findByText(strings.packages.missingTail(1));
+    expect(prompt.textContent).toBe(`zod ${strings.packages.missingTail(1)}`);
+    await user.click(screen.getByRole('button', { name: strings.packages.install }));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(screen.queryByText(strings.packages.missingTail(1))).toBeNull();
+    expect(await ipc.packages()).toMatchObject([{ name: 'zod' }]);
+    expect(document.activeElement?.closest('.cm-editor')).not.toBeNull();
+  });
 });

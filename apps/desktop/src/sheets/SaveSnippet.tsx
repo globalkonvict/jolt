@@ -4,7 +4,7 @@
 // tab's name; saving over a snippet of the same name is said before it happens.
 // Talks to: the controller (`ipc.saveSnippet`).
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CommandContext } from '../commands/registry';
 import { strings } from '../strings';
 import { Sheet } from './Sheet';
@@ -18,6 +18,14 @@ export function SaveSnippet({ context }: { context: CommandContext }) {
   const [folder, setFolder] = useState<string | null>(null);
   const [taken, setTaken] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+
+  // Ready to type a new name: the part before the extension is selected, as in tab rename.
+  useEffect(() => {
+    const input = field.current;
+    input?.focus();
+    input?.setSelectionRange(0, Math.max(0, input.value.lastIndexOf('.')) || input.value.length);
+  }, []);
 
   useEffect(() => {
     void snippetsFolder(controller).then(async (where) => {
@@ -32,7 +40,7 @@ export function SaveSnippet({ context }: { context: CommandContext }) {
     try {
       await controller.ipc.saveSnippet(folder, name.trim(), tab.code);
       controller.openSheet(null);
-      controller.app.update((s) => ({ ...s, notice: strings.snippets.saved(name.trim()) }));
+      controller.app.update((s) => ({ ...s, info: strings.snippets.saved(name.trim()) }));
     } catch (failure) {
       setError(String(failure));
     }
@@ -49,9 +57,8 @@ export function SaveSnippet({ context }: { context: CommandContext }) {
         <label className={sheet.field}>
           <span className={sheet.label}>{strings.snippets.name}</span>
           <input
+            ref={field}
             className={sheet.input}
-            // biome-ignore lint/a11y/noAutofocus: the sheet opens to name the snippet.
-            autoFocus
             spellCheck={false}
             value={name}
             aria-invalid={error !== null}
@@ -61,7 +68,12 @@ export function SaveSnippet({ context }: { context: CommandContext }) {
               setError(null);
             }}
           />
-          <span id="snippet-name-note" className={error ? sheet.error : sheet.muted}>
+          <span
+            id="snippet-name-note"
+            className={
+              error ? sheet.error : taken.includes(name.trim()) ? sheet.warning : sheet.muted
+            }
+          >
             {error ??
               (taken.includes(name.trim()) ? strings.snippets.replaces : strings.snippets.nameHint)}
           </span>

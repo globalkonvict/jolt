@@ -104,6 +104,8 @@ export const strings = {
     stopped: (reason: StopReason) => stopText(reason),
     /** Title of the project folder in the status line. */
     folderTitle: (path: string) => `Project folder: ${path}. Click to choose another.`,
+    /** The folder button's accessible name: what it is, then the folder name it shows. */
+    folderLabel: (name: string) => `Project folder ${name}`,
     previewMode: 'Browser preview: replaying recorded runs',
     notRecorded:
       'This code has no recording, so browser preview cannot show its results. Open the desktop app to run it.',
@@ -191,7 +193,8 @@ export const strings = {
     export: 'Export…',
     delete: 'Delete',
     /** The Delete button's second step; deleting a file cannot be undone. */
-    confirmDelete: (name: string) => `Delete ${name} for good?`,
+    confirmDelete: (name: string) => `Delete ${name} for good`,
+    keep: 'Keep',
     insert: 'Insert at cursor',
     open: 'Open in new tab',
     folder: 'Snippets are plain files in',
@@ -209,8 +212,9 @@ export const strings = {
     variables: 'Variables, one NAME=value per line',
     hint: 'Comments start with #. Values with spaces go in quotes. Cmd/Ctrl+Enter saves.',
     /** Lines that are not variables, comments or blank. */
-    badLines: (lines: readonly number[]) =>
-      `${lines.length === 1 ? 'Line' : 'Lines'} ${lines.join(', ')} ${lines.length === 1 ? 'is' : 'are'} not NAME=value.`,
+    /** The first bad line is quoted, since the field has no line numbers. */
+    badLines: (lines: readonly number[], first: string) =>
+      `${lines.length === 1 ? 'Line' : 'Lines'} ${lines.join(', ')} ${lines.length === 1 ? 'is' : 'are'} not NAME=value: “${first.trim().slice(0, 40)}”.`,
     file: '.env file, read before each run',
     noFile: 'None',
     chooseFile: 'Choose…',
@@ -238,7 +242,7 @@ export const strings = {
       `${name} at ${path} was found, but it is older than ${minimum}, the oldest version supported.`,
     installTitle: (product: string) => `Install Node.js for ${product} only`,
     installText: (product: string) =>
-      `Downloads the current long-term-support Node.js from nodejs.org, checks it against the SHA-256 checksum nodejs.org publishes, and keeps it in ${product}'s own folder. It needs no administrator rights and changes nothing else on this computer, not even PATH. Remove it any time in Settings.`,
+      `Downloads the current long-term-support (LTS) Node.js from nodejs.org and checks it against the SHA-256 checksum nodejs.org publishes, so a damaged or altered download is refused. It is kept in ${product}'s own folder: no administrator rights, and nothing else on this computer changes, not even PATH. Remove it any time in Settings.`,
     install: 'Install Node.js LTS',
     tryAgain: 'Try again',
     cancel: 'Cancel',
@@ -255,24 +259,25 @@ export const strings = {
     /** Download progress without a known size. */
     mb: (received: string) => `${received} MB`,
     yourselfTitle: 'Or install one yourself',
-    yourselfText:
-      'Use the instructions of the runtime you prefer, or your usual version manager. Then scan again.',
+    yourselfText: 'Use the instructions of the runtime you prefer, or your usual version manager.',
     /** A button opening a runtime's install page in the browser. */
     openPage: (name: string) => `${name} install page`,
-    scanTitle: 'Scan again',
-    scanText: 'Looks in PATH, the version managers and the usual install folders.',
+    scanText:
+      'Then scan again: it looks in PATH, the version managers and the usual install folders.',
     scan: 'Scan again',
     stillNone:
       'Still none found. If you installed one just now, open a new terminal to check it runs, or set its path in Settings.',
+    openSettings: 'Open Settings',
+    /** Shown in the status line once the code window opens after the install. */
+    installed: (product: string, path: string) => `Node.js installed for ${product} at ${path}.`,
   },
   packages: {
     tab: 'Packages',
-    /** The prompt for packages a run imports that are not installed. */
-    missing: (names: readonly string[]) =>
-      `${names.join(', ')} ${names.length === 1 ? 'is' : 'are'} imported but not installed.`,
+    /** The prompt for packages a run imports that are not installed, after their names. */
+    missingTail: (count: number) => `${count === 1 ? 'is' : 'are'} imported but not installed.`,
     install: 'Install',
     addLabel: 'Packages to install',
-    addPlaceholder: 'zod  or  zod@3 lodash',
+    addPlaceholder: 'zod@3 lodash',
     empty:
       'No packages yet. Type a name above, or import one in your code and install it when asked.',
     name: 'Package',
@@ -286,8 +291,14 @@ export const strings = {
     updateOne: (name: string) => `Update ${name}`,
     removeOne: (name: string) => `Remove ${name}`,
     /** What the panel says about where packages go and how. */
-    footnote: (scripts: boolean) =>
-      `Installed with the package manager of the tab's runtime, never globally. Install scripts are ${scripts ? 'on (change in Settings)' : 'off'}. Folder:`,
+    footnote: (manager: string, scripts: boolean) =>
+      `Installed with ${manager}, never globally. Install scripts are ${scripts ? 'on (change in Settings)' : 'off'}. Folder:`,
+    /** The package manager each runtime's tab uses. */
+    managers: {
+      node: 'npm',
+      bun: 'Bun',
+      deno: 'npm, or Bun when no Node.js is found',
+    } as Record<string, string>,
     /** What the panel says while the package manager works. */
     busy: (action: 'install' | 'update' | 'remove', names: readonly string[]) =>
       `${{ install: 'Installing', update: 'Updating', remove: 'Removing' }[action]} ${names.join(', ')}…`,
@@ -326,6 +337,8 @@ export const strings = {
     savedIn: 'Changes apply at once and are saved in',
     choose: 'Choose…',
     themesFolder: 'Theme files',
+    /** Words that find the theme rows in settings search. */
+    themesKeywords: 'colours colors dark light',
     reloadThemes: 'Reload themes',
     /** A theme file that could not be used. */
     themeProblem: (file: string, message: string) => `${file} was skipped: ${message}`,
@@ -354,7 +367,7 @@ export const strings = {
       packages: 'Packages',
       advanced: 'Advanced',
     } satisfies Record<SectionId, string>,
-    /** Each setting's label, and help shown under it. */
+    /** Each setting's label, help shown under it, and other words search finds it by. */
     items: {
       'editor.fontFamily': {
         label: 'Code font',
@@ -403,6 +416,7 @@ export const strings = {
       'appearance.theme': {
         label: 'Theme',
         help: 'Add your own: drop a theme file into the themes folder, then reload themes.',
+        keywords: 'colours colors dark light',
       },
       'runtimes.preferred': {
         label: 'Runtime for new tabs',
@@ -432,7 +446,7 @@ export const strings = {
         label: 'Snippets folder',
         help: 'A folder you can see and keep in git. Leave empty for the default.',
       },
-    } satisfies Record<SettingId, { label: string; help?: string }>,
+    } satisfies Record<SettingId, { label: string; help?: string; keywords?: string }>,
     /** Labels of choice values. */
     options: {
       live: 'Live',
@@ -465,4 +479,13 @@ function stopText(reason: StopReason): string {
         ? 'The runtime exited unexpectedly.'
         : `The runtime exited unexpectedly with code ${reason.exitCode}.`;
   }
+}
+
+/**
+ * A command title without the trailing "…" that says it opens more UI, for use
+ * as the heading of that UI (a sheet or a settings row).
+ * @param title the command title
+ */
+export function plainTitle(title: string): string {
+  return title.replace(/…$/, '');
 }
