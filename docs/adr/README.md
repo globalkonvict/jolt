@@ -2,17 +2,21 @@
 
 Each significant decision has one file here in [MADR](https://adr.github.io/madr/) format. Start new ones from [0000-template.md](0000-template.md).
 
-| ADR                                            | Decision                                                         | Status   |
-| ---------------------------------------------- | ---------------------------------------------------------------- | -------- |
-| [0001](0001-record-architecture-decisions.md)  | Record architecture decisions as MADR files                      | accepted |
-| [0002](0002-run-scope-m0-through-m1.md)        | Read the goal "milestone M0-1" as M0 then M1                     | accepted |
-| [0003](0003-transform-library-oxc.md)          | Build `jolt-transform` on Oxc, pinned exactly                    | accepted |
-| [0004](0004-frontend-state-management.md)      | React state plus one tiny store helper                           | accepted |
-| [0005](0005-styling-css-modules-and-tokens.md) | Plain CSS, CSS Modules, tokens as custom properties              | accepted |
-| [0006](0006-component-primitives.md)           | Native elements and WAI-ARIA patterns for UI primitives          | accepted |
-| [0007](0007-protocol-framing.md)               | Protocol frames on stdout with a per-process secret marker       | accepted |
-| [0008](0008-formatter.md)                      | Embed dprint-plugin-typescript within the size budget            | accepted |
-| [0009](0009-minimum-runtime-versions.md)       | Minimum runtimes: Node 22.12, Bun 1.2, Deno 2.0                  | accepted |
-| [0010](0010-repository-tooling.md)             | Biome, markdownlint, cargo tools, zero-dependency scripts        | accepted |
-| [0011](0011-cli-argument-parsing.md)           | Parse CLI arguments by hand                                      | accepted |
-| [0012](0012-impeccable-seed-design-md.md)      | Seed DESIGN.md with Impeccable in M0, refresh after the M2 build | accepted |
+| ADR                                            | Decision                                                            | Status   |
+| ---------------------------------------------- | ------------------------------------------------------------------- | -------- |
+| [0001](0001-record-architecture-decisions.md)  | Record architecture decisions as MADR files                         | accepted |
+| [0002](0002-run-scope-m0-through-m1.md)        | Read the goal "milestone M0-1" as M0 then M1                        | accepted |
+| [0003](0003-transform-library-oxc.md)          | Build `jolt-transform` on Oxc, pinned exactly                       | accepted |
+| [0004](0004-frontend-state-management.md)      | React state plus one tiny store helper                              | accepted |
+| [0005](0005-styling-css-modules-and-tokens.md) | Plain CSS, CSS Modules, tokens as custom properties                 | accepted |
+| [0006](0006-component-primitives.md)           | Native elements and WAI-ARIA patterns for UI primitives             | accepted |
+| [0007](0007-protocol-framing.md)               | Protocol frames on stdout with a per-process secret marker          | accepted |
+| [0008](0008-formatter.md)                      | Embed dprint-plugin-typescript within the size budget               | accepted |
+| [0009](0009-minimum-runtime-versions.md)       | Minimum runtimes: Node 22.12, Bun 1.2, Deno 2.0                     | accepted |
+| [0010](0010-repository-tooling.md)             | Biome, markdownlint, cargo tools, zero-dependency scripts           | accepted |
+| [0011](0011-cli-argument-parsing.md)           | Parse CLI arguments by hand                                         | accepted |
+| [0012](0012-impeccable-seed-design-md.md)      | Seed DESIGN.md with Impeccable in M0, refresh after the M2 build    | accepted |
+| [0013](0013-execution-model.md)                | One module per runner process, with a warm spare                    | accepted |
+| [0014](0014-magic-comment.md)                  | The magic comment is a trailing `//?`                               | accepted |
+| [0015](0015-generated-protocol-types.md)       | Generate the TypeScript protocol types from Rust with ts-rs         | accepted |
+| [0016](0016-process-supervision.md)            | Supervise runners with process-wrap, process groups and Job objects | accepted |
