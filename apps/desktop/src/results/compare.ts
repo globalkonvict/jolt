@@ -68,6 +68,11 @@ function signaturesOf(run: RunData): Map<number, string> {
   return out;
 }
 
+// Handles and an error's stack and position differ between runs of the same code.
+const RUN_SPECIFIC = new Set(['handle', 'stack', 'line', 'column']);
+
 function withoutHandles(value: Preview): string {
-  return JSON.stringify(value, (key, inner: unknown) => (key === 'handle' ? undefined : inner));
+  return JSON.stringify(value, (key, inner: unknown) =>
+    RUN_SPECIFIC.has(key) ? undefined : inner,
+  );
 }

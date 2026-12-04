@@ -31,6 +31,7 @@ describe('compareRuns', () => {
       value(1, 3, array(4)),
       { type: 'error', runId: 1, error: error(4, "Cannot read properties of null (reading 'x')") },
       log(1, 5, [str('same')]),
+      value(1, 7, { kind: 'error', error: { ...error(7, 'boom'), column: 1 } }),
     ]);
     const bun = tabWith([
       value(1, 1, str('bun')),
@@ -40,6 +41,11 @@ describe('compareRuns', () => {
       { type: 'error', runId: 1, error: error(4, 'null is not an object') },
       log(1, 5, [str('same')]),
       value(1, 6, num(1)),
+      // The same Error value: only its stack and column differ.
+      value(1, 7, {
+        kind: 'error',
+        error: { ...error(7, 'boom'), column: 5, stack: 'Error: boom\n    at err.js:1:5' },
+      }),
     ]);
     const { lines, differing } = compareRuns([node, bun]);
     const differs = [...lines].filter(([, l]) => l.differs).map(([line]) => line);
