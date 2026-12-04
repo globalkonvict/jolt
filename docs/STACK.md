@@ -44,9 +44,14 @@ Resolved versions, checked on the build machine. The brief says to verify fast-m
 
 ### Rust crates
 
-| Crate                 | Version | Purpose                                   |
-| --------------------- | ------- | ----------------------------------------- |
-| `serde`, `serde_json` | 1.x     | `product.json` and, from M1, the protocol |
+| Crate                  | Version  | Purpose                                                             |
+| ---------------------- | -------- | ------------------------------------------------------------------- |
+| `serde`, `serde_json`  | 1.x      | `product.json` and the protocol                                     |
+| `oxc`                  | =0.161.0 | Parse, strip types, instrument, print with source maps (ADR 0003)   |
+| `process-wrap`         | 11.0.0   | Process groups, Job objects and kill-on-drop for runners (ADR 0016) |
+| `ctrlc`                | 3.5.2    | Ctrl+C in `jolt run` kills the runner's group (ADR 0016)            |
+| `ts-rs`                | 12.0.1   | Generates `packages/protocol` from the Rust types (ADR 0015)        |
+| `criterion` (dev only) | 0.8.2    | Transform benchmark (`cargo bench -p jolt-transform`)               |
 
 ### Versions checked for upcoming milestones (2026-12-04, crates.io and npm)
 
