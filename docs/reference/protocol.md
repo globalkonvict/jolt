@@ -47,6 +47,25 @@ User code that prints JSON shaped like an event, the `0x1E` byte, or a made-up n
 
 Every event carries `runId`. The UI drops events whose `runId` is not the current run of that tab, so a late result from an old run never renders.
 
+### Benchmark runs
+
+A benchmark (ADR 0025) is a run whose module is not instrumented: types are stripped and imports resolved, but no `__jolt.v` or `__jolt.log` calls are added. The app appends one call to the tab's code:
+
+```js
+;__jolt.v(N, 1, __jolt.bench([() => {
+<selection>
+}, …]), true);
+```
+
+`__jolt.bench(cases)` (`packages/harness/bench.mjs`) times each case after a warm-up and returns JSON text. It holds one entry per case, in order: either `{ "hz", "rme", "samples" }` or `{ "error" }`.
+
+- `hz` is operations per second.
+- `rme` is the relative margin of error in percent, at 95% confidence.
+- `samples` is how many batches were timed.
+- `error` is `"async"` for a case that returns a promise; otherwise it is the error's name and message.
+
+The text arrives as an ordinary `value` event for line `N`.
+
 ## Commands
 
 ### `run`

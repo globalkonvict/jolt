@@ -84,6 +84,7 @@ fn import_fixture(
         loop_cap: 10,
         env: EnvVars::default(),
         permissions: Permissions::ALL,
+        instrument: true,
     };
     let (sender, receiver) = channel();
     let sender = Mutex::new(sender);

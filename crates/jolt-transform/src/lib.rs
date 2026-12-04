@@ -43,6 +43,9 @@ pub struct TransformOptions {
     pub base_dir: Option<PathBuf>,
     /// Extra 1-based lines to report, from logpoints set in the editor gutter.
     pub logpoints: Vec<u32>,
+    /// Whether to add the reporting calls. False only strips types and resolves
+    /// imports, so a benchmark times the code and not Jolt (ADR 0025).
+    pub instrument: bool,
 }
 
 impl Default for TransformOptions {
@@ -51,6 +54,7 @@ impl Default for TransformOptions {
             filename: "scratch.tsx".to_string(),
             base_dir: None,
             logpoints: Vec::new(),
+            instrument: true,
         }
     }
 }
@@ -218,13 +222,17 @@ fn transform_here(
     let semantic = SemanticBuilder::new_compiler().build(&program);
     check(&semantic.diagnostics, &lines)?;
     let scoping = semantic.semantic.into_scoping();
-    let unreported = instrument::instrument(
-        &mut program,
-        &allocator,
-        &scoping,
-        &lines,
-        &options.logpoints,
-    );
+    let unreported = if options.instrument {
+        instrument::instrument(
+            &mut program,
+            &allocator,
+            &scoping,
+            &lines,
+            &options.logpoints,
+        )
+    } else {
+        Vec::new()
+    };
     let imports = imports::collect(
         &mut program,
         &allocator,

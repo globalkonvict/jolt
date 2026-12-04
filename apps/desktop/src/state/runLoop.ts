@@ -115,6 +115,7 @@ export function createRunLoop(
         ffi: values['runtimes.denoFfi'],
         import: values['runtimes.denoImport'],
       },
+      instrument: true,
     };
     ipc.run(spec, onEvent).then(
       (start) => {

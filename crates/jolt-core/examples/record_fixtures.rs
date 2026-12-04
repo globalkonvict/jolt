@@ -65,6 +65,7 @@ fn main() {
                 loop_cap: 100,
                 env: Default::default(),
                 permissions: Permissions::ALL,
+                instrument: true,
             };
             let (sink, events) = collector();
             let start = session.run(&spec, sink).expect("the run starts");

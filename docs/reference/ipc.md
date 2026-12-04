@@ -71,6 +71,7 @@ Every command runs off the main thread (`#[tauri::command(async)]`), so a slow r
 | `loopCap`                | Values one line may report per run; the rest are counted.                                                                                                           |
 | `env`                    | Environment variables as `[name, value]` pairs: the global ones, then the tab's `.env` file, then the tab's own, later ones winning. Debug output shows names only. |
 | `permissions`            | Eight Deno permission toggles (`read`, `write`, `net`, `env`, `run`, `sys`, `ffi`, `import`), all true by default. Other runtimes ignore them (ADR 0024).           |
+| `instrument`             | Whether lines report their values. False only for a benchmark, which times the code without Jolt's reporting (ADR 0025).                                            |
 
 ### `RunStart`
 

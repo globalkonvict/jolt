@@ -28,3 +28,4 @@ Each significant decision has one file here in [MADR](https://adr.github.io/madr
 | [0022](0022-managed-nodejs.md)                 | Install Node.js for Jolt only, from nodejs.org, checked against SHASUMS256.txt     | accepted |
 | [0023](0023-commands-and-menus.md)             | One command registry gives the palette entry, the shortcut and the menu item       | accepted |
 | [0024](0024-m4-compare-viewers-permissions.md) | Runtime compare, output viewers, fetch responses and Deno permissions              | accepted |
+| [0025](0025-m4-should-items.md)                | The SHOULD items of M4: two built, two moved to the roadmap, VS Code themes read   | accepted |

@@ -8,7 +8,8 @@
   "files": [
     "harness.mjs",
     "preview.mjs",
-    "response.mjs"
+    "response.mjs",
+    "bench.mjs"
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

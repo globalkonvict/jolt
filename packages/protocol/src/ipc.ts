@@ -234,7 +234,12 @@ env: EnvVars,
 /**
  * What the code may do, for runtimes with permission flags (Deno, ADR 0024).
  */
-permissions: Permissions, };
+permissions: Permissions, 
+/**
+ * Whether lines report their values. False only for a benchmark, whose
+ * timings must not include Jolt's reporting (ADR 0025).
+ */
+instrument: boolean, };
 
 /**
  * What happened when a run was asked for.

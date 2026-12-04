@@ -35,6 +35,7 @@ fn spec(tab: &str, code: &str, folder: &UserDir) -> RunSpec {
         loop_cap: 10,
         env: EnvVars::default(),
         permissions: Permissions::ALL,
+        instrument: true,
     }
 }
 
@@ -104,6 +105,33 @@ fn values_console_and_errors_point_at_the_users_lines() {
         !stack.contains("harness.mjs") && !stack.contains("jolt-"),
         "{stack}"
     );
+}
+
+#[test]
+fn an_uninstrumented_run_reports_only_what_it_reports_itself() {
+    let user = UserDir::new("session-plain");
+    let mut session = session();
+    let (sink, events) = sink();
+    let mut run = spec(
+        "t",
+        "const a: number = 20\na + 1\n__jolt.v(3, 1, a + 2, true)\n",
+        &user,
+    );
+    run.instrument = false;
+    started(session.run(&run, sink).unwrap());
+    let seen = until(&events, is_finished);
+    let lines: Vec<(u32, String)> = seen
+        .iter()
+        .filter_map(|e| match e {
+            Event::Value {
+                line,
+                value: Preview::Number { value },
+                ..
+            } => Some((*line, value.clone())),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(lines, vec![(3, "22".to_string())]);
 }
 
 #[test]

@@ -66,6 +66,9 @@ pub struct RunSpec {
     pub env: EnvVars,
     /// What the code may do, for runtimes with permission flags (Deno, ADR 0024).
     pub permissions: Permissions,
+    /// Whether lines report their values. False only for a benchmark, whose
+    /// timings must not include Jolt's reporting (ADR 0025).
+    pub instrument: bool,
 }
 
 /// Environment variables as `(name, value)` pairs. Debug output lists the
@@ -228,6 +231,7 @@ impl Session {
             filename: spec.filename.clone(),
             base_dir: Some(launch.cwd.clone()),
             logpoints: spec.logpoints.clone(),
+            instrument: spec.instrument,
         };
         let output = match transform(&spec.code, &options) {
             Ok(output) => output,
@@ -519,6 +523,7 @@ mod tests {
             loop_cap: 10,
             env: EnvVars::default(),
             permissions: Permissions::ALL,
+            instrument: true,
         }
     }
 

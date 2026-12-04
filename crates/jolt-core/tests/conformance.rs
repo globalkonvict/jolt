@@ -487,3 +487,38 @@ fn console_calls_behave_like_the_runtimes_own() {
         );
     }
 }
+
+#[test]
+fn benchmarks_measure_each_case_without_instrumentation() {
+    let user = UserDir::new("bench");
+    for runtime in runtimes_under_test() {
+        // As the app sends it (ADR 0025): the tab's code, then one reported call.
+        let code = "const xs = Array.from({ length: 1000 }, (_, i) => i);\n\
+                    ;__jolt.v(2, 1, __jolt.bench([() => {\nxs.map((x) => x * 2);\n}, () => {\nxs.slice(0, 10);\n}, () => {\nxs.nope();\n}, async () => 1]), true);\n";
+        let events = run_code(runtime, code, &user.0);
+        let id = runtime.id;
+        let text = values(&events)
+            .into_iter()
+            .find_map(|(line, _, preview)| match preview {
+                Preview::String { value, .. } if line == 2 => Some(value),
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("{id}: no benchmark results: {events:?}"));
+        let results: serde_json::Value = serde_json::from_str(&text).unwrap();
+        let rate = |i: usize| results[i]["hz"].as_f64().unwrap_or(0.0);
+        assert!(rate(0) > 0.0 && rate(1) > rate(0), "{id}: {text}");
+        assert!(results[0]["samples"].as_u64().unwrap() >= 5, "{id}: {text}");
+        assert!(
+            results[0]["rme"].as_f64().unwrap().is_finite(),
+            "{id}: {text}"
+        );
+        assert!(
+            results[2]["error"]
+                .as_str()
+                .unwrap()
+                .starts_with("TypeError"),
+            "{id}: {text}"
+        );
+        assert_eq!(results[3]["error"], "async", "{id}: {text}");
+    }
+}

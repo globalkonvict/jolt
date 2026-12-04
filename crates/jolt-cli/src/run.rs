@@ -56,6 +56,7 @@ fn try_run(
         filename: filename.clone(),
         base_dir: Some(base_dir.clone()),
         logpoints: Vec::new(),
+        instrument: true,
     };
     let output = match transform(&source, &options) {
         Ok(output) => output,
