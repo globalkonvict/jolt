@@ -177,7 +177,7 @@ export const strings = {
     /** The tab's own result row's accessible name while comparing. */
     rowLabel: (line: number, cells: string[], differs: boolean) =>
       `Line ${line}: ${cells.join('; ')}${differs ? '. The runtimes differ' : ''}`,
-    /** One runtime's value inside {@link rowLabel}. */
+    /** One runtime's value inside `rowLabel`. */
     cell: (runtime: string, text: string | null) => `${runtime} ${text ?? 'nothing'}`,
     removed: 'A runtime this tab compared is no longer found, so the comparison now leaves it out.',
   },
@@ -209,18 +209,24 @@ export const strings = {
     /** A rate's title: the full number and how many batches were timed. */
     rateTitle: (full: string, samples: number) =>
       `${full} operations per second, from ${samples} timed batches`,
+    /** A case's margin of error, in the Margin column. */
     margin: (percent: string) => `±${percent}%`,
     fastest: 'Fastest',
     tie: 'Within the margin of the fastest',
+    /** How many times slower than the fastest a case is. */
     slower: (times: string) => `${times}× slower`,
     async: 'Returns a promise; only synchronous code is timed.',
+    /** A case that threw while being timed, with the error. */
     threw: (text: string) => `Threw ${text}`,
     /** Why there are no results. */
     syntax: (line: number, message: string) =>
       `The code does not parse at line ${line}: ${message}`,
+    /** A selection that does not parse on its own. */
     selectionSyntax: (index: number, message: string) =>
       `Selection ${index} is not complete code on its own: ${message}`,
+    /** The tab's own code threw during setup, before any timing. */
     setupThrew: (text: string) => `The tab’s code threw before any selection was timed: ${text}`,
+    /** The benchmark ran past its time limit. */
     timeout: (seconds: number) =>
       `Stopped after ${seconds} s. A selection may be too slow to time, or may never end.`,
     stopped: 'Stopped before the results were in.',
