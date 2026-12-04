@@ -14,7 +14,9 @@ serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.11.3"
 ts-rs = "12"
-ureq = { version = "3.5.2", default-features = false, features = ["rustls", "platform-verifier"] }
+# ureq's own `rustls` feature is these first two plus the bundled webpki-roots list,
+# whose CDLA data licence is not allowed; certificates come from the OS instead (ADR 0022).
+ureq = { version = "3.5.2", default-features = false, features = ["rustls-no-provider", "_ring", "platform-verifier"] }
 
 [lints]
 workspace = true
