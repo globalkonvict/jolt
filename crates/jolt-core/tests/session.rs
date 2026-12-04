@@ -89,12 +89,15 @@ fn values_console_and_errors_point_at_the_users_lines() {
     });
     let error = error.expect("an error event");
     assert_eq!((error.line, error.column), (Some(4), Some(7)));
+    let stack = error.stack.as_deref().unwrap_or("");
+    // The user's file, at its real position, with nothing of how Jolt ran it.
     assert!(
-        error
-            .stack
-            .as_deref()
-            .unwrap_or("")
-            .contains("scratch.ts:4:7")
+        stack.contains("(scratch.ts:4:7)") || stack.contains(" scratch.ts:4:7"),
+        "{stack}"
+    );
+    assert!(
+        !stack.contains("harness.mjs") && !stack.contains("jolt-"),
+        "{stack}"
     );
 }
 
