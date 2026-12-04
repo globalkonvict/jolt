@@ -6,21 +6,21 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 
 - **Run scope:** this run covers milestones M2, M3 and M4, in order (ADR 0017). Earlier run: M0 and M1 (ADR 0002). M5 and later are not started.
 - **Active milestone:** M2, on branch `milestone/m2`.
-- **Next action:** Impeccable shape brief for the main window, then the app session engine in `jolt-core`.
+- **Next action:** Impeccable critique and audit of the main window, fix the findings, then the Ponytail review of the M2 diff and the gate.
 
 ## Milestones
 
-| Milestone                          | Status                                | Gate commit |
-| ---------------------------------- | ------------------------------------- | ----------- |
-| M0 — Foundations                   | done                                  | `831cf12`   |
-| M1 — Engine without UI             | done                                  | `0aeff2a`   |
-| M2 — App shell and live loop       | in progress                           |             |
-| M3 — Everyday features             | not started                           |             |
-| M4 — Differentiators               | not started                           |             |
-| M5 — Design and accessibility pass | not started                           |             |
-| M6 — Documentation                 | not started                           |             |
-| M7 — Website                       | not started                           |             |
-| M8 — Release readiness and audit   | not started                           |             |
+| Milestone                          | Status      | Gate commit |
+| ---------------------------------- | ----------- | ----------- |
+| M0 — Foundations                   | done        | `831cf12`   |
+| M1 — Engine without UI             | done        | `0aeff2a`   |
+| M2 — App shell and live loop       | in progress |             |
+| M3 — Everyday features             | not started |             |
+| M4 — Differentiators               | not started |             |
+| M5 — Design and accessibility pass | not started |             |
+| M6 — Documentation                 | not started |             |
+| M7 — Website                       | not started |             |
+| M8 — Release readiness and audit   | not started |             |
 
 ## M0 checklist (BUILD_BRIEF section 15)
 
@@ -54,20 +54,20 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 
 ## M2 checklist (BUILD_BRIEF section 15)
 
-- [ ] Run scope recorded (ADR 0017)
-- [ ] Impeccable shape brief for the main window
-- [ ] App session engine in `jolt-core`: per-tab warm runners, run IDs, stop, timeout, expand
-- [ ] IPC contract types generated for TypeScript
-- [ ] Tauri app: thin commands over the core crates, minimum capabilities, strict CSP
-- [ ] Editor (CodeMirror 6) with results aligned to their lines and change bars
-- [ ] Console panel with originating lines
-- [ ] Value inspector (expandable tree, lazy expansion)
-- [ ] Errors inline at the original line and in the console
-- [ ] Live and manual modes (debounce, Ctrl/Cmd+Enter)
-- [ ] Stop button and timeout
-- [ ] Runtime picker with name and version; switching re-runs
-- [ ] Browser-preview mode (`pnpm dev:web`) backed by recorded fixtures
-- [ ] Frontend tests (Vitest), web end-to-end tests (Playwright) with accessibility checks, wired into `pnpm verify`
+- [x] Run scope recorded (ADR 0017)
+- [x] Impeccable shape brief for the main window
+- [x] App session engine in `jolt-core`: per-tab warm runners, run IDs, stop, timeout, expand
+- [x] IPC contract types generated for TypeScript
+- [x] Tauri app: thin commands over the core crates, minimum capabilities, strict CSP
+- [x] Editor (CodeMirror 6) with results aligned to their lines and change bars
+- [x] Console panel with originating lines
+- [x] Value inspector (expandable tree, lazy expansion)
+- [x] Errors inline at the original line and in the console
+- [x] Live and manual modes (debounce, Ctrl/Cmd+Enter)
+- [x] Stop button and timeout
+- [x] Runtime picker with name and version; switching re-runs
+- [x] Browser-preview mode (`pnpm dev:web`) backed by recorded fixtures
+- [x] Frontend tests (Vitest), web end-to-end tests (Playwright) with accessibility checks, wired into `pnpm verify`
 - [ ] Impeccable critique and audit of the main window, findings fixed
 - [ ] Ponytail review of the M2 diff, findings acted on
 - [ ] Gate: `pnpm verify` PASS after the last M2 commit, merged to `main`
