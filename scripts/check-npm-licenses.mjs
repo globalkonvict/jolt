@@ -18,6 +18,8 @@ export const ALLOWED = new Set([
   'ISC',
   '0BSD',
   'MPL-2.0',
+  // Fonts only (Atkinson Hyperlegible): may be bundled with software; ADR 0018.
+  'OFL-1.1',
   'CC0-1.0',
   'BlueOak-1.0.0',
   'Unlicense',
@@ -65,7 +67,8 @@ export function flatten(byLicense) {
  * @param {string[]} extra
  */
 function listLicenses(extra) {
-  const out = execFileSync('pnpm', ['licenses', 'list', '--json', ...extra], {
+  // --recursive: every workspace package, not only the root one.
+  const out = execFileSync('pnpm', ['licenses', 'list', '--json', '--recursive', ...extra], {
     encoding: 'utf8',
     shell: process.platform === 'win32',
   });
