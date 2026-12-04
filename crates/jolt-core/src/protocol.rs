@@ -530,10 +530,16 @@ mod tests {
 
     #[test]
     fn user_text_before_a_frame_is_kept_as_text() {
-        let line = format!("partial{}{{\"type\":\"runStarted\",\"runId\":1}}", frame_marker(NONCE));
+        let line = format!(
+            "partial{}{{\"type\":\"runStarted\",\"runId\":1}}",
+            frame_marker(NONCE)
+        );
         assert_eq!(
             split_line(NONCE, &line),
-            StdoutLine::Frame { before: "partial", json: r#"{"type":"runStarted","runId":1}"# }
+            StdoutLine::Frame {
+                before: "partial",
+                json: r#"{"type":"runStarted","runId":1}"#
+            }
         );
     }
 
@@ -568,7 +574,10 @@ mod tests {
 
     #[test]
     fn commands_encode_as_one_line() {
-        let line = encode_command(&Command::Expand { run_id: 3, handle: 9 });
+        let line = encode_command(&Command::Expand {
+            run_id: 3,
+            handle: 9,
+        });
         assert_eq!(line, "{\"type\":\"expand\",\"runId\":3,\"handle\":9}\n");
     }
 
@@ -582,7 +591,9 @@ mod tests {
     fn nested_previews_parse() {
         let json = r#"{"kind":"object","constructor":"Point","entries":[{"key":"x","value":{"kind":"number","value":"1"}},{"key":"self","value":{"kind":"circular"}}],"handle":null}"#;
         let p: Preview = serde_json::from_str(json).unwrap();
-        let Preview::Object { entries, .. } = p else { panic!("expected object") };
+        let Preview::Object { entries, .. } = p else {
+            panic!("expected object")
+        };
         assert_eq!(entries[1].value, Preview::Circular);
     }
 }
