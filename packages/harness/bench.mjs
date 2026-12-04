@@ -50,6 +50,7 @@ export function bench(cases) {
  */
 function measure(fn) {
   try {
+    // shortcut: a case returning a promise is not timed; await each call in batches when users need it (docs/ROADMAP.md).
     if (fn() instanceof Promise) return { error: 'async' };
     // A loop of its own per case, so one case's call site never slows the next.
     const loop = /** @type {(fn: () => unknown, n: number) => unknown} */ (
