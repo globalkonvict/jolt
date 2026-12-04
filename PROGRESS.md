@@ -12,7 +12,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 
 | Milestone                          | Status                                | Gate commit |
 | ---------------------------------- | ------------------------------------- | ----------- |
-| M0 — Foundations                   | in progress                           |             |
+| M0 — Foundations                   | done                                  | `831cf12`   |
 | M1 — Engine without UI             | not started                           |             |
 | M2 — App shell and live loop       | not started (out of this run's scope) |             |
 | M3 — Everyday features             | not started                           |             |
