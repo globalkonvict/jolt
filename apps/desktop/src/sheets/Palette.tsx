@@ -51,8 +51,8 @@ export function Palette({ context, onRun }: PaletteProps) {
       <input
         className={styles.search}
         role="combobox"
-        aria-expanded="true"
-        aria-controls="palette-list"
+        aria-expanded={shown.length > 0}
+        aria-controls={shown.length > 0 ? 'palette-list' : undefined}
         aria-activedescendant={shown.length > 0 ? `palette-${shown[current]}` : undefined}
         aria-label={strings.palette.title}
         placeholder={strings.palette.placeholder}

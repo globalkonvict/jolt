@@ -72,7 +72,9 @@ export function Editor({ tab, errorLines, onView, onGeometry }: EditorProps) {
     // transform, and CodeMirror reports `viewportChanged` when it renders other lines.
     view.current = created;
     onView(created);
-    created.focus();
+    // Take focus only when nothing else has it: moving through the tab list keeps focus there.
+    const active = document.activeElement;
+    if (!active || active === document.body || active.closest('.cm-editor')) created.focus();
     return () => {
       created.destroy();
       view.current = null;

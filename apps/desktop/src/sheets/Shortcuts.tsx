@@ -16,7 +16,12 @@ import styles from './Shortcuts.module.css';
 export function Shortcuts() {
   return (
     <Sheet title={strings.commands['help.shortcuts']}>
-      <div className={styles.body}>
+      <section
+        className={styles.body}
+        aria-label={strings.commands['help.shortcuts']}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: the list has no controls, so it takes focus itself to scroll from the keyboard (WCAG 2.1.1).
+        tabIndex={0}
+      >
         {shortcutRows().map(({ menu, rows }) => (
           <table key={menu} className={styles.table}>
             <caption className={styles.caption}>{strings.menus[menu]}</caption>
@@ -32,7 +37,7 @@ export function Shortcuts() {
             </tbody>
           </table>
         ))}
-      </div>
+      </section>
       <p className={sheet.footnote}>{strings.palette.shortcutsNote}</p>
     </Sheet>
   );

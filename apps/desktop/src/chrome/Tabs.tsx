@@ -30,12 +30,15 @@ export function Tabs() {
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [activeId]);
 
-  const focusTab = (id: string) =>
-    requestAnimationFrame(() =>
+  // After a rename or a close the tab's button is drawn on the next frame, so focus waits for it.
+  const focusTab = (id: string, nextFrame = false) => {
+    const focus = () =>
       list.current
         ?.querySelector<HTMLElement>(`[data-tab="${CSS.escape(id)}"] [role="tab"]`)
-        ?.focus(),
-    );
+        ?.focus();
+    if (nextFrame) requestAnimationFrame(focus);
+    else focus();
+  };
 
   const onKey = (event: KeyboardEvent, index: number) => {
     const moves: Record<string, number> = {
@@ -50,7 +53,7 @@ export function Tabs() {
       focusTab(next.id);
     } else if (event.key === 'Delete') {
       controller.closeTab(tabs[index].id);
-      focusTab(controller.app.get().activeId);
+      focusTab(controller.app.get().activeId, true);
     } else return;
     event.preventDefault();
   };
@@ -68,7 +71,11 @@ export function Tabs() {
               data-active={active || undefined}
             >
               {renaming === tab.id ? (
-                <RenameField tabId={tab.id} filename={tab.filename} />
+                <RenameField
+                  tabId={tab.id}
+                  filename={tab.filename}
+                  onDone={() => focusTab(tab.id, true)}
+                />
               ) : (
                 <button
                   type="button"
@@ -119,7 +126,16 @@ export function Tabs() {
 }
 
 /** Edits a tab's name in place: Enter keeps it, Escape or leaving with an error drops it. */
-function RenameField({ tabId, filename }: { tabId: string; filename: string }) {
+function RenameField({
+  tabId,
+  filename,
+  onDone,
+}: {
+  tabId: string;
+  filename: string;
+  /** Called once editing ends, to give focus back to the tab. */
+  onDone(): void;
+}) {
   const controller = useController();
   const [value, setValue] = useState(filename);
   const [error, setError] = useState<string | null>(null);
@@ -132,7 +148,8 @@ function RenameField({ tabId, filename }: { tabId: string; filename: string }) {
     field?.setSelectionRange(0, filename.lastIndexOf('.'));
   }, [filename]);
 
-  const finish = (keep: boolean) => {
+  // `refocus`: after Enter or Escape focus goes back to the tab; after a click elsewhere it stays there.
+  const finish = (keep: boolean, refocus = true) => {
     if (keep && value !== filename) {
       const problem = controller.renameTab(tabId, value);
       if (problem !== null) {
@@ -141,6 +158,7 @@ function RenameField({ tabId, filename }: { tabId: string; filename: string }) {
       }
     }
     controller.startRename(null);
+    if (refocus) onDone();
   };
 
   return (
@@ -164,7 +182,7 @@ function RenameField({ tabId, filename }: { tabId: string; filename: string }) {
         event.preventDefault();
         event.stopPropagation();
       }}
-      onBlur={() => finish(error === null)}
+      onBlur={() => finish(error === null, false)}
     />
   );
 }

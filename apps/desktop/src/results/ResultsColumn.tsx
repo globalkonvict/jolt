@@ -101,10 +101,15 @@ export function ResultsColumn({ tab, view, geometry }: ResultsColumnProps) {
     >
       <ul ref={inner} className={styles.inner} style={{ height: view ? view.contentHeight : 0 }}>
         {placed.map(({ row, top }) => {
+          // The visible count (×3) is part of the name too, so speech matches the screen (WCAG 2.5.3).
+          const count =
+            row.count === null
+              ? ''
+              : ` ${strings.results.more(row.count)}, ${strings.results.moreLabel(row.count)}`;
           const label =
-            row.kind === 'error'
+            (row.kind === 'error'
               ? strings.results.errorLabel(row.line, row.text)
-              : strings.results.lineLabel(row.line, row.text);
+              : strings.results.lineLabel(row.line, row.text)) + count;
           // The same notes for the tooltip (full text, as rows are cut to fit) and screen readers.
           const notes = [
             row.changed ? strings.results.changed : null,

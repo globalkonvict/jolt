@@ -68,8 +68,8 @@ export function Snippets({ context }: { context: CommandContext }) {
       <input
         className={sheet.search}
         role="combobox"
-        aria-expanded="true"
-        aria-controls="snippet-list"
+        aria-expanded={shown.length > 0}
+        aria-controls={shown.length > 0 ? 'snippet-list' : undefined}
         aria-activedescendant={current ? `snippet-${current.name}` : undefined}
         aria-label={strings.snippets.search}
         placeholder={strings.snippets.search}

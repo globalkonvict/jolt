@@ -50,6 +50,8 @@ export function useCommands(
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // A sheet is modal: its keys are its own (Cmd/Ctrl+Enter saves there, not runs).
+      if (event.target instanceof Element && event.target.closest('dialog')) return;
       const id = COMMAND_IDS.find((c) => keysOf(c).some((k) => matches(event, k)));
       if (!id || !current.current) return;
       event.preventDefault();
