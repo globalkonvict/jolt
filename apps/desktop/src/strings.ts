@@ -151,6 +151,8 @@ export const strings = {
     group: (label: string, open: boolean) => `${label}, group, ${open ? 'open' : 'closed'}`,
     /** A group started with no label, as runtimes print it. */
     unnamedGroup: 'console.group',
+    /** The accessible name of a table printed by console.table. */
+    table: 'Table from console.table',
   },
   tabs: {
     label: 'Open tabs',

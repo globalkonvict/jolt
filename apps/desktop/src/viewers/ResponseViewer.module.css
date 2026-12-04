@@ -1,0 +1,74 @@
+/* ResponseViewer.module.css: the response, set as a short report. */
+
+.report {
+  font-family: var(--font-code);
+  font-size: var(--code-size);
+  line-height: var(--code-line);
+}
+
+.status {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.status strong[data-tone="error"] {
+  color: var(--color-error);
+}
+
+.status strong[data-tone="muted"] {
+  color: var(--color-ink-muted);
+}
+
+.url {
+  min-width: 0;
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Set like the inspector's heading: a manual's section head. */
+.section {
+  margin: var(--space-2) 0 0;
+  border-bottom: var(--hairline) solid var(--color-rule);
+  font-family: var(--font-ui);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.headers {
+  margin: 0;
+}
+
+.header {
+  display: flex;
+  gap: var(--space-3);
+  border-bottom: var(--hairline) solid var(--color-rule);
+  font-size: var(--ui-small);
+}
+
+.header dt {
+  flex: none;
+  min-width: 160px;
+  color: var(--color-ink-muted);
+}
+
+.header dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--ui-small);
+}
