@@ -168,7 +168,7 @@ pub fn latest_lts(index_json: &str) -> Result<Version, ManagedError> {
 }
 
 /// The archive file name for `os`/`arch` as Rust names them (`std::env::consts`):
-/// node-v<version>-darwin-<arm64|x64>.tar.gz, -linux-<x64|arm64>.tar.gz, -win-<x64|arm64>.zip.
+/// `node-v<version>-darwin-<arm64|x64>.tar.gz`, `-linux-<x64|arm64>.tar.gz`, `-win-<x64|arm64>.zip`.
 pub fn archive_name(version: Version, os: &str, arch: &str) -> Result<String, ManagedError> {
     let unsupported = || ManagedError::UnsupportedPlatform {
         os: os.into(),
