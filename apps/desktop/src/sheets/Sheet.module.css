@@ -1,0 +1,208 @@
+/* Sheet.module.css: the floating sheet and the parts its bodies share: a
+ * search field, a list of 24px rows, a footnote and quiet text buttons. */
+
+.sheet {
+  position: fixed;
+  top: calc(var(--strip-height) + var(--space-2));
+  width: min(640px, calc(100vw - 2 * var(--space-4)));
+  max-height: min(60vh, 560px);
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: var(--hairline) solid var(--color-rule-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-raised);
+  color: var(--color-ink);
+}
+
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet[data-wide] {
+  width: min(880px, calc(100vw - 2 * var(--space-4)));
+}
+
+/* Nothing dims the page: the sheet is separated by its ground and rule. */
+.sheet::backdrop {
+  background: transparent;
+}
+
+/* Sheet titles are set like manual section heads. */
+.title {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.search {
+  flex: none;
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-bottom: var(--hairline) solid var(--color-rule);
+  background: transparent;
+  color: var(--color-ink);
+  font-size: var(--ui-size);
+}
+
+.search:focus-visible {
+  outline: 0;
+  border-bottom-color: var(--color-accent);
+}
+
+.search::placeholder {
+  color: var(--color-ink-muted);
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-1) 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--code-line);
+  padding: 0 var(--space-4);
+  cursor: pointer;
+}
+
+.row[aria-selected="true"] {
+  background: var(--color-selection);
+}
+
+.rowTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-ink-muted);
+}
+
+.keys {
+  min-width: 7ch;
+  color: var(--color-ink-muted);
+  text-align: right;
+  font-family: var(--font-code);
+  font-size: var(--ui-small);
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-ink-muted);
+}
+
+.footnote {
+  flex: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--hairline) solid var(--color-rule);
+  color: var(--color-ink-muted);
+  font-size: var(--ui-small);
+  overflow-wrap: anywhere;
+}
+
+.path {
+  font-family: var(--font-code);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--hairline) solid var(--color-rule);
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Quiet text buttons: Run keeps the one solid fill in the window. */
+.button {
+  height: 26px;
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--color-rule-strong);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.button:disabled {
+  color: var(--color-ink-muted);
+  cursor: default;
+}
+
+.button:hover:enabled {
+  background: var(--color-active-line);
+}
+
+/* The action Enter takes is marked by ink weight, not by a fill. */
+.primary {
+  border-color: var(--color-ink);
+  font-weight: 700;
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+}
+
+.label {
+  font-weight: 700;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: var(--hairline) solid var(--color-rule-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-code);
+  font-size: var(--code-size);
+}
+
+.textarea {
+  min-height: calc(var(--code-line) * 8);
+  line-height: var(--code-line);
+  resize: vertical;
+}
+
+.input[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-color: var(--color-error);
+}

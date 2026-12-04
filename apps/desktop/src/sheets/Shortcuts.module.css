@@ -1,0 +1,42 @@
+/* Shortcuts.module.css: the reference in two columns of command and keys. */
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-4) var(--space-3);
+  overflow-y: auto;
+  columns: 2 260px;
+  column-gap: var(--space-6);
+}
+
+.table {
+  width: 100%;
+  margin-bottom: var(--space-3);
+  border-collapse: collapse;
+  break-inside: avoid;
+}
+
+.caption {
+  padding: var(--space-2) 0 var(--space-1);
+  color: var(--color-ink-muted);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table tr {
+  height: var(--code-line);
+  border-top: var(--hairline) solid var(--color-rule);
+}
+
+.command {
+  padding-right: var(--space-3);
+  font-weight: 400;
+  text-align: left;
+}
+
+.table td {
+  text-align: right;
+}

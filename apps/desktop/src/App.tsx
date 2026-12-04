@@ -15,14 +15,24 @@ import { useCommands } from './commands/useCommands';
 import { Editor } from './editor/Editor';
 import { ResultsColumn } from './results/ResultsColumn';
 import { errorLines as errorLinesOf } from './results/rows';
+import { SettingsPage } from './settings/SettingsPage';
+import { Sheets } from './sheets/Sheets';
 import { useController } from './state/context';
 import { useStore } from './state/store';
+import type { Themes } from './theme/themes';
+
+/** Props for {@link App}. */
+export interface AppProps {
+  /** The theme list, for the settings page. */
+  themes: Themes;
+}
 
 /** The main window. */
-export function App() {
+export function App({ themes }: AppProps) {
   const controller = useController();
   const tab = useStore(controller.app, (s) => s.tabs.find((t) => t.id === s.activeId));
   const kind = useStore(controller.app, (s) => s.ipcKind);
+  const screen = useStore(controller.app, (s) => s.screen);
   const run = useStore(controller.runs, (all) => (tab ? all[tab.id] : undefined));
   const [view, setView] = useState<EditorView | null>(null);
   const [geometry, setGeometry] = useState(0);
@@ -30,24 +40,30 @@ export function App() {
   const errorLines = useMemo(() => errorLinesOf(run), [run]);
 
   const context = useMemo(() => (tab ? { controller, tab, view } : null), [controller, tab, view]);
-  useCommands(context, kind === 'desktop');
+  const runCommand = useCommands(context, kind === 'desktop');
 
   if (!tab) return null;
   return (
     <div className={styles.window}>
       <TopStrip tab={tab} />
-      <main className={styles.workspace}>
-        <Editor
-          key={tab.id}
-          tab={tab}
-          errorLines={errorLines}
-          onView={setView}
-          onGeometry={onGeometry}
-        />
-        <ResultsColumn tab={tab} view={view} geometry={geometry} />
-      </main>
-      <BottomPanel tab={tab} view={view} />
+      {screen === 'settings' && <SettingsPage themes={themes} />}
+      {/* Hidden, not removed, under settings: the editor keeps its undo history. */}
+      <div className={styles.code} hidden={screen !== 'workspace'}>
+        <main className={styles.workspace}>
+          <Editor
+            // A new name can switch between TypeScript and JavaScript, so the editor starts again.
+            key={`${tab.id}\n${tab.filename}`}
+            tab={tab}
+            errorLines={errorLines}
+            onView={setView}
+            onGeometry={onGeometry}
+          />
+          <ResultsColumn tab={tab} view={view} geometry={geometry} />
+        </main>
+        <BottomPanel tab={tab} view={view} />
+      </div>
       <StatusLine tab={tab} />
+      {context && <Sheets context={context} onRun={(id) => runCommand(id, 'palette')} />}
     </div>
   );
 }

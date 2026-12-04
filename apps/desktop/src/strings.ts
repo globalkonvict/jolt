@@ -167,6 +167,60 @@ export const strings = {
     /** macOS only: the Window menu of the system's own window items. */
     window: 'Window',
   } satisfies Record<MenuId | 'window', string>,
+  sheet: {
+    cancel: 'Cancel',
+    save: 'Save',
+  },
+  snippets: {
+    title: 'Snippets',
+    search: 'Search snippets',
+    preview: 'Preview',
+    none: 'No snippets yet. Save a tab with Save as snippet, or import a file.',
+    /** Shown when the search matches nothing. */
+    noMatch: (query: string) => `No snippet matches “${query}”.`,
+    tooLarge:
+      'This file is larger than 256 KB, so it is not shown here. Open it in another editor.',
+    import: 'Import…',
+    export: 'Export…',
+    delete: 'Delete',
+    /** The Delete button's second step; deleting a file cannot be undone. */
+    confirmDelete: (name: string) => `Delete ${name} for good?`,
+    insert: 'Insert at cursor',
+    open: 'Open in new tab',
+    folder: 'Snippets are plain files in',
+    name: 'Snippet name',
+    nameHint: 'Ends in .ts, .tsx, .js, .jsx, .mjs or .mts.',
+    replaces: 'A snippet with this name exists; saving replaces it.',
+    save: 'Save snippet',
+    /** Status line notice after saving. */
+    saved: (name: string) => `Saved snippet ${name}.`,
+  },
+  envSheet: {
+    /** Title of the sheet for one tab. */
+    tabTitle: (name: string) => `Environment variables for ${name}`,
+    globalTitle: 'Environment variables for every tab',
+    variables: 'Variables, one NAME=value per line',
+    hint: 'Comments start with #. Values with spaces go in quotes. Cmd/Ctrl+Enter saves.',
+    /** Lines that are not variables, comments or blank. */
+    badLines: (lines: readonly number[]) =>
+      `${lines.length === 1 ? 'Line' : 'Lines'} ${lines.join(', ')} ${lines.length === 1 ? 'is' : 'are'} not NAME=value.`,
+    file: '.env file, read before each run',
+    noFile: 'None',
+    chooseFile: 'Choose…',
+    removeFile: 'Remove',
+    /** The global names this tab also gets; its own win when a name is in both. */
+    inherits: (names: readonly string[]) =>
+      `Also gets ${names.join(', ')} from every tab's variables. The file comes next, and this tab's own win.`,
+    privacy: 'Kept only on this computer, never logged.',
+  },
+  palette: {
+    title: 'Command palette',
+    placeholder: 'Type a command',
+    /** Shown when nothing matches. */
+    none: (query: string) => `No command matches “${query}”.`,
+    shortcutsNote:
+      'Every command is also in the command palette. Cmd on macOS is Ctrl on Windows and Linux.',
+  },
   packages: {
     tab: 'Packages',
     /** What the panel says while the package manager works. */
@@ -187,8 +241,42 @@ export const strings = {
     fileFailed: (path: string, message: string) =>
       `The .env file ${path} could not be read (${message}). Choose it again or remove it from the tab.`,
   },
+  themes: {
+    system: 'Match the system',
+    notJson: 'It is not valid JSON.',
+    noName: 'It has no "name".',
+    badKind: '"kind" must be "dark" or "light".',
+    badColours: '"colors" and "syntax" must be objects whose values are colours.',
+  },
   settings: {
     title: 'Settings',
+    index: 'Settings sections',
+    back: 'Back to code',
+    search: 'Search settings',
+    /** Shown when the search matches no setting. */
+    noMatch: (query: string) => `No setting matches “${query}”.`,
+    savedIn: 'Changes apply at once and are saved in',
+    choose: 'Choose…',
+    themesFolder: 'Theme files',
+    reloadThemes: 'Reload themes',
+    /** A theme file that could not be used. */
+    themeProblem: (file: string, message: string) => `${file} was skipped: ${message}`,
+    globalEnvHelp: 'Variables every tab gets. A tab can add its own or load a .env file.',
+    edit: 'Edit…',
+    detected: 'Detected runtimes',
+    detectedHelp: 'Found when the app starts. Scan again after installing or updating one.',
+    scanAgain: 'Scan again',
+    /** How a runtime was found, from its `foundBy`. */
+    foundBy: (how: string) =>
+      ({
+        managed: 'Installed by the app, for itself only',
+        pinned: 'Your setting',
+        PATH: 'On PATH',
+      })[how] ?? `Found in ${how}`,
+    remove: 'Remove',
+    removing: 'Removing…',
+    /** Shown beside a number outside its limits. */
+    range: (min: number, max: number) => `From ${min} to ${max}.`,
     sections: {
       editor: 'Editor',
       run: 'Running code',

@@ -1,0 +1,170 @@
+// Tabs.tsx: the open tabs in the top strip, with new, close and rename.
+//
+// Why it exists: BUILD_BRIEF section 3.1 asks for multiple tabs. They follow
+// the WAI-ARIA tabs pattern (https://www.w3.org/WAI/ARIA/apg/patterns/tabs/):
+// one tab stop, Left and Right (and Home, End) move and show, Delete closes.
+// The close buttons are for the mouse; the keyboard closes with Delete or
+// Cmd/Ctrl+W, so the tablist holds only tabs. F2 or a double-click renames
+// in place.
+// Talks to: the controller.
+
+import { Plus, X } from 'lucide-react';
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { useController } from '../state/context';
+import { useStore } from '../state/store';
+import { strings } from '../strings';
+import styles from './Tabs.module.css';
+
+/** The tab list. */
+export function Tabs() {
+  const controller = useController();
+  const tabs = useStore(controller.app, (s) => s.tabs);
+  const activeId = useStore(controller.app, (s) => s.activeId);
+  const renaming = useStore(controller.app, (s) => s.renaming);
+  const list = useRef<HTMLDivElement>(null);
+
+  // Keep the shown tab in view when there are more than fit.
+  useEffect(() => {
+    list.current
+      ?.querySelector(`[data-tab="${CSS.escape(activeId)}"]`)
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeId]);
+
+  const focusTab = (id: string) =>
+    requestAnimationFrame(() =>
+      list.current
+        ?.querySelector<HTMLElement>(`[data-tab="${CSS.escape(id)}"] [role="tab"]`)
+        ?.focus(),
+    );
+
+  const onKey = (event: KeyboardEvent, index: number) => {
+    const moves: Record<string, number> = {
+      ArrowLeft: index - 1,
+      ArrowRight: index + 1,
+      Home: 0,
+      End: tabs.length - 1,
+    };
+    if (event.key in moves) {
+      const next = tabs[(moves[event.key] + tabs.length) % tabs.length];
+      controller.activate(next.id);
+      focusTab(next.id);
+    } else if (event.key === 'Delete') {
+      controller.closeTab(tabs[index].id);
+      focusTab(controller.app.get().activeId);
+    } else return;
+    event.preventDefault();
+  };
+
+  return (
+    <div className={styles.strip}>
+      <div ref={list} role="tablist" aria-label={strings.tabs.label} className={styles.list}>
+        {tabs.map((tab, index) => {
+          const active = tab.id === activeId;
+          return (
+            <div
+              key={tab.id}
+              data-tab={tab.id}
+              className={styles.tab}
+              data-active={active || undefined}
+            >
+              {renaming === tab.id ? (
+                <RenameField tabId={tab.id} filename={tab.filename} />
+              ) : (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  tabIndex={active ? 0 : -1}
+                  className={styles.name}
+                  title={`${tab.filename}\n${strings.tabs.renameHint}`}
+                  onClick={() => {
+                    controller.activate(tab.id);
+                    controller.showScreen('workspace');
+                  }}
+                  onDoubleClick={() => controller.startRename(tab.id)}
+                  onAuxClick={(event) => event.button === 1 && controller.closeTab(tab.id)}
+                  onKeyDown={(event) => onKey(event, index)}
+                >
+                  {tab.filename}
+                </button>
+              )}
+              <button
+                type="button"
+                className={styles.close}
+                tabIndex={-1}
+                aria-hidden="true"
+                title={strings.tabs.close(tab.filename)}
+                onClick={() => controller.closeTab(tab.id)}
+              >
+                <X size={12} />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      <button
+        type="button"
+        className={styles.add}
+        aria-label={strings.tabs.newTab}
+        title={strings.tabs.newTab}
+        onClick={() => {
+          controller.newTab();
+          controller.showScreen('workspace');
+        }}
+      >
+        <Plus size={14} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+/** Edits a tab's name in place: Enter keeps it, Escape or leaving with an error drops it. */
+function RenameField({ tabId, filename }: { tabId: string; filename: string }) {
+  const controller = useController();
+  const [value, setValue] = useState(filename);
+  const [error, setError] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const field = input.current;
+    field?.focus();
+    // Select the name without its extension, as file managers do.
+    field?.setSelectionRange(0, filename.lastIndexOf('.'));
+  }, [filename]);
+
+  const finish = (keep: boolean) => {
+    if (keep && value !== filename) {
+      const problem = controller.renameTab(tabId, value);
+      if (problem !== null) {
+        setError(problem);
+        return;
+      }
+    }
+    controller.startRename(null);
+  };
+
+  return (
+    <input
+      ref={input}
+      className={styles.rename}
+      aria-label={strings.tabs.renameLabel}
+      aria-invalid={error !== null}
+      title={error ?? undefined}
+      value={value}
+      size={Math.max(value.length, 8)}
+      spellCheck={false}
+      onChange={(event) => {
+        setValue(event.target.value);
+        setError(null);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') finish(true);
+        else if (event.key === 'Escape') finish(false);
+        else return;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+      onBlur={() => finish(error === null)}
+    />
+  );
+}

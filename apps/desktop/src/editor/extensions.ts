@@ -28,10 +28,10 @@ import {
   highlightActiveLineGutter,
   highlightSpecialChars,
   keymap,
-  lineNumbers,
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { strings } from '../strings';
+import { settingsCompartment } from './settings';
 
 /** Replaces the set of logpoint lines. */
 export const setLogpoints = StateEffect.define<number[]>();
@@ -171,7 +171,8 @@ export function editorExtensions(
         },
       },
     }),
-    lineNumbers(),
+    // Line numbers, tab width and wrapping come from settings (`settings.ts`).
+    settingsCompartment.of([]),
     highlightActiveLineGutter(),
     highlightSpecialChars(),
     history(),

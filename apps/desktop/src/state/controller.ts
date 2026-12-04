@@ -53,6 +53,8 @@ export interface AppState {
 
 /** The functions and stores components use. */
 export interface Controller {
+  /** The backend, for surfaces that read files (snippets, environment files). */
+  ipc: Ipc;
   /** Window-wide state. */
   app: Store<AppState>;
   /** Each tab's runs, by tab id. */
@@ -167,6 +169,7 @@ export function createController(
   };
 
   const controller: Controller = {
+    ipc,
     app,
     runs,
     settings,
@@ -258,7 +261,13 @@ export function createController(
     },
     newTab(code = '', filename) {
       const id = freshId();
-      const name = filename ?? freeName(app.get().tabs.map((t) => t.filename));
+      const taken = app.get().tabs.map((t) => t.filename);
+      // A snippet opened twice gets `name-2.ts`: two tabs never share a name.
+      const dot = filename?.lastIndexOf('.') ?? -1;
+      const name =
+        filename && dot > 0
+          ? freeName(taken, filename.slice(0, dot), filename.slice(dot + 1))
+          : freeName(taken);
       const created = { ...newTab(id, name, code), runtimeId: preferredRuntime() };
       app.update((s) => {
         const at = s.tabs.findIndex((t) => t.id === s.activeId) + 1;

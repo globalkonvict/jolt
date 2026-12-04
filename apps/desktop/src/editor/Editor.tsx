@@ -14,6 +14,7 @@ import type { Tab } from '../state/controller';
 import styles from './Editor.module.css';
 import { editorExtensions, setErrorLines, setLogpoints } from './extensions';
 import { lineMapper } from './lines';
+import { editorSettings, editorSettingsOf, vimCompartment } from './settings';
 
 /** Props for {@link Editor}. */
 export interface EditorProps {
@@ -42,6 +43,8 @@ export function Editor({ tab, errorLines, onView, onGeometry }: EditorProps) {
       parent: host.current as HTMLDivElement,
       doc: tab.code,
       extensions: [
+        // First, so a Vim keymap comes before the others; filled in below.
+        vimCompartment.of([]),
         editorExtensions(tab.filename, (line) =>
           controller.toggleLogpoint(latest.current.tabId, line),
         ),
@@ -76,6 +79,22 @@ export function Editor({ tab, errorLines, onView, onGeometry }: EditorProps) {
       onView(null);
     };
   }, []);
+
+  // Applies tab width, line numbers, wrapping and Vim now and when they change.
+  useEffect(() => {
+    let current = '';
+    const apply = () => {
+      const chosen = editorSettingsOf(controller.settings.get());
+      const key = JSON.stringify(chosen);
+      if (key === current) return;
+      current = key;
+      void editorSettings(chosen).then((effects) => {
+        if (key === current) view.current?.dispatch({ effects });
+      });
+    };
+    apply();
+    return controller.settings.subscribe(apply);
+  }, [controller]);
 
   useEffect(() => {
     view.current?.dispatch({ effects: setLogpoints.of(tab.logpoints) });

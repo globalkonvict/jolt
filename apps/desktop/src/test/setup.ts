@@ -27,3 +27,9 @@ if (!window.matchMedia) {
       removeEventListener() {},
     }) as unknown as MediaQueryList;
 }
+// No layout means nothing to scroll; the tab strip scrolls the shown tab into view.
+Element.prototype.scrollIntoView ??= () => {};
+// jsdom's <dialog> has no modal mode; sheets open with showModal.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};

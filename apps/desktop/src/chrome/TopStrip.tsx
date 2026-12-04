@@ -1,7 +1,7 @@
 // TopStrip.tsx: the plum strip across the top of the window.
 //
 // Why it exists: the direction contract's first viewport (DESIGN.md): the
-// tab, the runtime with its version, live or manual mode, Run and Stop.
+// tabs, the runtime with its version, live or manual mode, Run and Stop.
 // Every control is a native element, so keyboard and screen readers work.
 // Talks to: the controller.
 
@@ -11,6 +11,7 @@ import type { Tab } from '../state/controller';
 import { isRunning } from '../state/run';
 import { useStore } from '../state/store';
 import { MOD_KEY, strings } from '../strings';
+import { Tabs } from './Tabs';
 import styles from './TopStrip.module.css';
 
 /** Props for {@link TopStrip}. */
@@ -33,11 +34,7 @@ export function TopStrip({ tab }: TopStripProps) {
     <header className={styles.strip}>
       {/* The window's one top-level heading, for screen readers that move by heading. */}
       <h1 className="visually-hidden">{strings.strip.heading(tab.filename)}</h1>
-      <div className={styles.tabs}>
-        <span className={styles.tab} aria-current="page">
-          {tab.filename}
-        </span>
-      </div>
+      <Tabs />
       <div className={styles.controls}>
         <label className={styles.field}>
           <span className="visually-hidden">{strings.strip.runtimeLabel}</span>

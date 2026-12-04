@@ -156,6 +156,10 @@ describe('controller', () => {
     const blank = controller.newTab();
     const names = () => controller.app.get().tabs.map((t) => t.filename);
     expect(names()).toEqual(['scratch.ts', 'two.js', 'scratch-2.ts']);
+    // A name already open (a snippet opened twice) gets a number.
+    const again = controller.newTab('3', 'two.js');
+    expect(controller.app.get().tabs.find((t) => t.id === again)?.filename).toBe('two-2.js');
+    controller.closeTab(again);
     controller.cycleTab(1);
     expect(controller.app.get().activeId).toBe('t1');
     expect(controller.renameTab(second, 'scratch.ts')).toBe(strings.tabs.nameTaken('scratch.ts'));

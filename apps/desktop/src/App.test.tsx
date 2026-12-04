@@ -11,6 +11,7 @@ import { newTab } from './state/session';
 import { strings } from './strings';
 import { error, finished, log, num, runtime, str, value } from './test/build';
 import { fakeIpc } from './test/fakeIpc';
+import { startThemes } from './theme/themes';
 
 const code =
   'const a = 1\na\nconsole.log("hi")\nconst o = { deep: {} }\nfor (const i of [1, 2]) i //?\n';
@@ -30,7 +31,7 @@ async function renderApp() {
   });
   render(
     <ControllerContext.Provider value={controller}>
-      <App />
+      <App themes={startThemes(ipc, controller.settings)} />
     </ControllerContext.Provider>,
   );
   await act(() => controller.init());

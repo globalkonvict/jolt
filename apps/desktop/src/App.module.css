@@ -12,3 +12,14 @@
   flex: 1;
   min-height: 0;
 }
+
+.code {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.code[hidden] {
+  display: none;
+}

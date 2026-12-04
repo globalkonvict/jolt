@@ -1,4 +1,4 @@
-// main.tsx: starts the app: theme, backend, controller, first render.
+// main.tsx: starts the app: backend, stored state, controller, theme, first render.
 //
 // Why it exists: the one place that wires the window together. In the Tauri
 // window the backend is the real engine; in a browser (`pnpm dev:web`) it is
@@ -10,6 +10,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import welcome from '../fixtures/snippets/welcome.ts?raw';
 import { App } from './App';
+import { applyCodeFont } from './editor/settings';
 import { loadIpc } from './ipc';
 import { ControllerContext } from './state/context';
 import { createController } from './state/controller';
@@ -18,9 +19,11 @@ import { newTab } from './state/session';
 import { PRODUCT_NAME } from './strings';
 import './styles/global.css';
 import { followSystem } from './theme/theme';
+import { startThemes } from './theme/themes';
 
 async function start() {
-  followSystem();
+  // The system's colours until the chosen theme is known, so the first paint is not blank.
+  const stopEarly = followSystem();
   document.title = PRODUCT_NAME;
   const ipc = await loadIpc();
   const stored = await loadStored(ipc);
@@ -39,12 +42,16 @@ async function start() {
     globalEnv: stored.globalEnv,
   });
   if (stored.notice) controller.app.update((s) => ({ ...s, notice: stored.notice }));
+  stopEarly();
+  const themes = startThemes(ipc, controller.settings);
+  applyCodeFont(controller.settings.get());
+  controller.settings.subscribe(() => applyCodeFont(controller.settings.get()));
   const stopSaving = autosave(ipc, controller, stored.extraSettings);
   window.addEventListener('pagehide', stopSaving);
   createRoot(document.getElementById('root') as HTMLElement).render(
     <StrictMode>
       <ControllerContext.Provider value={controller}>
-        <App />
+        <App themes={themes} />
       </ControllerContext.Provider>
     </StrictMode>,
   );
