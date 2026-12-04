@@ -6,14 +6,22 @@
 // Talks to: Tauri's `invoke` and `Channel`.
 
 import type { Event } from '@jolt/protocol';
-import type { AppPaths, Installed, RunStart, Snippet, UserTheme } from '@jolt/protocol/ipc';
+import type {
+  AppPaths,
+  Installed,
+  InstalledPackage,
+  Progress,
+  RunStart,
+  Snippet,
+  UserTheme,
+} from '@jolt/protocol/ipc';
 import { Channel, invoke } from '@tauri-apps/api/core';
 import type { Ipc } from './types';
 
 /** The desktop implementation of {@link Ipc}. */
 export const tauriIpc: Ipc = {
   kind: 'desktop',
-  runtimes: () => invoke<Installed[]>('runtimes'),
+  runtimes: (pinned) => invoke<Installed[]>('runtimes', { pinned }),
   run(spec, onEvent) {
     const events = new Channel<Event>();
     events.onmessage = onEvent;
@@ -34,4 +42,16 @@ export const tauriIpc: Ipc = {
   pickFolder: () => invoke<string | null>('pick_folder'),
   pickEnvFile: () => invoke<string | null>('pick_env_file'),
   readEnvFile: (path) => invoke<string>('read_env_file', { path }),
+  packages: () => invoke<InstalledPackage[]>('packages'),
+  changePackages: (action, names, runScripts, runtime) =>
+    invoke('change_packages', { action, names, runScripts, runtime }),
+  formatCode: (code, filename, options, folder, useProject) =>
+    invoke<string>('format_code', { code, filename, options, folder, useProject }),
+  installNode(onProgress) {
+    const progress = new Channel<Progress>();
+    progress.onmessage = onProgress;
+    return invoke<string>('install_node', { progress });
+  },
+  cancelInstall: () => invoke('cancel_install'),
+  removeManaged: (path) => invoke('remove_managed', { path }),
 };

@@ -9,7 +9,11 @@
 import type { Event } from '@jolt/protocol';
 import type {
   AppPaths,
+  FormatOptions,
   Installed,
+  InstalledPackage,
+  PackageAction,
+  Progress,
   RunSpec,
   RunStart,
   Snippet,
@@ -23,8 +27,11 @@ export type AppFile = 'settings.json' | 'session.json' | 'env.json';
 export interface Ipc {
   /** `desktop` in the Tauri app; `preview` in a browser, replaying recorded runs. */
   readonly kind: 'desktop' | 'preview';
-  /** Finds the installed runtimes. Slow: each one is started once to read its version. */
-  runtimes(): Promise<Installed[]>;
+  /**
+   * Finds the installed runtimes: `pinned` paths first, then any Node.js the app
+   * installed, then the rest. Slow: each one is started once to read its version.
+   */
+  runtimes(pinned: [string, string][]): Promise<Installed[]>;
   /**
    * Runs a tab's code. Every event of this run, and only of this run, goes to `onEvent`.
    * Rejects when the run could not start (for example, the runtime is gone).
@@ -60,4 +67,30 @@ export interface Ipc {
   pickEnvFile(): Promise<string | null>;
   /** Reads a `.env` file chosen earlier. */
   readEnvFile(path: string): Promise<string>;
+  /** The packages in the app's package folder. */
+  packages(): Promise<InstalledPackage[]>;
+  /**
+   * Installs, updates or removes packages with the package manager of `runtime`,
+   * or another one found. Rejects with the package manager's own message.
+   */
+  changePackages(
+    action: PackageAction,
+    names: string[],
+    runScripts: boolean,
+    runtime: string,
+  ): Promise<void>;
+  /** Formats code, with the project's formatter when `folder` has one and `useProject` is on. */
+  formatCode(
+    code: string,
+    filename: string,
+    options: FormatOptions,
+    folder: string | null,
+    useProject: boolean,
+  ): Promise<string>;
+  /** Installs Node.js LTS for the app only; resolves to its executable's path. */
+  installNode(onProgress: (progress: Progress) => void): Promise<string>;
+  /** Cancels a running install. */
+  cancelInstall(): Promise<void>;
+  /** Deletes a Node.js the app installed. */
+  removeManaged(path: string): Promise<void>;
 }

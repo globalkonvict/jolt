@@ -11,6 +11,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod files;
+mod tools;
 
 use jolt_core::appdata::AppData;
 use jolt_core::packages::PackageFolder;
@@ -18,13 +19,22 @@ use jolt_core::product::product;
 use jolt_core::protocol::Event;
 use jolt_core::runtimes::{DetectOptions, Installed, detect};
 use jolt_core::session::{RunSpec, RunStart, Session};
+use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard};
 use tauri::ipc::Channel;
 use tauri::{Manager, RunEvent, State};
 
-/// The app's one session, shared by every command.
+/// The app's one session, shared by every command, and the locks that keep
+/// installs and package changes one at a time.
 struct App {
     session: Mutex<Session>,
+    /// Held while npm or Bun changes the package folder.
+    package_lock: Mutex<()>,
+    /// Held while Node.js is being installed.
+    install_lock: Mutex<()>,
+    /// Set to cancel the running install.
+    install_cancel: AtomicBool,
 }
 
 impl App {
@@ -34,11 +44,23 @@ impl App {
     }
 }
 
-/// Finds the installed runtimes and remembers them for `run`. Slow (it starts
-/// each runtime once), so it runs off the main thread.
+/// Finds the installed runtimes and remembers them for `run`: `pinned` paths
+/// from settings first, then the Node.js Jolt installed, then the rest (BUILD_BRIEF
+/// section 5.1). Slow (it starts each runtime once), so it runs off the main thread.
 #[tauri::command(async)]
-fn runtimes(app: State<'_, App>) -> Vec<Installed> {
-    let found = detect(&DetectOptions::default());
+fn runtimes(
+    pinned: Vec<(String, String)>,
+    app: State<'_, App>,
+    folders: State<'_, files::Folders>,
+) -> Vec<Installed> {
+    let found = detect(&DetectOptions {
+        pinned: pinned
+            .into_iter()
+            .map(|(id, path)| (id, PathBuf::from(path)))
+            .collect(),
+        managed: tools::managed_executables(&folders),
+        ..DetectOptions::default()
+    });
     app.session().set_runtimes(found.clone());
     found
 }
@@ -82,6 +104,9 @@ fn main() {
             let session = Session::new(Vec::new(), PackageFolder::open(&data)?)?;
             app.manage(App {
                 session: Mutex::new(session),
+                package_lock: Mutex::new(()),
+                install_lock: Mutex::new(()),
+                install_cancel: AtomicBool::new(false),
             });
             let documents = app.path().document_dir().unwrap_or_else(|_| data.clone());
             app.manage(files::Folders {
@@ -108,6 +133,12 @@ fn main() {
             files::pick_folder,
             files::pick_env_file,
             files::read_env_file,
+            tools::packages,
+            tools::change_packages,
+            tools::format_code,
+            tools::install_node,
+            tools::cancel_install,
+            tools::remove_managed,
         ])
         .build(tauri::generate_context!())
         .unwrap_or_else(|error| {

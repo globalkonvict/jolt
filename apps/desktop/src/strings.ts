@@ -197,6 +197,18 @@ export const strings = {
         label: 'Runtime for new tabs',
         help: 'Each tab can still use any runtime.',
       },
+      'runtimes.nodePath': {
+        label: 'Node.js executable',
+        help: 'A full path to use before any other Node.js. Leave empty to find it.',
+      },
+      'runtimes.bunPath': {
+        label: 'Bun executable',
+        help: 'A full path to use before any other Bun. Leave empty to find it.',
+      },
+      'runtimes.denoPath': {
+        label: 'Deno executable',
+        help: 'A full path to use before any other Deno. Leave empty to find it.',
+      },
       'packages.autoInstall': {
         label: 'Install missing packages automatically',
         help: 'Otherwise you are asked first.',

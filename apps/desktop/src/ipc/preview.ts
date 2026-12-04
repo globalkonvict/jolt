@@ -11,6 +11,7 @@ import type { Event } from '@jolt/protocol';
 import type { Installed, RunStart } from '@jolt/protocol/ipc';
 import { NotRecorded } from './errors';
 import recorded from './fixtures/recordings.json';
+import { previewTools } from './previewTools';
 import { storedFiles } from './storedFiles';
 import type { Ipc } from './types';
 
@@ -53,12 +54,14 @@ export function recordedCode(name: string, recordings: Recordings = recorded as 
  * Creates the browser implementation of {@link Ipc}.
  * @param recordings the runs to replay; the bundled fixtures by default
  * @param delayMs how long a replayed run takes to report, to feel like a real one
- * @param storage where settings, the session and snippets are kept
+ * @param storage where settings, the session, snippets and packages are kept
+ * @param noRuntimes start as if no runtime is installed; `?runtimes=none` in the address
  */
 export function createPreviewIpc(
   recordings: Recordings = recorded as Recordings,
   delayMs = 15,
   storage: Storage = window.localStorage,
+  noRuntimes = new URLSearchParams(window.location.search).get('runtimes') === 'none',
 ): Ipc {
   let nextRun = 1;
   /** The run each tab is replaying, so `expand` and `stop` reach it. */
@@ -71,8 +74,8 @@ export function createPreviewIpc(
 
   return {
     ...storedFiles(storage),
+    ...previewTools(recordings.runtimes, storage, noRuntimes),
     kind: 'preview',
-    runtimes: async () => recordings.runtimes,
     async run(spec, onEvent) {
       const recording = recordings.runs.find(
         (r) => r.runtime === spec.runtime && r.code.trimEnd() === spec.code.trimEnd(),

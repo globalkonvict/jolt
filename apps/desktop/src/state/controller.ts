@@ -139,7 +139,11 @@ export function createController(
     settings,
     async init() {
       app.update((s) => ({ ...s, ipcKind: ipc.kind }));
-      const found = await ipc.runtimes();
+      const values = settings.get();
+      const pinned = (['node', 'bun', 'deno'] as const)
+        .map((id): [string, string] => [id, values[`runtimes.${id}Path`].trim()])
+        .filter(([, path]) => path !== '');
+      const found = await ipc.runtimes(pinned);
       app.update((s) => ({ ...s, runtimes: found }));
       const preferred = preferredRuntime();
       const usable = (id: string | null) =>

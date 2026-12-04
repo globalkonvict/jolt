@@ -78,7 +78,7 @@ describe('preview ipc', () => {
     await ipc.closeTab('t');
     await vi.advanceTimersByTimeAsync(10);
     expect(events).toEqual([]);
-    expect(await ipc.runtimes()).toEqual(recordings.runtimes);
+    expect(await ipc.runtimes([])).toEqual(recordings.runtimes);
   });
 
   it('finds a snippet’s code by name', () => {

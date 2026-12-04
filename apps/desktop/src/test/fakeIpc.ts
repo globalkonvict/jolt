@@ -6,6 +6,7 @@
 
 import type { Event } from '@jolt/protocol';
 import type { Installed, RunSpec, RunStart } from '@jolt/protocol/ipc';
+import { previewTools } from '../ipc/previewTools';
 import { memoryStorage, storedFiles } from '../ipc/storedFiles';
 import type { Ipc } from '../ipc/types';
 import { runtime } from './build';
@@ -47,7 +48,7 @@ export function fakeIpc(
     kind: 'desktop',
     runs,
     calls,
-    runtimes: async () => options.runtimes ?? [runtime()],
+    ...previewTools(options.runtimes ?? [runtime()], memoryStorage(), false, 0),
     async run(spec, onEvent) {
       const runId = nextRun++;
       runs.push({ spec, runId, emit: (...events) => events.forEach(onEvent) });

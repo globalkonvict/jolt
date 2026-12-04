@@ -13,13 +13,13 @@ Types are generated from Rust into [`packages/protocol/src/ipc.ts`](../../packag
 
 ## Commands
 
-| Command     | Arguments                                 | Returns              | What it does                                                                                    |
-| ----------- | ----------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------- |
-| `runtimes`  | none                                      | `Installed[]`        | Finds Node.js, Bun and Deno and remembers them for `run`. Slow: starts each runtime once.       |
-| `run`       | `spec: RunSpec`, `events: Channel<Event>` | `RunStart`           | Transforms and runs a tab's code. Events of this run, and only this run, stream on `events`.    |
-| `stop`      | `tab`                                     | nothing              | Stops the tab's run, if one is going. Its events end with `stopped` (reason `user`).            |
-| `expand`    | `tab`, `runId`, `handle`                  | nothing, or an error | Asks the run for one more level of a truncated value. The reply arrives as an `expanded` event. |
-| `close_tab` | `tab`                                     | nothing              | Stops the tab's run and its warm spare runner.                                                  |
+| Command     | Arguments                                 | Returns              | What it does                                                                                                                                                                            |
+| ----------- | ----------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `runtimes`  | `pinned: [id, path][]`                    | `Installed[]`        | Finds Node.js, Bun and Deno and remembers them for `run`: pinned paths first, then the Node.js the app installed (`foundBy: "managed"`), then the rest. Slow: starts each runtime once. |
+| `run`       | `spec: RunSpec`, `events: Channel<Event>` | `RunStart`           | Transforms and runs a tab's code. Events of this run, and only this run, stream on `events`.                                                                                            |
+| `stop`      | `tab`                                     | nothing              | Stops the tab's run, if one is going. Its events end with `stopped` (reason `user`).                                                                                                    |
+| `expand`    | `tab`, `runId`, `handle`                  | nothing, or an error | Asks the run for one more level of a truncated value. The reply arrives as an `expanded` event.                                                                                         |
+| `close_tab` | `tab`                                     | nothing              | Stops the tab's run and its warm spare runner.                                                                                                                                          |
 
 ### Files and dialogs
 
@@ -39,6 +39,19 @@ Types are generated from Rust into [`packages/protocol/src/ipc.ts`](../../packag
 | `read_env_file`  | `path`                   | text              | Reads a `.env` file. Only files named `.env`, `.env.<something>` or `<something>.env` are read.                 |
 
 Dialogs open from the Rust side, so the window needs no dialog permission (`capabilities/main.json` grants nothing).
+
+### Packages, formatting and the managed Node.js
+
+These are in [`tools.rs`](../../apps/desktop/src-tauri/src/tools.rs). Only one package change and only one install run at a time.
+
+| Command           | Arguments                                             | Returns              | What it does                                                                                                                                     |
+| ----------------- | ----------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages`        | none                                                  | `InstalledPackage[]` | The packages in the app's package folder, with the range asked for and the version installed (ADR 0020).                                         |
+| `change_packages` | `action`, `names`, `runScripts`, `runtime`            | nothing              | Installs, updates or removes packages with the package manager of `runtime`, or another one found. Names that are not package names are refused. |
+| `format_code`     | `code`, `filename`, `options`, `folder`, `useProject` | text                 | Formats with the project's Prettier or Biome when `folder` has one and `useProject` is on, else with the embedded dprint (ADR 0008).             |
+| `install_node`    | `progress: Channel<Progress>`                         | path                 | Downloads Node.js LTS from nodejs.org, checks it against `SHASUMS256.txt`, and unpacks it into the data folder (ADR 0022).                       |
+| `cancel_install`  | none                                                  | nothing              | Cancels the running install; the partial download is deleted.                                                                                    |
+| `remove_managed`  | `path`                                                | nothing              | Deletes a Node.js the app installed. Any path outside its runtimes folder is refused.                                                            |
 
 Every command runs off the main thread (`#[tauri::command(async)]`), so a slow runtime scan never freezes the window.
 
