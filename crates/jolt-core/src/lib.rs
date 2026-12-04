@@ -9,6 +9,7 @@
 pub mod appdata;
 pub mod format;
 pub mod harness;
+pub mod managed;
 pub mod packages;
 pub mod product;
 pub mod protocol;
