@@ -12,6 +12,9 @@ import type { Preview } from '@jolt/protocol';
 import type { ComponentType } from 'react';
 import { ValueTree } from '../inspector/ValueTree';
 import type { strings } from '../strings';
+import { isJson, JsonViewer } from './JsonViewer';
+import { isResponse, ResponseViewer } from './ResponseViewer';
+import { isTable, Table } from './Table';
 
 /** The id of a viewer, such as `table`; each has a title in `strings.viewers.titles`. */
 export type ViewerId = keyof typeof strings.viewers.titles;
@@ -40,6 +43,9 @@ export interface Viewer {
 
 /** Every viewer, most specific first; the tree, which shows anything, is last. */
 export const VIEWERS: readonly Viewer[] = [
+  { id: 'table', applies: isTable, Component: Table },
+  { id: 'json', applies: isJson, Component: JsonViewer },
+  { id: 'response', applies: isResponse, Component: ResponseViewer },
   { id: 'tree', applies: () => true, Component: ValueTree },
 ];
 

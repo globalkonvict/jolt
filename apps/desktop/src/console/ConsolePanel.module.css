@@ -67,7 +67,9 @@ button.line:hover {
 }
 
 .text,
-.details {
+.details,
+.group,
+.table {
   min-width: 0;
   padding-left: calc(var(--depth) * var(--space-4));
   white-space: pre-wrap;
@@ -82,4 +84,58 @@ button.line:hover {
   margin: var(--space-1) 0 0;
   white-space: pre-wrap;
   font: inherit;
+}
+
+/* A hairline guide marks the group an entry sits in. */
+.entry {
+  position: relative;
+}
+
+.entry::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(48px + var(--space-3));
+  width: calc(var(--depth) * var(--space-4));
+  background: repeating-linear-gradient(
+    to right,
+    var(--color-rule) 0 var(--hairline),
+    transparent var(--hairline) var(--space-4)
+  );
+  pointer-events: none;
+}
+
+.group {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.group svg {
+  flex: none;
+  margin-top: calc((var(--code-line) - 12px) / 2);
+  color: var(--color-ink-muted);
+  transition: transform var(--duration-quick);
+}
+
+.group svg[data-open] {
+  transform: rotate(90deg);
+}
+
+.group:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A table is as wide as its columns and scrolls sideways itself. */
+.table {
+  flex: 1;
+  white-space: normal;
 }

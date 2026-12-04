@@ -15,8 +15,9 @@ import { useController } from '../state/context';
 import type { RunData } from '../state/run';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
+import { type ViewerId, viewersFor } from '../viewers/registry';
 import styles from './Inspector.module.css';
-import { ValueTree } from './ValueTree';
+import { ViewerTabs } from './ViewerTabs';
 
 /** What a line reported, in the form the inspector shows it. */
 type Subject =
@@ -49,6 +50,7 @@ export function Inspector() {
   const selection = useStore(controller.app, (s) => s.selection);
   const run = useStore(controller.runs, (all) => (selection ? all[selection.tab] : undefined));
   const [picked, setPicked] = useState<number | null>(null);
+  const [choice, setChoice] = useState<{ line: string; id: ViewerId } | null>(null);
   const line = selection?.line ?? 0;
   const problem = run?.problems.find((p) => p.line === line);
   const subject =
@@ -61,6 +63,11 @@ export function Inspector() {
 
   const values = subject.kind === 'values' ? subject.values : [];
   const index = picked !== null && picked < values.length ? picked : values.length - 1;
+  const shown =
+    subject.kind === 'values' ? values[index] : subject.kind === 'one' ? subject.value : null;
+  const viewers = shown ? viewersFor(shown) : [];
+  const lineKey = `${selection.tab}:${line}`;
+  const viewer = viewers.find((v) => choice?.line === lineKey && v.id === choice.id) ?? viewers[0];
   return (
     <div className={styles.inspector}>
       <div className={styles.header}>
@@ -92,16 +99,25 @@ export function Inspector() {
           </div>
         )}
       </div>
+      {viewers.length > 1 && (
+        <ViewerTabs
+          viewers={viewers}
+          current={viewer.id}
+          onPick={(id) => setChoice({ line: lineKey, id })}
+        />
+      )}
       {subject.kind === 'problem' ? (
         <p className={styles.problem}>{subject.text}</p>
       ) : (
-        <ValueTree
-          key={`${selection.tab}:${line}:${index}:${run.shown?.token}`}
-          value={subject.kind === 'values' ? values[index] : subject.value}
-          expanded={run.shown?.expanded ?? new Map()}
-          onFetch={(handle) => controller.expand(selection.tab, handle)}
-          label={strings.inspector.tree(line)}
-        />
+        shown && (
+          <viewer.Component
+            key={`${lineKey}:${index}:${run.shown?.token}:${viewer.id}`}
+            value={shown}
+            expanded={run.shown?.expanded ?? new Map()}
+            onFetch={(handle) => controller.expand(selection.tab, handle)}
+            label={strings.inspector.tree(line)}
+          />
+        )
       )}
     </div>
   );
