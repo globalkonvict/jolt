@@ -200,6 +200,16 @@ impl Session {
         })
     }
 
+    /// The runtimes `run` accepts: what detection found.
+    pub fn runtimes(&self) -> &[Installed] {
+        &self.runtimes
+    }
+
+    /// The app-managed package folder runs import from.
+    pub fn packages(&self) -> &PackageFolder {
+        &self.packages
+    }
+
     /// Replaces the detected runtimes, after a rescan.
     pub fn set_runtimes(&mut self, runtimes: Vec<Installed>) {
         self.runtimes = runtimes;
