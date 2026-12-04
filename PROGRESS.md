@@ -6,7 +6,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 
 - **Run scope:** this run covers milestones M2, M3 and M4, in order (ADR 0017). Earlier run: M0 and M1 (ADR 0002). M5 and later are not started.
 - **Active milestone:** M4, on branch `milestone/m4`. Its MUST and SHOULD work is built (ADR 0024, ADR 0025).
-- **Next action:** finish the M4 review: Impeccable critique (T-016 and T-017) and audit, the Ponytail review (T-018), fixes and polish. Then `pnpm verify`, merge into `main`, and print the M4 gate. M5 is not started in this run.
+- **Next action:** M4 gate: `pnpm verify` after the last M4 commit, merge into `main`, verify on `main`, print the gate report. M5 is not started in this run.
 
 ## Milestones
 
@@ -113,8 +113,11 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
   - type checking: moved to the roadmap;
   - browser pane: moved to the roadmap;
   - VS Code theme import: built (T-015).
-- [ ] Impeccable critique and audit of the M4 surfaces, findings fixed
-- [ ] Ponytail review of the M4 diff, findings acted on (T-018)
+- [x] Impeccable critique and audit of the M4 surfaces, findings fixed:
+  - critique 28/40 (T-016, T-017); every P1 and P2 finding fixed;
+  - audit: compare colours added to the contrast test, a tab panel for the viewer tabs, a racy alignment e2e fixed;
+  - screenshots in both schemes at 1440×900, 1200×760 and 800×600.
+- [x] Ponytail review of the M4 diff (T-018): 9 findings, all fixed with tests that fail without the fix
 - [ ] Gate: `pnpm verify` PASS after the last M4 commit, merged to `main`
 
 ## Decisions and assumptions

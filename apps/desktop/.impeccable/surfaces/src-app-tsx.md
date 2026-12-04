@@ -269,3 +269,28 @@ Shaped and built by the orchestrator after the MUST surfaces.
 4. **Honesty.** A tie is said when the margins overlap, never "slower". The caveat names the runtime, the warm-up, and the setup run.
 5. **Actions.** Close, and Run again; Stop replaces Run again while measuring. Closing ends the benchmark and its runner.
 6. **Constraints.** No new tokens, no new icons, no chart: two to a handful of numbers read better as a table than as bars.
+
+### After the M4 critique and audit (2026-12-05)
+
+The critique was dual-agent: T-016 (Assessment A, 28/40) and T-017 (Assessment B, three detector findings). Every P1 and P2 finding is fixed, and so are most minor points. These decisions change the plan above:
+
+- **The inspector is where a comparison is read.** While a tab compares runtimes, the inspector lists every runtime's result for the line, in full, under its label-caps name. Differing results sit on the warning ground with a sentence saying so. The results column still cuts values to fit, as section 6 allowed. The code therefore keeps its 60% of the window; the earlier wider results split is gone. Column rules run the full height of the results.
+- **Table heads follow the Constant Width Rule, not the packages panel.**
+  - A table of the user's data shows its keys exactly as written, in muted mono.
+  - Label capitals stay for heads that are Jolt's own words, such as the benchmark. That is a `labels` variant of the one table style, not a second style.
+  - Table cells are on the code size, matching the console lines around a `console.table`.
+- **The viewer choice sits on the LINE row** in the small sans, quieter than the panel tabs. It controls a named tab panel.
+- **The value-history scrubber** is a hairline with an ink cursor. Plum is kept for selection and focus.
+- **Jolt's own words are in the sans:**
+  - the response viewer's notes;
+  - "Limited permissions";
+  - the benchmark's verdicts and reasons.
+- **The Deno switches sit under a "Deno permissions" sub-head** that carries what they share.
+- **Focus and position:**
+  - After a sheet opened from the palette closes, or after Stop comparing, focus returns to the code.
+  - When the inspector opens over the inspected line, the editor scrolls that line back into view.
+- **Kept as they are:**
+  - "Stop comparing" and "Limited permissions" stay 20px tall inside their 24px bars. They meet WCAG 2.5.8 through its spacing exception, and the 24px Line Rule is about code lines.
+  - A runtime that fails to start in a comparison is reported in the status line, as any failed run is; its column head's title names the runtime's path.
+  - The inspected differing cell shows the plum selection rather than the warning ground; the inspector's sentence carries the difference.
+- **Left for M5:** a gesture to add a benchmark selection by keyboard, as CodeMirror's default keymap offers none that is taught.
