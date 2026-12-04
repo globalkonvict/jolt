@@ -4,9 +4,9 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 
 ## Current state
 
-- **Run scope:** milestones M0 then M1 (ADR 0002). M2 and later are not started in this run.
-- **Active milestone:** none. M0 and M1 are gated and merged to `main`; this run ends here.
-- **Next action:** M2 (app shell and live loop) in a later run, after the owner's human-only steps in `docs/HANDOFF.md`.
+- **Run scope:** this run covers milestones M2, M3 and M4, in order (ADR 0017). Earlier run: M0 and M1 (ADR 0002). M5 and later are not started.
+- **Active milestone:** M2, on branch `milestone/m2`.
+- **Next action:** Impeccable shape brief for the main window, then the app session engine in `jolt-core`.
 
 ## Milestones
 
@@ -14,7 +14,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | ---------------------------------- | ------------------------------------- | ----------- |
 | M0 — Foundations                   | done                                  | `831cf12`   |
 | M1 — Engine without UI             | done                                  | `0aeff2a`   |
-| M2 — App shell and live loop       | not started (out of this run's scope) |             |
+| M2 — App shell and live loop       | in progress                           |             |
 | M3 — Everyday features             | not started                           |             |
 | M4 — Differentiators               | not started                           |             |
 | M5 — Design and accessibility pass | not started                           |             |
@@ -51,6 +51,26 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 - [x] Runaway-loop and orphan-process tests green (`crates/jolt-core/tests/supervision.rs`, `crates/jolt-cli/tests/cli.rs`)
 - [x] Ponytail review of the M1 diff, findings acted on (4 findings plus a closed-pipe panic, all fixed with tests)
 - [x] Gate: `pnpm verify` PASS after the last M1 commit, merged to `main` (last M1 work commit `0aeff2a`)
+
+## M2 checklist (BUILD_BRIEF section 15)
+
+- [ ] Run scope recorded (ADR 0017)
+- [ ] Impeccable shape brief for the main window
+- [ ] App session engine in `jolt-core`: per-tab warm runners, run IDs, stop, timeout, expand
+- [ ] IPC contract types generated for TypeScript
+- [ ] Tauri app: thin commands over the core crates, minimum capabilities, strict CSP
+- [ ] Editor (CodeMirror 6) with results aligned to their lines and change bars
+- [ ] Console panel with originating lines
+- [ ] Value inspector (expandable tree, lazy expansion)
+- [ ] Errors inline at the original line and in the console
+- [ ] Live and manual modes (debounce, Ctrl/Cmd+Enter)
+- [ ] Stop button and timeout
+- [ ] Runtime picker with name and version; switching re-runs
+- [ ] Browser-preview mode (`pnpm dev:web`) backed by recorded fixtures
+- [ ] Frontend tests (Vitest), web end-to-end tests (Playwright) with accessibility checks, wired into `pnpm verify`
+- [ ] Impeccable critique and audit of the main window, findings fixed
+- [ ] Ponytail review of the M2 diff, findings acted on
+- [ ] Gate: `pnpm verify` PASS after the last M2 commit, merged to `main`
 
 ## Decisions and assumptions
 

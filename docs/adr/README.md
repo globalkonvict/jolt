@@ -20,3 +20,4 @@ Each significant decision has one file here in [MADR](https://adr.github.io/madr
 | [0014](0014-magic-comment.md)                  | The magic comment is a trailing `//?`                               | accepted |
 | [0015](0015-generated-protocol-types.md)       | Generate the TypeScript protocol types from Rust with ts-rs         | accepted |
 | [0016](0016-process-supervision.md)            | Supervise runners with process-wrap, process groups and Job objects | accepted |
+| [0017](0017-run-scope-m2-through-m4.md)       | Read the goal "milestone M2-4" as M2, M3 then M4                    | accepted |
