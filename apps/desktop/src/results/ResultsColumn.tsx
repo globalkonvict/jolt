@@ -133,6 +133,14 @@ export function ResultsColumn({ tab, view, geometry, compared }: ResultsColumnPr
       aria-label={strings.results.label}
       aria-description={outdated ? strings.results.outdated : undefined}
       onWheel={(event) => view?.scrollDOM.scrollBy({ top: event.deltaY, left: event.deltaX })}
+      // The column itself must never scroll, or results drift off their lines.
+      // The browser still scrolls it to show a focused row (Tab, a screen
+      // reader), so that scroll is handed to the editor, which the column follows.
+      onScroll={(event) => {
+        const column = event.currentTarget;
+        if (view) view.scrollDOM.scrollTop += column.scrollTop;
+        column.scrollTop = 0;
+      }}
     >
       <ul ref={inner} className={styles.inner} style={{ height: view ? view.contentHeight : 0 }}>
         {placed.map(({ line, entry, top }) => {
