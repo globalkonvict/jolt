@@ -63,24 +63,34 @@ async function waitFor(attempt, ms, what) {
 }
 
 async function main() {
-  const build = spawnSync('pnpm', ['--filter', 'desktop', 'tauri', 'build', '--debug', '--no-bundle'], {
-    cwd: root,
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  });
+  const build = spawnSync(
+    'pnpm',
+    ['--filter', 'desktop', 'tauri', 'build', '--debug', '--no-bundle'],
+    {
+      cwd: root,
+      stdio: 'inherit',
+      shell: process.platform === 'win32',
+    },
+  );
   if (build.status !== 0) throw new Error('the debug build failed');
   const application = join(root, 'target', 'debug', `jolt-desktop${exe}`);
   const driverPath = join(homedir(), '.cargo', 'bin', `tauri-driver${exe}`);
   const driver = spawn(driverPath, [], { stdio: 'inherit' });
   driver.on('error', (error) => {
-    console.error(`could not start tauri-driver (${error.message}). Install it: cargo install tauri-driver --locked`);
+    console.error(
+      `could not start tauri-driver (${error.message}). Install it: cargo install tauri-driver --locked`,
+    );
     process.exit(1);
   });
   /** @type {string | undefined} */
   let session;
   try {
     const capabilities = { alwaysMatch: { browserName: 'wry', 'tauri:options': { application } } };
-    session = await waitFor(async () => (await command('POST', '/session', { capabilities })).sessionId, 30_000, 'a session');
+    session = await waitFor(
+      async () => (await command('POST', '/session', { capabilities })).sessionId,
+      30_000,
+      'a session',
+    );
     const text = await waitFor(
       async () => {
         const found = await command('POST', `/session/${session}/element`, {

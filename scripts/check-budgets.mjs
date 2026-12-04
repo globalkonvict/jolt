@@ -21,7 +21,14 @@ const FRONTEND_JS_BYTES = 1.5 * MB;
 const INSTALLER_TARGET_BYTES = 15 * MB;
 const INSTALLER_LIMIT_BYTES = 25 * MB;
 /** Installer formats Tauri makes, by folder under target/release/bundle. */
-const INSTALLERS = { dmg: '.dmg', msi: '.msi', nsis: '.exe', appimage: '.AppImage', deb: '.deb', rpm: '.rpm' };
+const INSTALLERS = {
+  dmg: '.dmg',
+  msi: '.msi',
+  nsis: '.exe',
+  appimage: '.AppImage',
+  deb: '.deb',
+  rpm: '.rpm',
+};
 
 /**
  * Runs the transform budget example and checks its p95.
@@ -78,13 +85,20 @@ export function initialFiles(manifest) {
 /** @returns {boolean} whether the initial-load JavaScript fits */
 function frontendBudget() {
   const app = join(root, 'apps/desktop');
-  const build = spawnSync('pnpm', ['run', 'build'], { cwd: app, encoding: 'utf8', shell: process.platform === 'win32' });
+  const build = spawnSync('pnpm', ['run', 'build'], {
+    cwd: app,
+    encoding: 'utf8',
+    shell: process.platform === 'win32',
+  });
   if (build.status !== 0) {
     console.log(`frontend: the build failed:\n${build.stdout}${build.stderr}`);
     return false;
   }
   const manifest = JSON.parse(readFileSync(join(app, 'dist/.vite/manifest.json'), 'utf8'));
-  const bytes = initialFiles(manifest).reduce((sum, file) => sum + statSync(join(app, 'dist', file)).size, 0);
+  const bytes = initialFiles(manifest).reduce(
+    (sum, file) => sum + statSync(join(app, 'dist', file)).size,
+    0,
+  );
   const ok = bytes <= FRONTEND_JS_BYTES;
   console.log(
     `frontend JavaScript: ${(bytes / MB).toFixed(2)} MB at start-up, budget ${FRONTEND_JS_BYTES / MB} MB: ${ok ? 'met' : 'EXCEEDED'}`,
@@ -97,7 +111,11 @@ function installerBudget() {
   const bundle = join(root, 'target/release/bundle');
   const found = Object.entries(INSTALLERS).flatMap(([folder, ext]) => {
     const dir = join(bundle, folder);
-    return existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(ext)).map((f) => join(dir, f)) : [];
+    return existsSync(dir)
+      ? readdirSync(dir)
+          .filter((f) => f.endsWith(ext))
+          .map((f) => join(dir, f))
+      : [];
   });
   if (found.length === 0) {
     console.log(`installer: none in ${bundle}. Run \`pnpm --filter desktop build:release\` first.`);
@@ -106,7 +124,8 @@ function installerBudget() {
   return found.every((path) => {
     const size = statSync(path).size;
     const ok = size <= INSTALLER_LIMIT_BYTES;
-    const target = size <= INSTALLER_TARGET_BYTES ? 'within the 15 MB target' : 'over the 15 MB target';
+    const target =
+      size <= INSTALLER_TARGET_BYTES ? 'within the 15 MB target' : 'over the 15 MB target';
     console.log(
       `installer: ${path.slice(bundle.length + 1)} ${(size / MB).toFixed(1)} MB, ${target}, limit 25 MB: ${ok ? 'met' : 'EXCEEDED'}`,
     );

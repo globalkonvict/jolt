@@ -40,7 +40,8 @@ export function colourLiterals(text, kind) {
 function files(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return entry.name === 'fixtures' || entry.name === 'test' ? [] : files(path);
+    if (entry.isDirectory())
+      return entry.name === 'fixtures' || entry.name === 'test' ? [] : files(path);
     return /\.(css|tsx?)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [path] : [];
   });
 }

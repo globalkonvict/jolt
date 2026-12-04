@@ -5,7 +5,12 @@ import { initialFiles } from '../check-budgets.mjs';
 
 test('counts the entry and its static imports, not dynamic imports', () => {
   const manifest = {
-    'index.html': { file: 'assets/index.js', isEntry: true, imports: ['_shared.js'], dynamicImports: ['src/ipc/preview.ts'] },
+    'index.html': {
+      file: 'assets/index.js',
+      isEntry: true,
+      imports: ['_shared.js'],
+      dynamicImports: ['src/ipc/preview.ts'],
+    },
     '_shared.js': { file: 'assets/shared.js', imports: ['index.html'] },
     'src/ipc/preview.ts': { file: 'assets/preview.js', isDynamicEntry: true },
     'font.woff2': { file: 'assets/font.woff2' },
