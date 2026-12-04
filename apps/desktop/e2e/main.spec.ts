@@ -69,7 +69,8 @@ test('each result sits on its line, also after scrolling', async ({ page }) => {
   await expect
     .poll(() => page.locator('.cm-scroller').evaluate((el) => el.scrollTop))
     .toBeGreaterThan(0);
-  await check();
+  // The rows follow on the editor's scroll event, which lands a frame after scrollTop changes.
+  await expect(check).toPass({ timeout: 2_000 });
 });
 
 test('a keyboard user can reach a result and inspect it', async ({ page }) => {

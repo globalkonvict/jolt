@@ -42,7 +42,9 @@ for (const colorScheme of ['dark', 'light'] as const) {
 test('line 7 opens as a table', async ({ page }) => {
   await open(page, 'viewers');
   await inspect(page, 7);
-  const panel = page.getByRole('tabpanel');
+  const panel = page.getByRole('tabpanel', { name: 'Inspector' });
+  // The viewer's own panel is named by its tab.
+  await expect(panel.getByRole('tabpanel', { name: 'Table' })).toBeVisible();
   await expect(panel.getByRole('columnheader')).toHaveText(['(index)', 'name', 'born', 'field']);
   await expect(panel.getByRole('cell', { name: '"Grace"' })).toBeVisible();
   await panel.getByRole('tab', { name: 'Tree' }).click();
@@ -54,7 +56,7 @@ test('line 7 opens as a table', async ({ page }) => {
 test('line 10 opens as a JSON tree', async ({ page }) => {
   await open(page, 'viewers');
   await inspect(page, 10);
-  const tree = page.getByRole('tabpanel').getByRole('tree');
+  const tree = page.getByRole('tabpanel', { name: 'JSON' }).getByRole('tree');
   await expect(tree).toContainText('id');
   await expect(tree).toContainText('owner');
 });
@@ -62,7 +64,7 @@ test('line 10 opens as a JSON tree', async ({ page }) => {
 test('line 18 opens as a response', async ({ page }) => {
   await open(page, 'viewers');
   await inspect(page, 18);
-  const panel = page.getByRole('tabpanel');
+  const panel = page.getByRole('tabpanel', { name: 'Response' });
   await expect(panel).toContainText('200 OK');
   await expect(panel).toContainText('content-type');
   await expect(panel).toContainText('application/json');
@@ -72,7 +74,7 @@ test('line 18 opens as a response', async ({ page }) => {
 test('the console prints console.table and groups', async ({ page }) => {
   await open(page, 'viewers');
   await page.getByRole('tab', { name: 'Console' }).click();
-  const panel = page.getByRole('tabpanel');
+  const panel = page.getByRole('tabpanel', { name: /^Console/ });
   await expect(panel.getByRole('columnheader')).toHaveText(['(index)', 'name', 'born']);
   const totals = panel.getByRole('button', { name: /^Totals, group/ });
   await expect(totals).toHaveAttribute('aria-expanded', 'true');

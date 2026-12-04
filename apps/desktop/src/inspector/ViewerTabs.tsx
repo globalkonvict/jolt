@@ -12,6 +12,12 @@ import { strings } from '../strings';
 import type { Viewer, ViewerId } from '../viewers/registry';
 import styles from './Inspector.module.css';
 
+/** The id of the panel the viewer tabs control; the inspector gives it to the shown viewer's wrapper. */
+export const VIEWER_PANEL_ID = 'viewer-panel';
+
+/** The id of a viewer's tab, which names the panel while that viewer is shown. */
+export const viewerTabId = (id: ViewerId) => `viewer-tab-${id}`;
+
 /** Props for {@link ViewerTabs}. */
 export interface ViewerTabsProps {
   /** The viewers that apply, in order. */
@@ -46,6 +52,8 @@ export function ViewerTabs({ viewers, current, onPick }: ViewerTabsProps) {
           key={v.id}
           type="button"
           role="tab"
+          id={viewerTabId(v.id)}
+          aria-controls={VIEWER_PANEL_ID}
           data-viewer={v.id}
           aria-selected={v.id === current}
           tabIndex={v.id === current ? 0 : -1}

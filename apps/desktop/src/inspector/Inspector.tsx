@@ -11,7 +11,7 @@
 
 import type { Preview } from '@jolt/protocol';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { Fragment, type ReactNode, useState } from 'react';
 import type { CompareLine } from '../results/compare';
 import { type TabComparison, useComparison } from '../results/useComparison';
 import { useController } from '../state/context';
@@ -21,7 +21,7 @@ import { useStore } from '../state/store';
 import { strings } from '../strings';
 import { type ViewerId, viewersFor } from '../viewers/registry';
 import styles from './Inspector.module.css';
-import { ViewerTabs } from './ViewerTabs';
+import { VIEWER_PANEL_ID, ViewerTabs, viewerTabId } from './ViewerTabs';
 
 /** What a line reported, in the form the inspector shows it. */
 type Subject =
@@ -128,15 +128,35 @@ export function Inspector() {
         <p className={styles.problem}>{subject.text}</p>
       ) : (
         shown && (
-          <viewer.Component
-            key={`${lineKey}:${index}:${run.shown?.token}:${viewer.id}`}
-            value={shown}
-            expanded={run.shown?.expanded ?? new Map()}
-            onFetch={(handle) => controller.expand(selection.tab, handle)}
-            label={strings.inspector.tree(line)}
-          />
+          <ViewerPanel tabbed={viewers.length > 1} id={viewer.id}>
+            <viewer.Component
+              key={`${lineKey}:${index}:${run.shown?.token}:${viewer.id}`}
+              value={shown}
+              expanded={run.shown?.expanded ?? new Map()}
+              onFetch={(handle) => controller.expand(selection.tab, handle)}
+              label={strings.inspector.tree(line)}
+            />
+          </ViewerPanel>
         )
       )}
+    </div>
+  );
+}
+
+/** The shown viewer, as the tab panel the viewer tabs control when there are tabs (WAI-ARIA tabs pattern). */
+function ViewerPanel({
+  tabbed,
+  id,
+  children,
+}: {
+  tabbed: boolean;
+  id: ViewerId;
+  children: ReactNode;
+}) {
+  if (!tabbed) return children;
+  return (
+    <div role="tabpanel" id={VIEWER_PANEL_ID} aria-labelledby={viewerTabId(id)}>
+      {children}
     </div>
   );
 }
