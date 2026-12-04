@@ -1,0 +1,25 @@
+{
+  "name": "jolt-monorepo",
+  "private": true,
+  "description": "Workspace root for Jolt. Run `pnpm verify` to check everything.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "verify": "node scripts/verify.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test scripts/test/",
+    "format": "cargo fmt --all && biome format --write .",
+    "lint:fix": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "^24.0.0",
+    "markdownlint-cli2": "0.24.2",
+    "typescript": "~6.0.3"
+  }
+}

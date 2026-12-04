@@ -21,3 +21,6 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Per-task git worktrees (BUILD_BRIEF 13.2)
+.worktrees/

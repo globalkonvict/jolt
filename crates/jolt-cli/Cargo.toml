@@ -1,0 +1,18 @@
+[package]
+name = "jolt-cli"
+description = "The `jolt` command-line tool: run a file and print each line's result."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "jolt"
+path = "src/main.rs"
+
+[dependencies]
+jolt-core.workspace = true
+
+[lints]
+workspace = true

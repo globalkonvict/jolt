@@ -1,0 +1,17 @@
+// Markdown lint settings for every .md file we own (BUILD_BRIEF section 10, docs checks).
+{
+  "config": {
+    "default": true,
+    // Prose is not hard-wrapped; editors soft-wrap.
+    "MD013": false,
+    // Repeated headings are fine in different sections (for example "Context" in each ADR).
+    "MD024": { "siblings_only": true },
+    // Allow <details>, <kbd> and the HTML comments some tools write.
+    "MD033": { "allowed_elements": ["details", "summary", "kbd", "br", "img", "picture", "source"] }
+  },
+  "globs": ["**/*.md"],
+  "gitignore": true,
+  // .claude/ holds vendored skill files we do not maintain. BUILD_BRIEF.md is the
+  // owner's specification and is kept exactly as delivered, so we never reformat it.
+  "ignores": [".claude/**", "BUILD_BRIEF.md", "**/node_modules/**", "target/**"]
+}

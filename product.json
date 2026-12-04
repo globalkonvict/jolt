@@ -1,0 +1,9 @@
+{
+  "name": "Jolt",
+  "cliName": "jolt",
+  "identifier": "dev.jolt.desktop",
+  "description": "A small, fast desktop playground for JavaScript and TypeScript.",
+  "websiteUrl": "https://jolt.example",
+  "releasesUrl": "https://jolt.example/releases",
+  "repositoryUrl": "https://jolt.example/source"
+}

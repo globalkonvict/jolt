@@ -1,0 +1,13 @@
+[package]
+name = "jolt-transform"
+description = "Parsing, type stripping, instrumentation, import extraction and source maps for Jolt."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

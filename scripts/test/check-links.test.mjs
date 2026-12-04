@@ -1,0 +1,20 @@
+// Tests for scripts/check-links.mjs (offline Markdown link checker).
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { anchorsOf, linksOf, slugify } from '../check-links.mjs';
+
+test('slugify follows GitHub rules for punctuation and spaces', () => {
+  assert.equal(slugify('3.1 Core experience — MUST'), '31-core-experience--must');
+  assert.equal(slugify('Appendix A — `/goal` commands'), 'appendix-a--goal-commands');
+});
+
+test('anchorsOf numbers repeated headings and ignores fenced code', () => {
+  const md = '# Intro\n## Setup\n## Setup\n```\n# not a heading\n```\n';
+  assert.deepEqual([...anchorsOf(md)], ['intro', 'setup', 'setup-1']);
+});
+
+test('linksOf finds inline links but not ones inside code', () => {
+  const md =
+    'See [a](docs/a.md#x) and `[b](nope.md)`.\n```\n[c](also-nope.md)\n```\n[d](<with space.md> "title")';
+  assert.deepEqual(linksOf(md), ['docs/a.md#x', 'with space.md']);
+});

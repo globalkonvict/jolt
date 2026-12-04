@@ -1,0 +1,22 @@
+# Cargo workspace for Jolt's Rust code. Start with three crates; split further
+# only with an ADR (BUILD_BRIEF section 4.1).
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+jolt-core = { path = "crates/jolt-core" }
+jolt-transform = { path = "crates/jolt-transform" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[workspace.lints.rust]
+# No unsafe Rust without an ADR (BUILD_BRIEF section 4.4).
+unsafe_code = "forbid"
