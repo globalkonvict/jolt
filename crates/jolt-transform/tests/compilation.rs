@@ -269,3 +269,17 @@ fn error_messages_say_where_and_what_to_do() {
         "syntax error. Fix the code to run it again"
     );
 }
+
+/// 20,000 levels overflowed an ordinary 8 MB thread stack and aborted the process.
+#[test]
+fn deeply_nested_code_does_not_overflow_the_stack() {
+    let depth = 20_000;
+    let source = format!("{}{};\n", "[".repeat(depth), "]".repeat(depth));
+    assert!(
+        jolt_transform::transform(&source, &jolt_transform::TransformOptions::default()).is_ok()
+    );
+    let chain = format!("const x = {};\n", vec!["1"; 50_000].join(" + "));
+    assert!(
+        jolt_transform::transform(&chain, &jolt_transform::TransformOptions::default()).is_ok()
+    );
+}

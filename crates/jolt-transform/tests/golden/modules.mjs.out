@@ -6,6 +6,6 @@ import helper from "file:///project/lib/helper.js";
 export * from "file:///shared/index.js";
 import "file:///project/setup.js";
 const config = await import("file:///project/config.json", { with: { type: "json" } });
-const legacy = require("/project/legacy.cjs");
+const legacy = globalThis.require("/project/legacy.cjs");
 const remote = await import("https://esm.sh/canvas-confetti");
 __jolt.log(12, 1, "log", readFile, path.sep, pick, helper, config, legacy, remote);

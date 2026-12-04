@@ -9,6 +9,7 @@
 #![deny(missing_docs)]
 
 mod file_url;
+mod globals;
 mod imports;
 mod instrument;
 mod position;
@@ -165,9 +166,44 @@ fn nothing_to_report(line: u32, column: u32) -> Diagnostic {
     }
 }
 
+/// Stack for the transform thread. Oxc walks the syntax tree recursively, so
+/// deeply nested code (tens of thousands of levels) would overflow an ordinary
+/// thread's stack and abort the whole process, the app included. The memory is
+/// reserved, not used: only as much as the nesting needs is ever touched.
+// shortcut: input nested beyond about 100,000 levels, or one expression with more than
+// about 200,000 operators, still overflows this stack (measured on a debug build);
+// add a nesting limit to the parse step if real code ever gets close.
+const STACK_BYTES: usize = 512 * 1024 * 1024;
+
 /// Parses `source`, instruments it, removes TypeScript and JSX, and prints an ES
 /// module with a source map. Never panics on any input.
 pub fn transform(
+    source: &str,
+    options: &TransformOptions,
+) -> Result<TransformOutput, TransformError> {
+    std::thread::scope(|scope| {
+        let worker = std::thread::Builder::new()
+            .name("jolt-transform".into())
+            .stack_size(STACK_BYTES)
+            .spawn_scoped(scope, || transform_here(source, options));
+        match worker {
+            Ok(handle) => handle.join().unwrap_or_else(|_| Err(internal_error())),
+            // No thread could be created (the system is out of resources): try in place.
+            Err(_) => transform_here(source, options),
+        }
+    })
+}
+
+/// The error for a bug inside the transform, so a panic never reaches the caller.
+fn internal_error() -> TransformError {
+    TransformError::Syntax(vec![Diagnostic {
+        message: "Jolt could not process this code because of an internal error; please report it with the code".into(),
+        line: 1,
+        column: 1,
+    }])
+}
+
+fn transform_here(
     source: &str,
     options: &TransformOptions,
 ) -> Result<TransformOutput, TransformError> {
@@ -196,6 +232,7 @@ pub fn transform(
         &lines,
         options.base_dir.as_deref(),
     );
+    globals::rewrite(&mut program, &allocator, &scoping);
 
     // Instrumentation added nodes, so the transformer needs fresh scopes.
     let scoping = SemanticBuilder::new()
