@@ -182,5 +182,9 @@ export function outcomeOf(
       message: strings.bench.timeout(Math.round(shown.stop.limitMs / 1000)),
     };
   }
+  if (shown.stop?.kind === 'flood') return { state: 'failed', message: strings.bench.flood };
+  if (shown.stop?.kind === 'crashed') {
+    return { state: 'failed', message: strings.status.stopped(shown.stop) };
+  }
   return { state: 'failed', message: strings.bench.stopped };
 }

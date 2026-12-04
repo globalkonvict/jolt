@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { EditorSelection, EditorState } from '@codemirror/state';
+import type { StopReason } from '@jolt/protocol';
 import { describe, expect, it } from 'vitest';
 import { apply, begin, emptyTab, started } from '../state/run';
 import { strings } from '../strings';
@@ -147,6 +148,14 @@ describe('benchmark state', () => {
       state: 'failed',
       message: strings.bench.timeout(9),
     });
+    const stopped = (reason: StopReason) =>
+      outcomeOf(apply(base, 1, [{ type: 'stopped', runId: 7, reason }]), 3, cases);
+    expect(stopped({ kind: 'flood' })).toEqual({ state: 'failed', message: strings.bench.flood });
+    expect(stopped({ kind: 'crashed', exitCode: 3 })).toEqual({
+      state: 'failed',
+      message: strings.status.stopped({ kind: 'crashed', exitCode: 3 }),
+    });
+    expect(stopped({ kind: 'user' })).toEqual({ state: 'failed', message: strings.bench.stopped });
   });
 });
 

@@ -217,6 +217,9 @@ export const strings = {
     timeout: (seconds: number) =>
       `Stopped after ${seconds} s. A selection may be too slow to time, or may never end.`,
     stopped: 'Stopped before the results were in.',
+    /** A selection printed so much that the run was stopped. */
+    flood:
+      'Stopped: a selection prints, and timing runs it many thousands of times. Take the console call out of the selection.',
     failed: 'The benchmark could not run; the status line says why.',
   },
   editor: {
