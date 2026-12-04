@@ -28,13 +28,18 @@ Set in [`tauri.conf.json`](../../apps/desktop/src-tauri/tauri.conf.json):
 
 ### Capabilities
 
-[`capabilities/main.json`](../../apps/desktop/src-tauri/capabilities/main.json) grants the `main` window **no** Tauri plugin permissions: no file system, shell, HTTP, dialog or clipboard API. The window can call only the app's own five commands ([IPC reference](../reference/ipc.md)), and each of those only accepts runtimes that detection found.
+[`capabilities/main.json`](../../apps/desktop/src-tauri/capabilities/main.json) grants the `main` window **no** Tauri plugin permissions: no file system, shell, HTTP, dialog or clipboard API. The window can call only the app's own commands ([IPC reference](../reference/ipc.md)). The `tauri-plugin-dialog` plugin is installed, but only the Rust side calls it, so the window cannot open dialogs by itself.
 
-| Command                       | Risk considered                                                                                                            |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `runtimes`                    | Starts each found runtime once to read its version; no user input.                                                         |
-| `run`                         | Runs code, which is the product. The runtime path must be one detection listed, so the window cannot start other programs. |
-| `stop`, `expand`, `close_tab` | Act only on the tab's own runner.                                                                                          |
+| Command                                                            | Risk considered                                                                                                                                                                                                           |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `runtimes`                                                         | Starts each found runtime once to read its version; no user input.                                                                                                                                                        |
+| `run`                                                              | Runs code, which is the product. The runtime path must be one detection listed, so the window cannot start other programs.                                                                                                |
+| `stop`, `expand`, `close_tab`                                      | Act only on the tab's own runner.                                                                                                                                                                                         |
+| `load_file`, `save_file`                                           | Only three fixed names in the data folder. Writes are atomic; `session.json` and `env.json`, which can hold environment values, are mode 0600.                                                                            |
+| `user_themes`                                                      | Reads only `.json` files of at most 256 KB in the themes folder.                                                                                                                                                          |
+| `snippets`, `save_snippet`, `remove_snippet`                       | Plain file names with a code extension only, so no path can leave the snippets folder. The folder itself comes from settings: the window can already run any code as the user, so a folder check would add no protection. |
+| `import_snippet`, `export_snippet`, `pick_folder`, `pick_env_file` | Each opens a native dialog; the person chooses the file or folder.                                                                                                                                                        |
+| `read_env_file`                                                    | Reads only files named like a `.env` file, so it cannot be used to read other files. Values are never logged.                                                                                                             |
 
 ## Telemetry and network
 

@@ -10,6 +10,10 @@
 // Without this, release builds on Windows open a console window next to the app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod files;
+
+use jolt_core::appdata::AppData;
+use jolt_core::product::product;
 use jolt_core::protocol::Event;
 use jolt_core::runtimes::{DetectOptions, Installed, detect};
 use jolt_core::session::{RunSpec, RunStart, Session};
@@ -77,11 +81,37 @@ fn main() {
         }
     };
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .manage(App {
             session: Mutex::new(session),
         })
+        .setup(|app| {
+            let data = app.path().app_data_dir()?;
+            let documents = app.path().document_dir().unwrap_or_else(|_| data.clone());
+            app.manage(files::Folders {
+                snippets: documents.join(format!("{} Snippets", product().name)),
+                data: AppData::new(data),
+            });
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
-            runtimes, run, stop, expand, close_tab
+            runtimes,
+            run,
+            stop,
+            expand,
+            close_tab,
+            files::app_paths,
+            files::load_file,
+            files::save_file,
+            files::user_themes,
+            files::snippets,
+            files::save_snippet,
+            files::remove_snippet,
+            files::import_snippet,
+            files::export_snippet,
+            files::pick_folder,
+            files::pick_env_file,
+            files::read_env_file,
         ])
         .build(tauri::generate_context!())
         .unwrap_or_else(|error| {

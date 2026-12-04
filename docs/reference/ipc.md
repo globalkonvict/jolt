@@ -1,6 +1,6 @@
 # Desktop IPC reference
 
-How the desktop app's window talks to its Rust side. The window cannot start processes, so it asks the Rust side through five Tauri commands. Everything about a run (the runner process, the timeout, cleanup) lives in `jolt_core::session`; the commands in [`apps/desktop/src-tauri/src/main.rs`](../../apps/desktop/src-tauri/src/main.rs) only pass requests through.
+How the desktop app's window talks to its Rust side. The window cannot start processes, so it asks the Rust side through Tauri commands. Everything about a run (the runner process, the timeout, cleanup) lives in `jolt_core::session`, and the rules for files live in `jolt_core::appdata` and `jolt_core::snippets`. The commands in [`apps/desktop/src-tauri/src/main.rs`](../../apps/desktop/src-tauri/src/main.rs) and [`files.rs`](../../apps/desktop/src-tauri/src/files.rs) only pass requests through.
 
 The frontend calls them through one module, [`apps/desktop/src/ipc/`](../../apps/desktop/src/ipc/), whose `Ipc` interface has two implementations:
 
@@ -21,6 +21,25 @@ Types are generated from Rust into [`packages/protocol/src/ipc.ts`](../../packag
 | `expand`    | `tab`, `runId`, `handle`                  | nothing, or an error | Asks the run for one more level of a truncated value. The reply arrives as an `expanded` event. |
 | `close_tab` | `tab`                                     | nothing              | Stops the tab's run and its warm spare runner.                                                  |
 
+### Files and dialogs
+
+| Command          | Arguments                | Returns           | What it does                                                                                                    |
+| ---------------- | ------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------- |
+| `app_paths`      | none                     | `AppPaths`        | The data folder, the themes folder and the default snippets folder.                                             |
+| `load_file`      | `name`                   | text or `null`    | Reads `settings.json`, `session.json` or `env.json` from the data folder. Any other name is refused.            |
+| `save_file`      | `name`, `text`           | nothing           | Replaces one of those files atomically. `session.json` and `env.json` are readable by the user only (ADR 0021). |
+| `user_themes`    | none                     | `UserTheme[]`     | The `.json` files in the themes folder, as text. The frontend checks them.                                      |
+| `snippets`       | `folder`                 | `Snippet[]`       | The code files in the snippets folder, with their text.                                                         |
+| `save_snippet`   | `folder`, `name`, `text` | nothing           | Saves a snippet. Names are plain file names ending in `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` or `.mts`.           |
+| `remove_snippet` | `folder`, `name`         | nothing           | Deletes a snippet.                                                                                              |
+| `import_snippet` | `folder`                 | name or `null`    | Opens a file dialog and copies the chosen file in, renaming it if the name is taken. `null` when cancelled.     |
+| `export_snippet` | `folder`, `name`         | `true` or `false` | Opens a save dialog and copies the snippet there. `false` when cancelled.                                       |
+| `pick_folder`    | none                     | path or `null`    | Opens a folder dialog, for project mode.                                                                        |
+| `pick_env_file`  | none                     | path or `null`    | Opens a file dialog for a `.env` file.                                                                          |
+| `read_env_file`  | `path`                   | text              | Reads a `.env` file. Only files named `.env`, `.env.<something>` or `<something>.env` are read.                 |
+
+Dialogs open from the Rust side, so the window needs no dialog permission (`capabilities/main.json` grants nothing).
+
 Every command runs off the main thread (`#[tauri::command(async)]`), so a slow runtime scan never freezes the window.
 
 ### `RunSpec`
@@ -35,10 +54,11 @@ Every command runs off the main thread (`#[tauri::command(async)]`), so a slow r
 | `logpoints`              | Extra 1-based lines to report.                                                      |
 | `timeoutMs`              | Wall-clock limit; the run is stopped with reason `timeout` after it.                |
 | `loopCap`                | Values one line may report per run; the rest are counted.                           |
+| `env`                    | Environment variables as `[name, value]` pairs. Debug output shows names only.      |
 
 ### `RunStart`
 
-- `{ status: "started", runId, warnings }`: the run started. Every event carries `runId`. `warnings` are problems that do not stop the code, such as a `//?` on a line with nothing to report.
+- `{ status: "started", runId, warnings, missingPackages }`: the run started. Every event carries `runId`. `warnings` are problems that do not stop the code, such as a `//?` on a line with nothing to report. `missingPackages` names imported packages that are not installed (ADR 0020).
 - `{ status: "syntaxError", problems }`: nothing ran. Each problem has a message, line and column in the original code.
 
 A rejected `run` (for example, the runtime was uninstalled) carries a message that says what to do next.
