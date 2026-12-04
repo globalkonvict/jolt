@@ -192,4 +192,19 @@ describe('App', () => {
     expect(await ipc.packages()).toMatchObject([{ name: 'zod' }]);
     expect(document.activeElement?.closest('.cm-editor')).not.toBeNull();
   });
+
+  it('gives focus back to the code when a sheet opened from the palette closes, and on Stop comparing', async () => {
+    const { controller, user } = await renderApp();
+    const inEditor = () => document.activeElement?.closest('.cm-editor') ?? null;
+    act(() => controller.openSheet('palette'));
+    // The palette's own field has focus, and is gone once the compare sheet replaces it.
+    act(() => controller.openSheet('compare'));
+    const deno = screen.getByRole('checkbox', { name: /Deno/ });
+    await user.click(deno);
+    await user.click(screen.getByRole('button', { name: strings.compare.start }));
+    expect(inEditor()).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: strings.compare.stop }));
+    expect(controller.app.get().tabs[0].compare).toEqual([]);
+    expect(inEditor()).not.toBeNull();
+  });
 });

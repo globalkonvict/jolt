@@ -36,6 +36,7 @@ export function App({ themes }: AppProps) {
   const tab = useStore(controller.app, (s) => s.tabs.find((t) => t.id === s.activeId));
   const kind = useStore(controller.app, (s) => s.ipcKind);
   const screen = useStore(controller.app, (s) => s.screen);
+  const sheet = useStore(controller.app, (s) => s.sheet);
   const run = useStore(controller.runs, (all) => (tab ? all[tab.id] : undefined));
   const [view, setView] = useState<EditorView | null>(null);
   const [geometry, setGeometry] = useState(0);
@@ -46,11 +47,14 @@ export function App({ themes }: AppProps) {
   const context = useMemo(() => (tab ? { controller, tab, view } : null), [controller, tab, view]);
   const runCommand = useCommands(context, kind === 'desktop');
 
-  // Leaving settings removes the element that had focus; give the keyboard back to the code.
+  // Leaving settings, closing a sheet opened from the palette, or Stop comparing
+  // removes the element that had focus; give the keyboard back to the code.
+  const comparing = compared !== null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `comparing` is the trigger, not an input: Stop comparing removes the focused button.
   useEffect(() => {
     const lost = document.activeElement === null || document.activeElement === document.body;
-    if (screen === 'workspace' && lost) view?.focus();
-  }, [screen, view]);
+    if (screen === 'workspace' && sheet === null && lost) view?.focus();
+  }, [screen, view, sheet, comparing]);
 
   if (!tab) return null;
   if (screen === 'onboarding') return <Onboarding />;
