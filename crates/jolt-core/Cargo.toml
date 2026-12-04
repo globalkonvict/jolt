@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+dprint-plugin-typescript = "0.103.1"
 jolt-transform.workspace = true
 process-wrap = { version = "11", default-features = false, features = ["job-object", "kill-on-drop", "process-group", "std"] }
 serde.workspace = true
