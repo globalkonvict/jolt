@@ -9,14 +9,16 @@
 mod common;
 
 use common::{UserDir, is_alive, node};
+use jolt_core::packages::PackageFolder;
 use jolt_core::protocol::{Event, Preview, StopReason};
-use jolt_core::session::{RunSpec, RunStart, Session, Sink};
+use jolt_core::session::{EnvVars, RunSpec, RunStart, Session, Sink};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
 fn session() -> Session {
-    Session::new(vec![node().clone()]).unwrap()
+    let data = std::env::temp_dir().join("jolt-session-test");
+    Session::new(vec![node().clone()], PackageFolder::open(&data).unwrap()).unwrap()
 }
 
 fn spec(tab: &str, code: &str, folder: &UserDir) -> RunSpec {
@@ -30,6 +32,7 @@ fn spec(tab: &str, code: &str, folder: &UserDir) -> RunSpec {
         logpoints: vec![],
         timeout_ms: 5_000,
         loop_cap: 10,
+        env: EnvVars::default(),
     }
 }
 
@@ -99,6 +102,28 @@ fn values_console_and_errors_point_at_the_users_lines() {
         !stack.contains("harness.mjs") && !stack.contains("jolt-"),
         "{stack}"
     );
+}
+
+#[test]
+fn environment_variables_reach_the_code_and_a_change_restarts_the_runner() {
+    let user = UserDir::new("session-env");
+    let mut session = session();
+    let mut values = Vec::new();
+    for value in ["one", "two"] {
+        let mut run = spec("t", "process.env.JOLT_TEST_VALUE\n", &user);
+        run.env = EnvVars(vec![("JOLT_TEST_VALUE".into(), value.into())]);
+        let (sink, events) = sink();
+        started(session.run(&run, sink).unwrap());
+        let seen = until(&events, is_finished);
+        values.extend(seen.into_iter().filter_map(|e| match e {
+            Event::Value {
+                value: Preview::String { value, .. },
+                ..
+            } => Some(value),
+            _ => None,
+        }));
+    }
+    assert_eq!(values, ["one", "two"]);
 }
 
 #[test]

@@ -7,9 +7,11 @@ import { describe, expect, it } from 'vitest';
 import { App } from './App';
 import { ControllerContext } from './state/context';
 import { createController } from './state/controller';
+import { newTab } from './state/session';
 import { strings } from './strings';
 import { error, finished, log, num, runtime, str, value } from './test/build';
 import { fakeIpc } from './test/fakeIpc';
+import { startThemes } from './theme/themes';
 
 const code =
   'const a = 1\na\nconsole.log("hi")\nconst o = { deep: {} }\nfor (const i of [1, 2]) i //?\n';
@@ -24,21 +26,12 @@ const obj: Preview = {
 async function renderApp() {
   const ipc = fakeIpc({ runtimes: [runtime(), runtime('deno', 'Deno')] });
   const controller = createController(ipc, {
-    tabs: [
-      {
-        id: 't1',
-        title: 'scratch.ts',
-        code,
-        filename: 'scratch.ts',
-        runtimeId: null,
-        logpoints: [],
-      },
-    ],
+    tabs: [newTab('t1', 'scratch.ts', code)],
     activeId: 't1',
   });
   render(
     <ControllerContext.Provider value={controller}>
-      <App />
+      <App themes={startThemes(ipc, controller.settings)} />
     </ControllerContext.Provider>,
   );
   await act(() => controller.init());
@@ -130,11 +123,11 @@ describe('App', () => {
     expect(ipc.runs).toHaveLength(3);
     await user.selectOptions(
       screen.getByRole('combobox', { name: strings.strip.runtimeLabel }),
-      'deno',
+      '/usr/bin/deno',
     );
     expect(ipc.runs.at(-1)?.spec.runtime).toBe('deno');
     await user.click(screen.getByRole('radio', { name: strings.strip.manual }));
-    expect(controller.app.get().mode).toBe('manual');
+    expect(controller.settings.get()['run.mode']).toBe('manual');
   });
 
   it('shows errors in the column, in the console bar, and dims results on a syntax error', async () => {
@@ -164,5 +157,34 @@ describe('App', () => {
     expect(row(2)?.dataset.outdated).toBe('true');
     expect(row(1)?.dataset.outdated).toBeUndefined();
     expect(screen.getByRole('status').textContent).toBe(strings.status.syntaxError);
+  });
+
+  it('offers missing packages in the console bar, installs them, and gives focus back to the code', async () => {
+    const ipc = fakeIpc({
+      answer: (_spec, runId) => ({
+        status: 'started',
+        runId,
+        warnings: [],
+        missingPackages: runId === 100 ? ['zod'] : [],
+      }),
+    });
+    const controller = createController(ipc, {
+      tabs: [newTab('t1', 'scratch.ts', "import { z } from 'zod'\n")],
+      activeId: 't1',
+    });
+    render(
+      <ControllerContext.Provider value={controller}>
+        <App themes={startThemes(ipc, controller.settings)} />
+      </ControllerContext.Provider>,
+    );
+    await act(() => controller.init());
+    const user = userEvent.setup();
+    const prompt = await screen.findByText(strings.packages.missingTail(1));
+    expect(prompt.textContent).toBe(`zod ${strings.packages.missingTail(1)}`);
+    await user.click(screen.getByRole('button', { name: strings.packages.install }));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(screen.queryByText(strings.packages.missingTail(1))).toBeNull();
+    expect(await ipc.packages()).toMatchObject([{ name: 'zod' }]);
+    expect(document.activeElement?.closest('.cm-editor')).not.toBeNull();
   });
 });

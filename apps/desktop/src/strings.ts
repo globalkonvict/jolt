@@ -8,9 +8,19 @@
 
 import type { StopReason } from '@jolt/protocol';
 import product from '../../../product.json';
+import type { CommandId, MenuId } from './commands/registry';
+import type { SectionId, SettingId } from './settings/registry';
 
 /** The product name, from product.json (a rename is a one-file change). */
 export const PRODUCT_NAME = product.name;
+
+/** "Cmd" on macOS, "Ctrl" elsewhere, for shortcut hints. */
+export const MOD_KEY = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '')
+  ? 'Cmd'
+  : 'Ctrl';
+
+/** Display names of runtime ids, for text that names a runtime the app has not detected. */
+const RUNTIME_NAMES: Record<string, string> = { node: 'Node.js', bun: 'Bun', deno: 'Deno' };
 
 /** Text shown by the app, grouped by where it appears. */
 export const strings = {
@@ -92,6 +102,10 @@ export const strings = {
         : `Finished in ${ms} ms with an error at line ${line}.`,
     /** Status after a run stops early, with the reason and what to do. */
     stopped: (reason: StopReason) => stopText(reason),
+    /** Title of the project folder in the status line. */
+    folderTitle: (path: string) => `Project folder: ${path}. Click to choose another.`,
+    /** The folder button's accessible name: what it is, then the folder name it shows. */
+    folderLabel: (name: string) => `Project folder ${name}`,
     previewMode: 'Browser preview: replaying recorded runs',
     notRecorded:
       'This code has no recording, so browser preview cannot show its results. Open the desktop app to run it.',
@@ -108,6 +122,350 @@ export const strings = {
   console: {
     /** Status after a run stops early, with the reason and what to do. */
     stopped: (reason: StopReason) => stopText(reason),
+  },
+  tabs: {
+    label: 'Open tabs',
+    /** Notices when session.json could not be fully restored at start. */
+    sessionKept:
+      'Some tabs in session.json could not be restored. The file as it was is kept as session.unreadable.json in the same folder.',
+    sessionLost: 'Some tabs in session.json could not be restored.',
+    newTab: 'New tab',
+    /** Close button label for one tab. */
+    close: (name: string) => `Close ${name}`,
+    /** Hint for renaming a tab. */
+    renameHint: 'Double-click to rename',
+    renameLabel: 'Tab name',
+    badName: 'A tab name ends in .ts, .tsx, .js, .jsx, .mjs or .mts, and has no slashes.',
+    /** Error when another tab already has the name. */
+    nameTaken: (name: string) => `Another tab is already called ${name}.`,
+  },
+  commands: {
+    'tab.new': 'New tab',
+    'tab.close': 'Close tab',
+    'tab.reopen': 'Reopen closed tab',
+    'tab.rename': 'Rename tab',
+    'folder.open': 'Open folder…',
+    'folder.close': 'Close folder',
+    'file.save': 'Save',
+    'snippet.save': 'Save as snippet…',
+    'snippet.open': 'Snippets…',
+    'code.format': 'Format code',
+    'run.run': 'Run',
+    'run.stop': 'Stop',
+    'run.logpoint': 'Add or remove a logpoint on this line',
+    'run.toggleMode': 'Switch between live and manual',
+    'env.tab': 'Environment variables for this tab…',
+    'env.global': 'Environment variables for every tab…',
+    'packages.installMissing': 'Install missing packages',
+    'view.palette': 'Command palette',
+    'view.settings': 'Settings',
+    'view.panel': 'Show or hide the bottom panel',
+    'view.console': 'Show the console',
+    'view.inspector': 'Show the inspector',
+    'view.packages': 'Show packages',
+    'tab.next': 'Next tab',
+    'tab.previous': 'Previous tab',
+    'help.shortcuts': 'Keyboard shortcuts',
+  } satisfies Record<CommandId, string>,
+  menus: {
+    file: 'File',
+    edit: 'Edit',
+    run: 'Run',
+    view: 'View',
+    help: 'Help',
+    /** macOS only: the Window menu of the system's own window items. */
+    window: 'Window',
+  } satisfies Record<MenuId | 'window', string>,
+  sheet: {
+    cancel: 'Cancel',
+    save: 'Save',
+  },
+  snippets: {
+    title: 'Snippets',
+    search: 'Search snippets',
+    preview: 'Preview',
+    none: 'No snippets yet. Save a tab with Save as snippet, or import a file.',
+    /** Shown when the search matches nothing. */
+    noMatch: (query: string) => `No snippet matches “${query}”.`,
+    tooLarge:
+      'This file is larger than 256 KB, so it is not shown here. Open it in another editor.',
+    import: 'Import…',
+    export: 'Export…',
+    delete: 'Delete',
+    /** The Delete button's second step; deleting a file cannot be undone. */
+    confirmDelete: (name: string) => `Delete ${name} for good`,
+    keep: 'Keep',
+    insert: 'Insert at cursor',
+    open: 'Open in new tab',
+    folder: 'Snippets are plain files in',
+    name: 'Snippet name',
+    nameHint: 'Ends in .ts, .tsx, .js, .jsx, .mjs or .mts.',
+    replaces: 'A snippet with this name exists; saving replaces it.',
+    save: 'Save snippet',
+    /** Status line notice after saving. */
+    saved: (name: string) => `Saved snippet ${name}.`,
+  },
+  envSheet: {
+    /** Title of the sheet for one tab. */
+    tabTitle: (name: string) => `Environment variables for ${name}`,
+    globalTitle: 'Environment variables for every tab',
+    variables: 'Variables, one NAME=value per line',
+    hint: 'Comments start with #. Values with spaces go in quotes. Cmd/Ctrl+Enter saves.',
+    /** Lines that are not variables, comments or blank. */
+    /** The first bad line is quoted, since the field has no line numbers. */
+    badLines: (lines: readonly number[], first: string) =>
+      `${lines.length === 1 ? 'Line' : 'Lines'} ${lines.join(', ')} ${lines.length === 1 ? 'is' : 'are'} not NAME=value: “${first.trim().slice(0, 40)}”.`,
+    file: '.env file, read before each run',
+    noFile: 'None',
+    chooseFile: 'Choose…',
+    removeFile: 'Remove',
+    /** The global names this tab also gets; its own win when a name is in both. */
+    inherits: (names: readonly string[]) =>
+      `Also gets ${names.join(', ')} from every tab's variables. The file comes next, and this tab's own win.`,
+    privacy: 'Kept only on this computer, never logged.',
+  },
+  palette: {
+    title: 'Command palette',
+    placeholder: 'Type a command',
+    /** Shown when nothing matches. */
+    none: (query: string) => `No command matches “${query}”.`,
+    shortcutsNote:
+      'Every command is also in the command palette. Cmd on macOS is Ctrl on Windows and Linux.',
+  },
+  onboarding: {
+    title: 'No JavaScript runtime found',
+    /** The sentence under the title. */
+    lead: (product: string) =>
+      `${product} runs your code in Node.js, Bun or Deno already on this computer, and none was found. Choose one way to get one.`,
+    /** A runtime that was found but is older than supported. */
+    tooOld: (name: string, path: string, minimum: string) =>
+      `${name} at ${path} was found, but it is older than ${minimum}, the oldest version supported.`,
+    /** The recommended way's head. */
+    installTitle: (product: string) => `Install Node.js for ${product} only`,
+    /** What the install does, said before it starts. */
+    installText: (product: string) =>
+      `Downloads the current long-term-support (LTS) Node.js from nodejs.org and checks it against the SHA-256 checksum nodejs.org publishes, so a damaged or altered download is refused. It is kept in ${product}'s own folder: no administrator rights, and nothing else on this computer changes, not even PATH. Remove it any time in Settings.`,
+    install: 'Install Node.js LTS',
+    tryAgain: 'Try again',
+    cancel: 'Cancel',
+    cancelled: 'Cancelled. The partial download was deleted and nothing was kept.',
+    progress: 'Install progress',
+    phases: {
+      checking: 'Finding the current LTS release',
+      downloading: 'Downloading',
+      verifying: 'Checking the SHA-256 checksum',
+      unpacking: 'Unpacking',
+    },
+    /** Download progress with a known size. */
+    of: (received: string, total: string) => `${received} of ${total} MB`,
+    /** Download progress without a known size. */
+    mb: (received: string) => `${received} MB`,
+    yourselfTitle: 'Or install one yourself',
+    yourselfText: 'Use the instructions of the runtime you prefer, or your usual version manager.',
+    /** A button opening a runtime's install page in the browser. */
+    openPage: (name: string) => `${name} install page`,
+    scanText:
+      'Then scan again: it looks in PATH, the version managers and the usual install folders.',
+    scan: 'Scan again',
+    stillNone:
+      'Still none found. If you installed one just now, open a new terminal to check it runs, or set its path in Settings.',
+    openSettings: 'Open Settings',
+    /** Shown in the status line once the code window opens after the install. */
+    installed: (product: string, path: string) => `Node.js installed for ${product} at ${path}.`,
+  },
+  packages: {
+    tab: 'Packages',
+    /** The prompt for packages a run imports that are not installed, after their names. */
+    missingTail: (count: number) => `${count === 1 ? 'is' : 'are'} imported but not installed.`,
+    install: 'Install',
+    addLabel: 'Packages to install',
+    addPlaceholder: 'zod@3 lodash',
+    empty:
+      'No packages yet. Type a name above, or import one in your code and install it when asked.',
+    name: 'Package',
+    wanted: 'Asked for',
+    version: 'Installed',
+    actions: 'Actions',
+    notInstalled: 'not installed',
+    update: 'Update',
+    remove: 'Remove',
+    /** Accessible names of the row buttons. */
+    updateOne: (name: string) => `Update ${name}`,
+    /** The accessible name of a row's Remove button. */
+    removeOne: (name: string) => `Remove ${name}`,
+    /** What the panel says about where packages go and how. */
+    footnote: (manager: string, scripts: boolean) =>
+      `Installed with ${manager}, never globally. Install scripts are ${scripts ? 'on (change in Settings)' : 'off'}. Folder:`,
+    /** The package manager each runtime's tab uses. */
+    managers: {
+      node: 'npm',
+      bun: 'Bun',
+      deno: 'npm, or Bun when no Node.js is found',
+    } as Record<string, string>,
+    /** What the panel says while the package manager works. */
+    busy: (action: 'install' | 'update' | 'remove', names: readonly string[]) =>
+      `${{ install: 'Installing', update: 'Updating', remove: 'Removing' }[action]} ${names.join(', ')}…`,
+  },
+  project: {
+    /** Notice when the project asks for a runtime version that is not installed. */
+    notInstalled: (asked: { runtime: string; range: string; source: string }) =>
+      `This project asks for ${RUNTIME_NAMES[asked.runtime] ?? asked.runtime} ${asked.range} (in ${asked.source}), which is not installed. Install it with your version manager, then rescan runtimes in Settings.`,
+  },
+  format: {
+    /** Notice when formatting failed; the message says why and what to do. */
+    failed: (message: string) => `Could not format: ${message}`,
+  },
+  env: {
+    /** Error when a tab's .env file could not be read before a run. */
+    fileFailed: (path: string, message: string) =>
+      `The .env file ${path} could not be read (${message}). Choose it again or remove it from the tab.`,
+    /** Notice when lines of a tab's .env file were skipped; values over several lines are not supported. */
+    fileBadLines: (path: string, lines: readonly number[]) =>
+      `Skipped ${lines.length === 1 ? 'line' : 'lines'} ${lines.join(', ')} of ${path}: not NAME=value. A quoted value must end on its own line.`,
+  },
+  themes: {
+    system: 'Match the system',
+    notJson: 'It is not valid JSON.',
+    noName: 'It has no "name".',
+    badKind: '"kind" must be "dark" or "light".',
+    badColours: '"colors" and "syntax" must be objects whose values are colours.',
+  },
+  settings: {
+    title: 'Settings',
+    index: 'Settings sections',
+    back: 'Back to code',
+    search: 'Search settings',
+    /** Shown when the search matches no setting. */
+    noMatch: (query: string) => `No setting matches “${query}”.`,
+    savedIn: 'Changes apply at once and are saved in',
+    choose: 'Choose…',
+    themesFolder: 'Theme files',
+    /** Words that find the theme rows in settings search. */
+    themesKeywords: 'colours colors dark light',
+    reloadThemes: 'Reload themes',
+    /** A theme file that could not be used. */
+    themeProblem: (file: string, message: string) => `${file} was skipped: ${message}`,
+    globalEnvHelp: 'Variables every tab gets. A tab can add its own or load a .env file.',
+    edit: 'Edit…',
+    detected: 'Detected runtimes',
+    detectedHelp: 'Found when the app starts. Scan again after installing or updating one.',
+    scanAgain: 'Scan again',
+    /** How a runtime was found, from its `foundBy`. */
+    foundBy: (how: string) =>
+      ({
+        managed: 'Installed by the app, for itself only',
+        pinned: 'Your setting',
+        PATH: 'On PATH',
+      })[how] ?? `Found in ${how}`,
+    remove: 'Remove',
+    removing: 'Removing…',
+    /** Shown beside a number outside its limits. */
+    range: (min: number, max: number) => `From ${min} to ${max}.`,
+    sections: {
+      editor: 'Editor',
+      run: 'Running code',
+      formatting: 'Formatting',
+      appearance: 'Appearance',
+      runtimes: 'Runtimes',
+      packages: 'Packages',
+      advanced: 'Advanced',
+    } satisfies Record<SectionId, string>,
+    /** Each setting's label, help shown under it, and other words search finds it by. */
+    items: {
+      'editor.fontFamily': {
+        label: 'Code font',
+        help: 'The name of a font installed on this computer. Leave empty for the bundled Atkinson Hyperlegible Mono.',
+      },
+      'editor.fontSize': {
+        label: 'Code font size',
+        help: 'In pixels. Lines grow with the text, so results stay beside their line.',
+      },
+      'editor.tabWidth': { label: 'Tab width', help: 'Spaces per indent level in the editor.' },
+      'editor.lineNumbers': { label: 'Show line numbers' },
+      'editor.wordWrap': { label: 'Wrap long lines' },
+      'editor.vim': {
+        label: 'Vim keys',
+        help: 'Edit with Vim keys. Run, Stop and the other shortcuts still work.',
+      },
+      'run.mode': {
+        label: 'When code runs',
+        help: 'Live runs shortly after you stop typing. Manual waits for Run.',
+      },
+      'run.debounceMs': {
+        label: 'Pause before a live run',
+        help: 'Milliseconds after the last keystroke.',
+      },
+      'run.timeoutMs': {
+        label: 'Time limit per run',
+        help: 'Milliseconds. A run still going after this is stopped.',
+      },
+      'run.loopCap': {
+        label: 'Values shown per line',
+        help: 'How many values one line may show in a run, such as inside a loop. The rest are counted.',
+      },
+      'format.onSave': {
+        label: 'Format on save',
+        help: 'Format the tab each time you press Save: Cmd+S on macOS, Ctrl+S elsewhere.',
+      },
+      'format.useProjectFormatter': {
+        label: "Use the project's formatter",
+        help: 'In project mode, use its Prettier or Biome when it has a config and the tool installed. These settings apply otherwise.',
+      },
+      'format.indentWidth': { label: 'Indent width', help: 'Spaces per indent level.' },
+      'format.useTabs': { label: 'Indent with tabs' },
+      'format.lineWidth': { label: 'Line width', help: 'Longer lines are wrapped where possible.' },
+      'format.semicolons': { label: 'Semicolons at line ends' },
+      'format.singleQuotes': { label: 'Single quotes for strings' },
+      'appearance.theme': {
+        label: 'Theme',
+        help: 'Add your own: drop a theme file into the themes folder, then reload themes.',
+        keywords: 'colours colors dark light',
+      },
+      'runtimes.preferred': {
+        label: 'Runtime for new tabs',
+        help: 'Each tab can still use any runtime.',
+      },
+      'runtimes.nodePath': {
+        label: 'Node.js executable',
+        help: 'A full path to use before any other Node.js. Leave empty to find it.',
+      },
+      'runtimes.bunPath': {
+        label: 'Bun executable',
+        help: 'A full path to use before any other Bun. Leave empty to find it.',
+      },
+      'runtimes.denoPath': {
+        label: 'Deno executable',
+        help: 'A full path to use before any other Deno. Leave empty to find it.',
+      },
+      'packages.autoInstall': {
+        label: 'Install missing packages automatically',
+        help: 'Once the code has not changed for two seconds. Otherwise you are asked first.',
+      },
+      'packages.runScripts': {
+        label: 'Let packages run install scripts',
+        help: 'Install scripts run with your permissions and can do anything you can. Leave this off unless a package needs it.',
+      },
+      'advanced.snippetsFolder': {
+        label: 'Snippets folder',
+        help: 'A folder you can see and keep in git. Leave empty for the default.',
+      },
+    } satisfies Record<SettingId, { label: string; help?: string; keywords?: string }>,
+    /** Labels of choice values. */
+    options: {
+      live: 'Live',
+      manual: 'Manual',
+      auto: 'The first one found',
+      node: 'Node.js',
+      bun: 'Bun',
+      deno: 'Deno',
+    } as Record<string, string>,
+    unreadable:
+      'settings.json is not valid JSON, so the defaults are in use. Fix the file, or change any setting to replace it.',
+    /** Notice when some stored values were not valid. */
+    invalid: (ids: readonly string[]) =>
+      `Some values in settings.json are not valid, so their defaults are in use: ${ids.join(', ')}.`,
+    /** Notice when the settings file could not be saved. */
+    saveFailed: (message: string) => `Could not save settings: ${message}`,
   },
 } as const;
 
@@ -126,7 +484,11 @@ function stopText(reason: StopReason): string {
   }
 }
 
-/** "Cmd" on macOS, "Ctrl" elsewhere, for shortcut hints. */
-export const MOD_KEY = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '')
-  ? 'Cmd'
-  : 'Ctrl';
+/**
+ * A command title without the trailing "…" that says it opens more UI, for use
+ * as the heading of that UI (a sheet or a settings row).
+ * @param title the command title
+ */
+export function plainTitle(title: string): string {
+  return title.replace(/…$/, '');
+}

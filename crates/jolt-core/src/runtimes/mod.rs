@@ -11,10 +11,12 @@ mod bun;
 mod deno;
 mod detect;
 mod node;
+mod project;
 
 pub use detect::{DetectOptions, Installed, Support, detect, location_env, preferred};
+pub use project::{ProjectRuntime, choose, project_runtime, satisfies};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -138,6 +140,42 @@ pub trait RuntimeAdapter: Send + Sync {
     fn run_command(&self, executable: &Path, harness: &Path) -> Command;
     /// What this runtime can do.
     fn capabilities(&self) -> Capabilities;
+    /// The command that applies `request` to the app's package folder `folder`
+    /// with this runtime's own package manager, found next to `executable`
+    /// (ADR 0020). `None` when the runtime has none of its own; Deno then uses
+    /// Node.js's npm or Bun.
+    fn package_command(
+        &self,
+        _executable: &Path,
+        _folder: &Path,
+        _request: &PackageRequest,
+    ) -> Option<Command> {
+        None
+    }
+}
+
+/// What to do to the app's package folder (ADR 0020).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "ipc.ts")]
+pub enum PackageAction {
+    /// Add packages, or the latest version of ones already there.
+    Install,
+    /// Move packages to the newest version their range allows.
+    Update,
+    /// Take packages out.
+    Remove,
+}
+
+/// A change to the app's package folder.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PackageRequest {
+    /// What to do.
+    pub action: PackageAction,
+    /// Package names, such as `lodash` or `@scope/pkg`, optionally with `@version`.
+    pub names: Vec<String>,
+    /// Let packages run their install scripts. Off unless the user turns it on (section 4.4).
+    pub run_scripts: bool,
 }
 
 /// Every runtime Jolt knows, in the order the UI lists them.

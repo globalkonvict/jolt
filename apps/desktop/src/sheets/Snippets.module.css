@@ -1,0 +1,28 @@
+/* Snippets.module.css: the list beside a preview of the chosen snippet. */
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 2fr;
+  flex: 1;
+  min-height: 0;
+}
+
+.name {
+  font-family: var(--font-code);
+}
+
+.preview {
+  min-height: 0;
+  padding: var(--space-1) var(--space-4);
+  overflow: auto;
+  border-left: var(--hairline) solid var(--color-rule);
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+
+.code {
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: var(--code-size);
+  line-height: var(--code-line);
+}

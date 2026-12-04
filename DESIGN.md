@@ -59,6 +59,10 @@ typography:
     fontSize: "11px"
     fontWeight: 700
     letterSpacing: "0.08em"
+  page-title:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "20px"
+    fontWeight: 700
 rounded:
   control: "3px"
 spacing:
@@ -203,7 +207,8 @@ Dark and light are designed together as equals, and the app follows the system s
 - **Code** (400, 14px, 24px line): the editor, results, the inspector tree and console output. Italic only for comments and for outdated results; bold only for function names.
 - **Body** (400, 13px): interface text, such as the tab title, the runtime menu and buttons.
 - **Body small** (400, 12px): the status line, the inspector's source note and the stepper.
-- **Label** (700, 11px, 0.08em tracking, capitals): panel tabs and the inspector's "LINE 9" head, set like a manual's section heads.
+- **Label** (700, 11px, 0.08em tracking, capitals): panel tabs, the inspector's "LINE 9" head, and the section heads of settings, onboarding and sheets, set like a manual's section heads.
+- **Page title** (700, 20px): the one title of a full page, Settings or onboarding (added in M3; the code window has none on screen).
 
 ### Named Rules
 

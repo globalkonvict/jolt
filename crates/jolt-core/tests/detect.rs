@@ -29,3 +29,18 @@ fn detects_the_real_runtimes() {
         }
     }
 }
+
+#[test]
+fn managed_paths_come_before_path_and_known_locations() {
+    let found = detect(&DetectOptions::default());
+    let node = preferred(&found, "node").expect("Node.js is required to build Jolt");
+    // The same file found again as managed must come first and be labelled so.
+    let options = DetectOptions {
+        managed: vec![node.path.clone()],
+        ..DetectOptions::default()
+    };
+    let found = detect(&options);
+    assert_eq!(found[0].path, node.path);
+    assert_eq!(found[0].found_by, "managed");
+    assert_eq!(found.iter().filter(|i| i.path == node.path).count(), 1);
+}

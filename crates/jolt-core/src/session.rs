@@ -14,12 +14,13 @@
 //! waits on a runner that is busy.
 
 use crate::harness::RunDir;
+use crate::packages::{PackageFolder, link_project};
 use crate::protocol::{ErrorInfo, Event, Preview, StopReason};
 use crate::runtimes::{self, Installed};
 use crate::spare::Spare;
 use crate::stacks::map_event;
 use crate::supervisor::{Next, RunRequest, Runner, RunnerOptions, SuperviseError};
-use jolt_transform::{TransformError, TransformOptions, TransformOutput, transform};
+use jolt_transform::{ImportKind, TransformError, TransformOptions, TransformOutput, transform};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt;
@@ -59,6 +60,24 @@ pub struct RunSpec {
     pub timeout_ms: u32,
     /// Values one line may report per run before the rest are only counted.
     pub loop_cap: u32,
+    /// Environment variables for the run, on top of Jolt's own environment:
+    /// the global ones, then the tab's `.env` file, then the tab's own, later ones
+    /// winning (ADR 0021). The window merges them; this is the result.
+    pub env: EnvVars,
+}
+
+/// Environment variables as `(name, value)` pairs. Debug output lists the
+/// names only, so a value can never reach a log or an error message (ADR 0021).
+#[derive(Clone, Default, PartialEq, Eq, Deserialize, TS)]
+#[ts(export, export_to = "ipc.ts", type = "Array<[string, string]>")]
+pub struct EnvVars(pub Vec<(String, String)>);
+
+impl fmt::Debug for EnvVars {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_map()
+            .entries(self.0.iter().map(|(name, _)| (name, "<hidden>")))
+            .finish()
+    }
 }
 
 /// What happened when a run was asked for.
@@ -73,6 +92,9 @@ pub enum RunStart {
         run_id: u32,
         /// Problems that do not stop the code, such as a `//?` line with nothing to report.
         warnings: Vec<Problem>,
+        /// Packages the code imports that are not installed, so the app can
+        /// offer to install them (ADR 0020). The run still starts.
+        missing_packages: Vec<String>,
     },
     /// The code does not parse, so nothing ran.
     SyntaxError {
@@ -136,6 +158,7 @@ impl std::error::Error for SessionError {}
 struct Launch {
     runtime: Installed,
     cwd: PathBuf,
+    env: EnvVars,
 }
 
 /// What the session can ask of a run's pump.
@@ -160,20 +183,32 @@ struct Tab {
 /// All tabs' runners. Dropping it kills every runner it started.
 pub struct Session {
     dir: RunDir,
+    packages: PackageFolder,
     runtimes: Vec<Installed>,
     tabs: HashMap<String, Tab>,
     next_run: u32,
 }
 
 impl Session {
-    /// Creates the private run folder. `runtimes` is what detection found.
-    pub fn new(runtimes: Vec<Installed>) -> Result<Session, SessionError> {
+    /// Creates the private run folder inside `packages` (ADR 0020). `runtimes` is what detection found.
+    pub fn new(runtimes: Vec<Installed>, packages: PackageFolder) -> Result<Session, SessionError> {
         Ok(Session {
-            dir: RunDir::create().map_err(SessionError::Files)?,
+            dir: RunDir::create_in(&packages.path().join(".runs")).map_err(SessionError::Files)?,
+            packages,
             runtimes,
             tabs: HashMap::new(),
             next_run: 1,
         })
+    }
+
+    /// The runtimes `run` accepts: what detection found.
+    pub fn runtimes(&self) -> &[Installed] {
+        &self.runtimes
+    }
+
+    /// The app-managed package folder runs import from.
+    pub fn packages(&self) -> &PackageFolder {
+        &self.packages
     }
 
     /// Replaces the detected runtimes, after a rescan.
@@ -200,10 +235,28 @@ impl Session {
         };
         let run_id = self.next_run;
         self.next_run += 1;
-        let module = self
-            .dir
-            .write_module(run_id, &output.code)
-            .map_err(SessionError::Files)?;
+        let project = spec
+            .folder
+            .as_ref()
+            .map(PathBuf::from)
+            .filter(|folder| folder.join("node_modules").is_dir());
+        let module = match &project {
+            Some(project) => link_project(self.dir.path(), project)
+                .and_then(|folder| self.dir.write_module_in(&folder, run_id, &output.code)),
+            None => self.dir.write_module(run_id, &output.code),
+        }
+        .map_err(SessionError::Files)?;
+        let names: Vec<String> = output
+            .imports
+            .iter()
+            .filter_map(|import| match &import.kind {
+                ImportKind::Package { name } => Some(name.clone()),
+                _ => None,
+            })
+            .collect();
+        let mut missing_packages = self.packages.missing(&names, project.as_deref());
+        missing_packages.sort();
+        missing_packages.dedup();
         let tab = self.tab(&spec.tab, launch);
         let mut runner = tab.spare.take().map_err(SessionError::Start)?;
         let request = RunRequest {
@@ -232,7 +285,11 @@ impl Session {
             control,
             pump,
         });
-        Ok(RunStart::Started { run_id, warnings })
+        Ok(RunStart::Started {
+            run_id,
+            warnings,
+            missing_packages,
+        })
     }
 
     /// Stops the tab's run, if any, and everything it started. The run's sink
@@ -269,8 +326,15 @@ impl Session {
         }
     }
 
-    /// Stops every tab. Call on app exit, where destructors may not run.
+    /// Stops every tab and deletes the run folder. Call on app exit only.
     pub fn shutdown(&mut self) {
+        self.stop_runners();
+        // Tauri exits without running destructors, so `RunDir`'s own clean-up never runs.
+        let _ = std::fs::remove_dir_all(self.dir.path());
+    }
+
+    /// Ends every tab's runner; the next run of a tab starts a new one.
+    pub fn stop_runners(&mut self) {
         let tabs: Vec<String> = self.tabs.keys().cloned().collect();
         tabs.iter().for_each(|tab| self.close_tab(tab));
     }
@@ -289,7 +353,11 @@ impl Session {
             Some(folder) => PathBuf::from(folder),
             None => std::env::home_dir().unwrap_or_else(std::env::temp_dir),
         };
-        Ok(Launch { runtime, cwd })
+        Ok(Launch {
+            runtime,
+            cwd,
+            env: spec.env.clone(),
+        })
     }
 
     /// The tab, with a warm runner for `launch`; a new launch replaces the old runner.
@@ -302,7 +370,8 @@ impl Session {
         self.tabs.entry(id.to_string()).or_insert_with(|| {
             let adapter =
                 runtimes::adapter(launch.runtime.id).expect("detected runtimes have adapters");
-            let command = adapter.run_command(&launch.runtime.path, &dir.harness());
+            let mut command = adapter.run_command(&launch.runtime.path, &dir.harness());
+            command.envs(launch.env.0.iter().map(|(name, value)| (name, value)));
             let spare = Spare::new(command, RunnerOptions::new(&launch.cwd));
             Tab {
                 launch,
@@ -436,7 +505,12 @@ mod tests {
             logpoints: vec![],
             timeout_ms: 1000,
             loop_cap: 10,
+            env: EnvVars::default(),
         }
+    }
+
+    fn test_packages() -> PackageFolder {
+        PackageFolder::open(&std::env::temp_dir().join("jolt-session-unit")).unwrap()
     }
 
     fn fake_node() -> Installed {
@@ -452,7 +526,7 @@ mod tests {
 
     #[test]
     fn only_detected_runtimes_may_run() {
-        let session = Session::new(vec![fake_node()]).unwrap();
+        let session = Session::new(vec![fake_node()], test_packages()).unwrap();
         let launch = session.launch(&spec("node", "/bin/node")).unwrap();
         assert_eq!(launch.cwd, PathBuf::from("/x"));
         for (id, path) in [("node", "/tmp/evil"), ("deno", "/bin/node")] {
@@ -462,8 +536,35 @@ mod tests {
     }
 
     #[test]
+    fn shutdown_deletes_the_run_folder() {
+        let mut session = Session::new(vec![fake_node()], test_packages()).unwrap();
+        let dir = session.dir.path().to_path_buf();
+        assert!(dir.is_dir());
+        session.stop_runners();
+        assert!(
+            dir.is_dir(),
+            "stopping runners keeps the folder for the next run"
+        );
+        session.shutdown();
+        assert!(!dir.exists());
+    }
+
+    #[test]
+    fn environment_values_never_show_in_debug_output() {
+        let env = EnvVars(vec![("API_KEY".into(), "s3cret".into())]);
+        let mut with_env = spec("node", "/bin/node");
+        with_env.env = env.clone();
+        for text in [format!("{env:?}"), format!("{with_env:?}")] {
+            assert!(
+                text.contains("API_KEY") && !text.contains("s3cret"),
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
     fn syntax_errors_are_reported_without_starting_anything() {
-        let mut session = Session::new(vec![fake_node()]).unwrap();
+        let mut session = Session::new(vec![fake_node()], test_packages()).unwrap();
         let mut bad = spec("node", "/bin/node");
         bad.code = "let = ;".into();
         let start = session.run(&bad, Arc::new(|_| {})).unwrap();
@@ -476,7 +577,7 @@ mod tests {
 
     #[test]
     fn expanding_without_a_run_says_the_run_is_over() {
-        let mut session = Session::new(vec![]).unwrap();
+        let mut session = Session::new(vec![], test_packages()).unwrap();
         let error = session.expand("t", 1, 1).unwrap_err();
         assert!(matches!(error, SessionError::RunOver));
         assert!(error.to_string().contains("Run the code again"));

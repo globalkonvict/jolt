@@ -7,14 +7,32 @@
 // `tauri.ts` and `preview.ts`; `index.ts` picks one.
 
 import type { Event } from '@jolt/protocol';
-import type { Installed, RunSpec, RunStart } from '@jolt/protocol/ipc';
+import type {
+  AppPaths,
+  FormatOptions,
+  Installed,
+  InstalledPackage,
+  PackageAction,
+  Progress,
+  ProjectRuntime,
+  RunSpec,
+  RunStart,
+  Snippet,
+  UserTheme,
+} from '@jolt/protocol/ipc';
+
+/** The app files the frontend may load and save (ADR 0021). */
+export type AppFile = 'settings.json' | 'session.json' | 'env.json' | 'session.unreadable.json';
 
 /** Everything the frontend can ask of the backend. Command reference: docs/reference/ipc.md. */
 export interface Ipc {
   /** `desktop` in the Tauri app; `preview` in a browser, replaying recorded runs. */
   readonly kind: 'desktop' | 'preview';
-  /** Finds the installed runtimes. Slow: each one is started once to read its version. */
-  runtimes(): Promise<Installed[]>;
+  /**
+   * Finds the installed runtimes: `pinned` paths first, then any Node.js the app
+   * installed, then the rest. Slow: each one is started once to read its version.
+   */
+  runtimes(pinned: [string, string][]): Promise<Installed[]>;
   /**
    * Runs a tab's code. Every event of this run, and only of this run, goes to `onEvent`.
    * Rejects when the run could not start (for example, the runtime is gone).
@@ -26,4 +44,61 @@ export interface Ipc {
   expand(tab: string, runId: number, handle: number): Promise<void>;
   /** Stops the tab's run and its warm runner. */
   closeTab(tab: string): Promise<void>;
+  /** Where the app keeps its data, user themes and (by default) snippets. */
+  appPaths(): Promise<AppPaths>;
+  /** Reads an app file; null if it was never saved. */
+  loadFile(name: AppFile): Promise<string | null>;
+  /** Replaces an app file, atomically. */
+  saveFile(name: AppFile, text: string): Promise<void>;
+  /** The theme files in the user's themes folder, unchecked. */
+  userThemes(): Promise<UserTheme[]>;
+  /** The snippets in `folder`, with their text. */
+  snippets(folder: string): Promise<Snippet[]>;
+  /** Saves a snippet; `name` is a plain file name such as `fetch.ts`. */
+  saveSnippet(folder: string, name: string, text: string): Promise<void>;
+  /** Deletes a snippet. */
+  removeSnippet(folder: string, name: string): Promise<void>;
+  /** Asks for a code file and copies it in; resolves to its name, or null when cancelled. */
+  importSnippet(folder: string): Promise<string | null>;
+  /** Asks where to save a copy of a snippet; resolves to false when cancelled. */
+  exportSnippet(folder: string, name: string): Promise<boolean>;
+  /** Asks for a folder, such as a project; null when cancelled. */
+  pickFolder(): Promise<string | null>;
+  /** Asks for a `.env` file; resolves to its path, or null when cancelled. */
+  pickEnvFile(): Promise<string | null>;
+  /** Reads a `.env` file chosen earlier. */
+  readEnvFile(path: string): Promise<string>;
+  /** The packages in the app's package folder. */
+  packages(): Promise<InstalledPackage[]>;
+  /**
+   * Installs, updates or removes packages with the package manager of `runtime`,
+   * or another one found. Rejects with the package manager's own message.
+   */
+  changePackages(
+    action: PackageAction,
+    names: string[],
+    runScripts: boolean,
+    runtime: string,
+  ): Promise<void>;
+  /** Formats code, with the project's formatter when `folder` has one and `useProject` is on. */
+  formatCode(
+    code: string,
+    filename: string,
+    options: FormatOptions,
+    folder: string | null,
+    useProject: boolean,
+  ): Promise<string>;
+  /** Installs Node.js LTS for the app only; resolves to its executable's path. */
+  installNode(onProgress: (progress: Progress) => void): Promise<string>;
+  /** Cancels a running install. */
+  cancelInstall(): Promise<void>;
+  /** Deletes a Node.js the app installed. */
+  removeManaged(path: string): Promise<void>;
+  /**
+   * What the project in `folder` asks for (`.nvmrc`, `engines`, …) and the newest
+   * detected runtime that satisfies it; null when it asks for nothing.
+   */
+  projectRuntime(folder: string): Promise<[ProjectRuntime, Installed | null] | null>;
+  /** Opens a runtime's install page in the browser; only the pages in `onboarding/links.ts`. */
+  openLink(url: string): Promise<void>;
 }

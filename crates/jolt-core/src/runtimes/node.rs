@@ -5,7 +5,10 @@
 //! (run command).
 
 use super::detect::{asdf_and_mise, homebrew};
-use super::{Capabilities, KnownLocation, LocationEnv, RuntimeAdapter, Version};
+use super::{
+    Capabilities, KnownLocation, LocationEnv, PackageAction, PackageRequest, RuntimeAdapter,
+    Version,
+};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -122,6 +125,39 @@ impl RuntimeAdapter for Node {
 
     fn capabilities(&self) -> Capabilities {
         Capabilities { permissions: false }
+    }
+
+    // Runs npm's own script with this Node.js: the `npm` shell script needs
+    // `node` on PATH, which desktop apps often lack.
+    fn package_command(
+        &self,
+        executable: &Path,
+        folder: &Path,
+        request: &PackageRequest,
+    ) -> Option<Command> {
+        let real = executable.canonicalize().ok()?;
+        let dir = real.parent()?;
+        let npm_cli = if cfg!(windows) {
+            dir.join("node_modules/npm/bin/npm-cli.js")
+        } else {
+            dir.join("../lib/node_modules/npm/bin/npm-cli.js")
+        };
+        if !npm_cli.is_file() {
+            return None;
+        }
+        let verb = match request.action {
+            PackageAction::Install => "install",
+            PackageAction::Update => "update",
+            PackageAction::Remove => "uninstall",
+        };
+        let mut cmd = Command::new(&real);
+        cmd.arg(npm_cli).arg(verb).arg("--prefix").arg(folder);
+        cmd.args(["--no-audit", "--no-fund", "--prefer-offline"]);
+        if !request.run_scripts {
+            cmd.arg("--ignore-scripts");
+        }
+        cmd.args(&request.names);
+        Some(cmd)
     }
 }
 

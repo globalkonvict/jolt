@@ -1,0 +1,123 @@
+/* Tabs.module.css: the tab list in the strip. The shown tab is cut from the
+ * ground below it, so it reads as the page the code is on. */
+
+.strip {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  flex: none;
+  color: var(--color-strip-ink-muted);
+}
+
+.tab:hover {
+  background: var(--color-strip-hover);
+  color: var(--color-strip-ink);
+}
+
+.tab[data-active] {
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+
+.name {
+  max-width: 24ch;
+  height: 100%;
+  padding: 0 var(--space-1) 0 var(--space-4);
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-code);
+  font-size: var(--ui-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab[data-active] :focus-visible {
+  outline-color: var(--color-accent);
+  outline-offset: -3px;
+}
+
+.name:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Shown on the active tab and under the pointer, so idle tabs stay quiet. */
+.close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: var(--space-1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  visibility: hidden;
+  cursor: pointer;
+}
+
+.tab[data-active] .close,
+.tab:hover .close {
+  visibility: visible;
+}
+
+.tab .close:hover {
+  background: var(--color-strip-hover);
+  color: var(--color-strip-ink);
+}
+
+.tab[data-active] .close:hover {
+  background: var(--color-active-line);
+  color: var(--color-ink);
+}
+
+.rename {
+  margin: 0 var(--space-1) 0 var(--space-2);
+  padding: 2px var(--space-2);
+  border: var(--hairline) solid var(--color-accent);
+  border-radius: var(--radius-control);
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-code);
+  font-size: var(--ui-size);
+}
+
+.rename[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.add {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--color-strip-ink-muted);
+  cursor: pointer;
+}
+
+.add:hover {
+  background: var(--color-strip-hover);
+  color: var(--color-strip-ink);
+}
+
+.add:focus-visible {
+  outline-offset: -3px;
+}

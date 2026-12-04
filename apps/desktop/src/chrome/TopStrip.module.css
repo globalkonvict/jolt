@@ -4,6 +4,7 @@
   display: flex;
   align-items: stretch;
   justify-content: space-between;
+  gap: var(--space-4);
   height: var(--strip-height);
   padding: 0 var(--space-2) 0 0;
   background: var(--color-strip);
@@ -12,22 +13,6 @@
 
 .strip :focus-visible {
   outline-color: var(--color-strip-ink);
-}
-
-.tabs {
-  display: flex;
-  align-items: stretch;
-  min-width: 0;
-}
-
-.tab {
-  display: flex;
-  align-items: center;
-  padding: 0 var(--space-4);
-  font-family: var(--font-code);
-  font-size: var(--ui-size);
-  background: var(--color-ground);
-  color: var(--color-ink);
 }
 
 .controls {

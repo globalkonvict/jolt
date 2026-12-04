@@ -1,4 +1,4 @@
-// BottomPanel.tsx: the Console and Inspector panel under the editor.
+// BottomPanel.tsx: the Console, Inspector and Packages panel under the editor.
 //
 // Why it exists: the shape brief keeps the console collapsed to a one-line bar
 // that shows the latest entry and its line, so code and results keep the
@@ -12,6 +12,8 @@ import { type KeyboardEvent, memo, useRef } from 'react';
 import { ConsolePanel, goToLine } from '../console/ConsolePanel';
 import { describeEntry, type Tone } from '../console/entry';
 import { Inspector } from '../inspector/Inspector';
+import { MissingPrompt } from '../packages/MissingPrompt';
+import { PackagesPanel } from '../packages/PackagesPanel';
 import { useController } from '../state/context';
 import type { AppState, Tab } from '../state/controller';
 import type { TabRun } from '../state/run';
@@ -27,7 +29,7 @@ export interface BottomPanelProps {
   view: EditorView | null;
 }
 
-const PANELS: AppState['panel'][] = ['console', 'inspector'];
+const PANELS: AppState['panel'][] = ['console', 'inspector', 'packages'];
 
 /**
  * What the collapsed bar shows: a syntax error first, otherwise the newest
@@ -60,11 +62,13 @@ export const BottomPanel = memo(function BottomPanel({ tab, view }: BottomPanelP
   const run = tabRun?.shown;
   const tabs = useRef<HTMLDivElement>(null);
   const latest = latestOf(tabRun);
+  const missing = (tabRun?.missing.length ?? 0) > 0;
 
   const onTabKey = (event: KeyboardEvent) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    const next = PANELS[(PANELS.indexOf(panel) + 1) % PANELS.length];
+    const step = event.key === 'ArrowLeft' ? PANELS.length - 1 : 1;
+    const next = PANELS[(PANELS.indexOf(panel) + step) % PANELS.length];
     controller.showPanel(next);
     tabs.current?.querySelector<HTMLElement>(`[data-panel="${next}"]`)?.focus();
   };
@@ -89,14 +93,19 @@ export const BottomPanel = memo(function BottomPanel({ tab, view }: BottomPanelP
               }
               onKeyDown={onTabKey}
             >
-              {name === 'console' ? strings.panel.console : strings.panel.inspector}
+              {name === 'console'
+                ? strings.panel.console
+                : name === 'inspector'
+                  ? strings.panel.inspector
+                  : strings.packages.tab}
               {name === 'console' && run && run.console.length > 0 && (
                 <span className={styles.badge}>{run.console.length}</span>
               )}
             </button>
           ))}
         </div>
-        {!open && latest && (
+        {!open && missing && <MissingPrompt tab={tab} view={view} compact />}
+        {!open && !missing && latest && (
           <button
             type="button"
             className={styles.latest}
@@ -133,7 +142,14 @@ export const BottomPanel = memo(function BottomPanel({ tab, view }: BottomPanelP
           // biome-ignore lint/a11y/noNoninteractiveTabindex: APG tabs pattern: the panel takes focus when it has no focusable content.
           tabIndex={0}
         >
-          {panel === 'console' ? <ConsolePanel tab={tab} view={view} /> : <Inspector />}
+          {panel === 'console' && (
+            <>
+              <MissingPrompt tab={tab} view={view} />
+              <ConsolePanel tab={tab} view={view} />
+            </>
+          )}
+          {panel === 'inspector' && <Inspector />}
+          {panel === 'packages' && <PackagesPanel tab={tab} view={view} />}
         </div>
       )}
     </section>

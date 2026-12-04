@@ -14,7 +14,7 @@ const recordings: Recordings = {
       filename: 'scratch.ts',
       code: 'big\n',
       runtime: 'node',
-      start: { status: 'started', runId: 1, warnings: [] },
+      start: { status: 'started', runId: 1, warnings: [], missingPackages: [] },
       events: [value(1, 1, { kind: 'truncated', summary: 'Object', handle: 5 }), finished(1)],
       expanded: [{ type: 'expanded', runId: 1, handle: 5, value: num(1) }],
     },
@@ -40,6 +40,7 @@ const spec = (code: string) => ({
   logpoints: [],
   timeoutMs: 1000,
   loopCap: 100,
+  env: [],
 });
 
 beforeEach(() => vi.useFakeTimers());
@@ -77,7 +78,7 @@ describe('preview ipc', () => {
     await ipc.closeTab('t');
     await vi.advanceTimersByTimeAsync(10);
     expect(events).toEqual([]);
-    expect(await ipc.runtimes()).toEqual(recordings.runtimes);
+    expect(await ipc.runtimes([])).toEqual(recordings.runtimes);
   });
 
   it('finds a snippet’s code by name', () => {

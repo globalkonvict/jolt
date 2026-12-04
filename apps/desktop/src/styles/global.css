@@ -25,6 +25,8 @@
   --ui-small: 12px;
   --label-size: 11px;
   --label-tracking: 0.08em;
+  /* DESIGN.md page-title: the one title step, for the two full pages (settings, onboarding). */
+  --title-size: 20px;
 
   --space-1: 4px;
   --space-2: 8px;

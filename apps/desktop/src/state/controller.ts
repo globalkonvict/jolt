@@ -1,85 +1,79 @@
-// controller.ts: the app's shared state and the run loop that feeds it.
+// controller.ts: the app's shared state and the actions components call.
 //
-// Why it exists: one place decides when code runs (live mode's debounce,
-// Cmd/Ctrl+Enter, a runtime switch), sends it through the `Ipc`, and routes
-// each run's events into `run.ts`, which decides what is shown. Components
-// only read the two stores and call these functions.
-// Talks to: `ipc` (the backend), `run.ts` (result rules), `store.ts`.
+// Why it exists: components only read stores and call these functions, so the
+// rules (when code runs, what a tab switch does, what closing the last tab
+// leaves) are in one tested place. Running itself is in `runLoop.ts`; what a
+// run shows is in `run.ts`.
+// Talks to: `ipc` (the backend), `runLoop.ts`, `run.ts`, `session.ts`, the stores.
 
-import type { Event } from '@jolt/protocol';
-import type { Installed, RunSpec } from '@jolt/protocol/ipc';
+import type { Installed } from '@jolt/protocol/ipc';
+import type { EnvVars } from '../env/dotenv';
 import type { Ipc } from '../ipc';
-import { NotRecorded } from '../ipc/errors';
+import { defaults, type SettingId, type Settings } from '../settings/registry';
 import { strings } from '../strings';
-import {
-  apply,
-  begin,
-  emptyTab,
-  failed,
-  markStale,
-  remap,
-  reveal,
-  started,
-  type TabRun,
-} from './run';
+import { createPackageActions, type PackageActions } from './packages';
+import { markStale, remap, type TabRun } from './run';
+import { createRunLoop } from './runLoop';
+import { CODE_EXTENSION, freeName, newTab, type Session, type Tab } from './session';
 import { createStore, type Store } from './store';
 
-/** One editor tab. */
-export interface Tab {
-  /** Stable id, also the backend's tab id. */
-  id: string;
-  /** Name shown in the tab strip. */
-  title: string;
-  /** The code. */
-  code: string;
-  /** File name for stacks and dialect, such as `scratch.ts`. */
-  filename: string;
-  /** Chosen runtime id, or null until runtimes are known. */
-  runtimeId: string | null;
-  /** 1-based lines with a logpoint. */
-  logpoints: number[];
-}
+export { REVEAL_AFTER_MS } from './runLoop';
+export type { Tab } from './session';
+
+/** A floating sheet: at most one is open. */
+export type SheetKind = 'palette' | 'shortcuts' | 'snippets' | 'saveSnippet' | 'env' | 'globalEnv';
+
+/** An automatic package install waits this long after the code last changed. */
+export const AUTO_INSTALL_AFTER_MS = 2000;
+/** How many closed tabs can be reopened. */
+const MAX_CLOSED = 20;
 
 /** State shared across the window. */
 export interface AppState {
+  /** What fills the window below the strip: code, settings, or first-run onboarding. */
+  screen: 'workspace' | 'settings' | 'onboarding';
+  /** The open sheet, or null. */
+  sheet: SheetKind | null;
   /** Which backend is answering; null until loaded. */
   ipcKind: Ipc['kind'] | null;
   /** Detected runtimes; null while scanning. */
   runtimes: Installed[] | null;
-  /** Open tabs. */
+  /** Open tabs, in strip order. */
   tabs: Tab[];
   /** The tab on screen. */
   activeId: string;
-  /** Live runs after a pause in typing; manual waits for Run. */
-  mode: 'live' | 'manual';
-  /** Pause in typing before a live run, in milliseconds. */
-  debounceMs: number;
-  /** Wall-clock limit per run, in milliseconds. */
-  timeoutMs: number;
-  /** Values one line may report per run. */
-  loopCap: number;
+  /** Environment variables every tab gets. */
+  globalEnv: EnvVars;
   /** The result open in the inspector. */
   selection: { tab: string; line: number } | null;
   /** Which bottom panel shows. */
-  panel: 'console' | 'inspector';
+  panel: 'console' | 'inspector' | 'packages';
   /** Whether the bottom panel is expanded. */
   panelOpen: boolean;
   /** A message for the status line, or null. */
   notice: string | null;
+  /** A short success message (a snippet saved, Node.js installed), in plain ink until the next edit. */
+  info: string | null;
+  /** The tab whose name is being edited in the strip, or null. */
+  renaming: string | null;
 }
-
-/** A pending run stays off screen at most this long, then shows what it has so far. */
-export const REVEAL_AFTER_MS = 150;
-/** Events arriving within this window are applied in one update. */
-const BATCH_MS = 8;
 
 /** The functions and stores components use. */
 export interface Controller {
+  /** The backend, for surfaces that read files (snippets, environment files). */
+  ipc: Ipc;
   /** Window-wide state. */
   app: Store<AppState>;
   /** Each tab's runs, by tab id. */
   runs: Store<Record<string, TabRun>>;
-  /** Loads runtimes and runs the active tab. */
+  /** Every setting's value. */
+  settings: Store<Settings>;
+  /** The package list and its install and remove actions. */
+  packages: PackageActions;
+  /**
+   * Detects runtimes and runs the active tab; again when called again (Scan again).
+   * With no supported runtime, the onboarding screen shows instead of the code.
+   */
   init(): Promise<void>;
   /** Records an edit; in live mode, schedules a run. */
   edit(tabId: string, code: string): void;
@@ -91,141 +85,164 @@ export interface Controller {
   stop(tabId: string): void;
   /** Asks for one more level of a truncated value in the tab's shown run. */
   expand(tabId: string, handle: number): void;
-  /** Picks a tab's runtime and runs it again. */
-  setRuntime(tabId: string, runtimeId: string): void;
+  /** Picks a tab's runtime by the path of one detected install, and runs it again. */
+  setRuntime(tabId: string, path: string): void;
   /** Switches between live and manual mode; switching to live runs code edited since the last run. */
-  setMode(mode: AppState['mode']): void;
+  setMode(mode: 'live' | 'manual'): void;
+  /** Changes one setting. */
+  setSetting<K extends SettingId>(id: K, value: Settings[K]): void;
   /** Adds or removes a logpoint and runs again in live mode. */
   toggleLogpoint(tabId: string, line: number): void;
   /** Opens a line's result in the inspector. */
   select(tabId: string, line: number | null): void;
   /** Shows a bottom panel, or toggles it when `panel` is omitted. */
   showPanel(panel?: AppState['panel']): void;
+  /** Opens a sheet, or closes the open one with null. */
+  openSheet(sheet: SheetKind | null): void;
+  /** Shows the settings page, or goes back to the code (onboarding while no runtime is found). */
+  showScreen(screen: AppState['screen']): void;
+  /** Opens a new tab after the active one, shows it, and returns its id. */
+  newTab(code?: string, filename?: string): string;
+  /** Closes a tab; closing the last one leaves a fresh empty tab. */
+  closeTab(tabId: string): void;
+  /** Opens the most recently closed tab again, with its code; nothing if none was closed. */
+  reopenTab(): void;
+  /** Shows a tab, running it if it has not run yet. */
+  activate(tabId: string): void;
+  /** Shows the tab `offset` places along the strip, wrapping around. */
+  cycleTab(offset: number): void;
+  /** Renames a tab; returns an error message, or null when renamed. */
+  renameTab(tabId: string, filename: string): string | null;
+  /** Sets the project folder a tab runs in (null for none) and runs it again. */
+  setFolder(tabId: string, folder: string | null): void;
+  /** Sets a tab's own variables and its `.env` file, then runs it again. */
+  setTabEnv(tabId: string, env: EnvVars, envFile: string | null): void;
+  /** Sets the variables every tab gets, then runs the active tab again. */
+  setGlobalEnv(env: EnvVars): void;
+  /** Starts or ends editing a tab's name in the strip. */
+  startRename(tabId: string | null): void;
+  /** Installs the packages a tab's latest run is missing, then runs it again. */
+  installMissing(tabId: string): Promise<void>;
+  /**
+   * Asks for a project folder for a tab, then uses the runtime the project asks
+   * for when one is installed.
+   */
+  openFolder(tabId: string): Promise<void>;
+  /** The tab's code formatted per the settings, or null after showing why it could not be. */
+  formatCode(tabId: string): Promise<string | null>;
 }
 
 /**
  * Creates the controller for one window.
  * @param ipc the backend
- * @param initial starting state; tabs must contain the active tab
+ * @param session the tabs to open; must contain the active tab
+ * @param options stored settings and global variables, when there are any
  */
 export function createController(
   ipc: Ipc,
-  initial: Pick<AppState, 'tabs' | 'activeId'>,
+  session: Session,
+  options: { settings?: Settings; globalEnv?: EnvVars } = {},
 ): Controller {
   const app = createStore<AppState>({
+    screen: 'workspace',
+    sheet: null,
     ipcKind: null,
     runtimes: null,
-    mode: 'live',
-    debounceMs: 300,
-    timeoutMs: 5_000,
-    loopCap: 100,
+    globalEnv: options.globalEnv ?? [],
     selection: null,
     panel: 'console',
     panelOpen: false,
     notice: null,
-    ...initial,
+    info: null,
+    renaming: null,
+    ...session,
   });
   const runs = createStore<Record<string, TabRun>>({});
-  const debounce = new Map<string, ReturnType<typeof setTimeout>>();
-  let nextToken = 1;
+  const settings = createStore<Settings>(options.settings ?? defaults());
+  const packages = createPackageActions(ipc, settings);
+  // A pause in typing starts a live run, so an import can name a half-typed
+  // package; install only once the code has stayed the same a while longer.
+  const autoInstall = new Map<string, ReturnType<typeof setTimeout>>();
+  const loop = createRunLoop(ipc, app, runs, settings, (tabId) => {
+    if (!settings.get()['packages.autoInstall']) return;
+    const code = tab(tabId)?.code;
+    clearTimeout(autoInstall.get(tabId));
+    autoInstall.set(
+      tabId,
+      setTimeout(() => {
+        if (tab(tabId)?.code === code) void controller.installMissing(tabId);
+      }, AUTO_INSTALL_AFTER_MS),
+    );
+  });
+  let nextTab = 1;
 
   const tab = (id: string) => app.get().tabs.find((t) => t.id === id);
+  const live = () => settings.get()['run.mode'] === 'live';
   const updateTab = (id: string, change: (t: Tab) => Tab) =>
     app.update((s) => ({ ...s, tabs: s.tabs.map((t) => (t.id === id ? change(t) : t)) }));
-  const updateRun = (id: string, change: (r: TabRun) => TabRun) =>
-    runs.update((all) => {
-      const before = all[id] ?? emptyTab();
-      const after = change(before);
-      return after === before ? all : { ...all, [id]: after };
-    });
-  const notice = (text: string | null) => app.update((s) => ({ ...s, notice: text }));
+  /** The runtime for a new tab: the preferred one if found, else the first supported. */
+  const preferredRuntime = () => {
+    const supported = (app.get().runtimes ?? []).filter((r) => r.support.status === 'supported');
+    const wanted = settings.get()['runtimes.preferred'];
+    return (supported.find((r) => r.id === wanted) ?? supported[0])?.id ?? null;
+  };
+  /** `filename`, or `name-2.ts` and so on when a tab already has it: two tabs never share a name. */
+  const unusedName = (filename?: string) => {
+    const taken = app.get().tabs.map((t) => t.filename);
+    const dot = filename?.lastIndexOf('.') ?? -1;
+    return filename && dot > 0
+      ? freeName(taken, filename.slice(0, dot), filename.slice(dot + 1))
+      : freeName(taken);
+  };
+  const closed: Tab[] = [];
+  const freshId = () => {
+    const taken = new Set(app.get().tabs.map((t) => t.id));
+    while (taken.has(`tab-${nextTab}`)) nextTab++;
+    return `tab-${nextTab++}`;
+  };
 
-  function run(tabId: string) {
-    clearTimeout(debounce.get(tabId));
-    const state = app.get();
-    const current = tab(tabId);
-    const runtime = state.runtimes?.find(
-      (r) => r.id === current?.runtimeId && r.support.status === 'supported',
-    );
-    if (!current || !runtime) {
-      if (state.runtimes !== null) notice(strings.status.noRuntime);
-      return;
-    }
-    const token = nextToken++;
-    updateRun(tabId, (r) => begin(r, token));
-    setTimeout(() => updateRun(tabId, (r) => reveal(r, token)), REVEAL_AFTER_MS);
-    let batch: Event[] = [];
-    let scheduled = false;
-    const flush = () => {
-      const events = batch;
-      batch = [];
-      scheduled = false;
-      updateRun(tabId, (r) => apply(r, token, events));
-    };
-    const onEvent = (event: Event) => {
-      batch.push(event);
-      if (!scheduled) {
-        scheduled = true;
-        setTimeout(flush, BATCH_MS);
-      }
-    };
-    const spec: RunSpec = {
-      tab: tabId,
-      code: current.code,
-      filename: current.filename,
-      folder: null,
-      runtime: runtime.id,
-      runtimePath: runtime.path,
-      logpoints: current.logpoints,
-      timeoutMs: state.timeoutMs,
-      loopCap: state.loopCap,
-    };
-    ipc.run(spec, onEvent).then(
-      (start) => {
-        updateRun(tabId, (r) => started(r, token, start));
-        notice(null);
-      },
-      (error: unknown) => {
-        updateRun(tabId, (r) => failed(r, token));
-        notice(
-          error instanceof NotRecorded
-            ? strings.status.notRecorded
-            : strings.status.runFailed(error instanceof Error ? error.message : String(error)),
-        );
-      },
-    );
-  }
-
-  return {
+  const controller: Controller = {
+    ipc,
     app,
     runs,
+    settings,
+    packages,
     async init() {
       app.update((s) => ({ ...s, ipcKind: ipc.kind }));
-      const found = await ipc.runtimes();
-      const preferred = found.find((r) => r.support.status === 'supported')?.id ?? null;
+      const values = settings.get();
+      const pinned = (['node', 'bun', 'deno'] as const)
+        .map((id): [string, string] => [id, values[`runtimes.${id}Path`].trim()])
+        .filter(([, path]) => path !== '');
+      app.update((s) => (s.runtimes === null ? s : { ...s, runtimes: null }));
+      const found = await ipc.runtimes(pinned);
+      const usableFound = found.some((r) => r.support.status === 'supported');
+      // With no supported runtime there is nothing to run code in, so onboarding shows (section 5.2).
       app.update((s) => ({
         ...s,
         runtimes: found,
-        tabs: s.tabs.map((t) => ({ ...t, runtimeId: t.runtimeId ?? preferred })),
+        screen: !usableFound ? 'onboarding' : s.screen === 'onboarding' ? 'workspace' : s.screen,
       }));
-      if (preferred === null) notice(strings.status.noRuntime);
-      else run(app.get().activeId);
+      const preferred = preferredRuntime();
+      const usable = (id: string | null) =>
+        found.some((r) => r.id === id && r.support.status === 'supported');
+      app.update((s) => ({
+        ...s,
+        tabs: s.tabs.map((t) =>
+          usable(t.runtimeId) ? t : { ...t, runtimeId: preferred, runtimePath: null },
+        ),
+      }));
+      if (preferred === null) app.update((s) => ({ ...s, notice: strings.status.noRuntime }));
+      else loop.run(app.get().activeId);
     },
     edit(tabId, code) {
       updateTab(tabId, (t) => ({ ...t, code }));
-      if (app.get().mode !== 'live') {
-        // Nothing will run until Run: the results on screen no longer match the code.
-        updateRun(tabId, markStale);
-        return;
-      }
-      clearTimeout(debounce.get(tabId));
-      debounce.set(
-        tabId,
-        setTimeout(() => run(tabId), app.get().debounceMs),
-      );
+      if (app.get().info !== null) app.update((s) => ({ ...s, info: null }));
+      // Nothing will run until Run: the results on screen no longer match the code.
+      if (live()) loop.schedule(tabId);
+      else loop.updateRun(tabId, markStale);
     },
     remapLines(tabId, mapLine) {
-      updateRun(tabId, (r) => remap(r, mapLine));
+      loop.updateRun(tabId, (r) => remap(r, mapLine));
       updateTab(tabId, (t) => ({
         ...t,
         logpoints: t.logpoints.flatMap((l) => mapLine(l) ?? []),
@@ -236,24 +253,29 @@ export function createController(
         return { ...s, selection: line === null ? null : { tab: tabId, line } };
       });
     },
-    run,
+    run: loop.run,
     stop(tabId) {
-      clearTimeout(debounce.get(tabId));
+      loop.cancel(tabId);
       void ipc.stop(tabId);
     },
     expand(tabId, handle) {
       const runId = runs.get()[tabId]?.shown?.runId;
       if (runId != null) void ipc.expand(tabId, runId, handle);
     },
-    setRuntime(tabId, runtimeId) {
-      updateTab(tabId, (t) => ({ ...t, runtimeId }));
-      run(tabId);
+    setRuntime(tabId, path) {
+      const chosen = app.get().runtimes?.find((r) => r.path === path);
+      if (!chosen) return;
+      updateTab(tabId, (t) => ({ ...t, runtimeId: chosen.id, runtimePath: chosen.path }));
+      loop.run(tabId);
     },
     setMode(mode) {
-      app.update((s) => ({ ...s, mode }));
+      controller.setSetting('run.mode', mode);
       // Results from before a manual-mode edit must not sit on screen in live mode.
       const active = app.get().activeId;
-      if (mode === 'live' && runs.get()[active]?.stale) run(active);
+      if (mode === 'live' && runs.get()[active]?.stale) loop.run(active);
+    },
+    setSetting(id, value) {
+      settings.update((s) => (s[id] === value ? s : { ...s, [id]: value }));
     },
     toggleLogpoint(tabId, line) {
       updateTab(tabId, (t) => ({
@@ -262,7 +284,7 @@ export function createController(
           ? t.logpoints.filter((l) => l !== line)
           : [...t.logpoints, line].sort((a, b) => a - b),
       }));
-      if (app.get().mode === 'live') run(tabId);
+      if (live()) loop.run(tabId);
     },
     select(tabId, line) {
       app.update((s) => ({
@@ -276,5 +298,132 @@ export function createController(
         panel === undefined ? { ...s, panelOpen: !s.panelOpen } : { ...s, panel, panelOpen: true },
       );
     },
+    openSheet(sheet) {
+      app.update((s) => (s.sheet === sheet ? s : { ...s, sheet }));
+    },
+    showScreen(screen) {
+      // Without a runtime the code window cannot run anything: "back to code" means onboarding.
+      const none = app.get().runtimes?.every((r) => r.support.status !== 'supported') ?? false;
+      const next = screen === 'workspace' && none ? 'onboarding' : screen;
+      app.update((s) => (s.screen === next ? s : { ...s, screen: next, sheet: null }));
+    },
+    newTab(code = '', filename) {
+      const id = freshId();
+      const created = { ...newTab(id, unusedName(filename), code), runtimeId: preferredRuntime() };
+      app.update((s) => {
+        const at = s.tabs.findIndex((t) => t.id === s.activeId) + 1;
+        return { ...s, tabs: [...s.tabs.slice(0, at), created, ...s.tabs.slice(at)], activeId: id };
+      });
+      if (code.trim() !== '') loop.run(id);
+      return id;
+    },
+    closeTab(tabId) {
+      const { tabs, activeId } = app.get();
+      const index = tabs.findIndex((t) => t.id === tabId);
+      if (index < 0) return;
+      loop.cancel(tabId);
+      void ipc.closeTab(tabId);
+      if (tabs.length === 1) controller.newTab();
+      app.update((s) => {
+        const rest = s.tabs.filter((t) => t.id !== tabId);
+        const nextActive =
+          s.activeId !== tabId ? s.activeId : rest[Math.min(index, rest.length - 1)].id;
+        const selection = s.selection?.tab === tabId ? null : s.selection;
+        return { ...s, tabs: rest, activeId: nextActive, selection };
+      });
+      runs.update(({ [tabId]: _closed, ...rest }) => rest);
+      if (activeId === tabId) controller.activate(app.get().activeId);
+      // Closing has no confirmation, so a stray Mod-W (Vim's delete-word on Ctrl-W) is undoable.
+      closed.push(tabs[index]);
+      if (closed.length > MAX_CLOSED) closed.shift();
+    },
+    reopenTab() {
+      const last = closed.pop();
+      if (!last) return;
+      const id = tab(last.id) ? freshId() : last.id;
+      const reopened = { ...last, id, filename: unusedName(last.filename) };
+      app.update((s) => ({ ...s, tabs: [...s.tabs, reopened] }));
+      controller.activate(id);
+    },
+    activate(tabId) {
+      if (!tab(tabId)) return;
+      app.update((s) => (s.activeId === tabId ? s : { ...s, activeId: tabId, selection: null }));
+      const fresh = !runs.get()[tabId] && tab(tabId)?.code.trim() !== '';
+      if (fresh && app.get().runtimes !== null) loop.run(tabId);
+    },
+    cycleTab(offset) {
+      const { tabs, activeId } = app.get();
+      const index = tabs.findIndex((t) => t.id === activeId);
+      controller.activate(tabs[(index + offset + tabs.length) % tabs.length].id);
+    },
+    renameTab(tabId, filename) {
+      const name = filename.trim();
+      if (!CODE_EXTENSION.test(name) || /[/\\:]/.test(name)) return strings.tabs.badName;
+      if (app.get().tabs.some((t) => t.id !== tabId && t.filename === name)) {
+        return strings.tabs.nameTaken(name);
+      }
+      updateTab(tabId, (t) => ({ ...t, filename: name }));
+      loop.run(tabId);
+      return null;
+    },
+    setFolder(tabId, folder) {
+      updateTab(tabId, (t) => ({ ...t, folder }));
+      loop.run(tabId);
+    },
+    setTabEnv(tabId, env, envFile) {
+      updateTab(tabId, (t) => ({ ...t, env, envFile }));
+      loop.run(tabId);
+    },
+    setGlobalEnv(env) {
+      app.update((s) => ({ ...s, globalEnv: env }));
+      loop.run(app.get().activeId);
+    },
+    startRename(tabId) {
+      app.update((s) => (s.renaming === tabId ? s : { ...s, renaming: tabId }));
+    },
+    async installMissing(tabId) {
+      const names = runs.get()[tabId]?.missing ?? [];
+      const runtime = tab(tabId)?.runtimeId ?? '';
+      await packages.change('install', names, runtime, () => loop.run(tabId));
+    },
+    async openFolder(tabId) {
+      const folder = await ipc.pickFolder();
+      if (folder === null) return;
+      updateTab(tabId, (t) => ({ ...t, folder }));
+      const project = await ipc.projectRuntime(folder).catch(() => null);
+      if (project) {
+        const [asked, chosen] = project;
+        if (chosen) {
+          updateTab(tabId, (t) => ({ ...t, runtimeId: chosen.id, runtimePath: chosen.path }));
+        } else app.update((s) => ({ ...s, notice: strings.project.notInstalled(asked) }));
+      }
+      loop.run(tabId);
+    },
+    async formatCode(tabId) {
+      const current = tab(tabId);
+      if (!current) return null;
+      const values = settings.get();
+      const options = {
+        indentWidth: values['format.indentWidth'],
+        useTabs: values['format.useTabs'],
+        lineWidth: values['format.lineWidth'],
+        semicolons: values['format.semicolons'],
+        singleQuotes: values['format.singleQuotes'],
+      };
+      try {
+        return await ipc.formatCode(
+          current.code,
+          current.filename,
+          options,
+          current.folder,
+          values['format.useProjectFormatter'],
+        );
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        app.update((s) => ({ ...s, notice: strings.format.failed(message) }));
+        return null;
+      }
+    },
   };
+  return controller;
 }

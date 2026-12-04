@@ -29,3 +29,24 @@
   content: "·";
   margin-right: var(--space-4);
 }
+
+.itemButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 24ch;
+  height: 20px;
+  padding: 0 var(--space-1);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-code);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.itemButton:hover {
+  background: var(--color-active-line);
+}

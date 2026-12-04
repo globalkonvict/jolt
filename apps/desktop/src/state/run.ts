@@ -86,6 +86,8 @@ export interface TabRun {
   warnings: Problem[];
   /** Lines whose value changed at the last swap. */
   changed: Set<number>;
+  /** Packages the latest run imports that are not installed (ADR 0020). */
+  missing: string[];
 }
 
 /** Console rows kept per run; older ones are dropped (the flood limit bounds the rate). */
@@ -100,6 +102,7 @@ export function emptyTab(): TabRun {
     warnings: [],
     stale: false,
     changed: new Set(),
+    missing: [],
   };
 }
 
@@ -123,7 +126,12 @@ export function started(tab: TabRun, token: number, start: RunStart): TabRun {
   if (start.status === 'syntaxError') {
     return { ...tab, pending: null, problems: start.problems, warnings: [], stale: true };
   }
-  return { ...tab, pending: { ...tab.pending, runId: start.runId }, warnings: start.warnings };
+  return {
+    ...tab,
+    pending: { ...tab.pending, runId: start.runId },
+    warnings: start.warnings,
+    missing: start.missingPackages,
+  };
 }
 
 /**
@@ -220,6 +228,7 @@ export function remap(tab: TabRun, mapLine: (line: number) => number | null): Ta
     warnings: problems(tab.warnings),
     stale: tab.stale,
     changed: new Set([...tab.changed].flatMap((l) => mapLine(l) ?? [])),
+    missing: tab.missing,
   };
 }
 

@@ -596,7 +596,11 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Panel tabs and the inspector head, in tracked capitals."
+        "purpose": "Panel tabs, the inspector head, and section heads in settings, onboarding and sheets, in tracked capitals."
+      },
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "The one title of a full page: Settings or onboarding."
       }
     },
     "shadows": [],

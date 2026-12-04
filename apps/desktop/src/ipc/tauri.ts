@@ -6,14 +6,23 @@
 // Talks to: Tauri's `invoke` and `Channel`.
 
 import type { Event } from '@jolt/protocol';
-import type { Installed, RunStart } from '@jolt/protocol/ipc';
+import type {
+  AppPaths,
+  Installed,
+  InstalledPackage,
+  Progress,
+  ProjectRuntime,
+  RunStart,
+  Snippet,
+  UserTheme,
+} from '@jolt/protocol/ipc';
 import { Channel, invoke } from '@tauri-apps/api/core';
 import type { Ipc } from './types';
 
 /** The desktop implementation of {@link Ipc}. */
 export const tauriIpc: Ipc = {
   kind: 'desktop',
-  runtimes: () => invoke<Installed[]>('runtimes'),
+  runtimes: (pinned) => invoke<Installed[]>('runtimes', { pinned }),
   run(spec, onEvent) {
     const events = new Channel<Event>();
     events.onmessage = onEvent;
@@ -22,4 +31,31 @@ export const tauriIpc: Ipc = {
   stop: (tab) => invoke('stop', { tab }),
   expand: (tab, runId, handle) => invoke('expand', { tab, runId, handle }),
   closeTab: (tab) => invoke('close_tab', { tab }),
+  appPaths: () => invoke<AppPaths>('app_paths'),
+  loadFile: (name) => invoke<string | null>('load_file', { name }),
+  saveFile: (name, text) => invoke('save_file', { name, text }),
+  userThemes: () => invoke<UserTheme[]>('user_themes'),
+  snippets: (folder) => invoke<Snippet[]>('snippets', { folder }),
+  saveSnippet: (folder, name, text) => invoke('save_snippet', { folder, name, text }),
+  removeSnippet: (folder, name) => invoke('remove_snippet', { folder, name }),
+  importSnippet: (folder) => invoke<string | null>('import_snippet', { folder }),
+  exportSnippet: (folder, name) => invoke<boolean>('export_snippet', { folder, name }),
+  pickFolder: () => invoke<string | null>('pick_folder'),
+  pickEnvFile: () => invoke<string | null>('pick_env_file'),
+  readEnvFile: (path) => invoke<string>('read_env_file', { path }),
+  packages: () => invoke<InstalledPackage[]>('packages'),
+  changePackages: (action, names, runScripts, runtime) =>
+    invoke('change_packages', { action, names, runScripts, runtime }),
+  formatCode: (code, filename, options, folder, useProject) =>
+    invoke<string>('format_code', { code, filename, options, folder, useProject }),
+  installNode(onProgress) {
+    const progress = new Channel<Progress>();
+    progress.onmessage = onProgress;
+    return invoke<string>('install_node', { progress });
+  },
+  cancelInstall: () => invoke('cancel_install'),
+  removeManaged: (path) => invoke('remove_managed', { path }),
+  projectRuntime: (folder) =>
+    invoke<[ProjectRuntime, Installed | null] | null>('project_runtime', { folder }),
+  openLink: (url) => invoke('open_link', { url }),
 };

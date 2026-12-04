@@ -11,51 +11,67 @@ import styles from './App.module.css';
 import { BottomPanel } from './chrome/BottomPanel';
 import { StatusLine } from './chrome/StatusLine';
 import { TopStrip } from './chrome/TopStrip';
+import { useCommands } from './commands/useCommands';
 import { Editor } from './editor/Editor';
+import { Onboarding } from './onboarding/Onboarding';
 import { ResultsColumn } from './results/ResultsColumn';
 import { errorLines as errorLinesOf } from './results/rows';
+import { SettingsPage } from './settings/SettingsPage';
+import { Sheets } from './sheets/Sheets';
 import { useController } from './state/context';
 import { useStore } from './state/store';
+import type { Themes } from './theme/themes';
+
+/** Props for {@link App}. */
+export interface AppProps {
+  /** The theme list, for the settings page. */
+  themes: Themes;
+}
 
 /** The main window. */
-export function App() {
+export function App({ themes }: AppProps) {
   const controller = useController();
   const tab = useStore(controller.app, (s) => s.tabs.find((t) => t.id === s.activeId));
+  const kind = useStore(controller.app, (s) => s.ipcKind);
+  const screen = useStore(controller.app, (s) => s.screen);
   const run = useStore(controller.runs, (all) => (tab ? all[tab.id] : undefined));
   const [view, setView] = useState<EditorView | null>(null);
   const [geometry, setGeometry] = useState(0);
   const onGeometry = useCallback(() => setGeometry((n) => n + 1), []);
   const errorLines = useMemo(() => errorLinesOf(run), [run]);
 
-  // Run and Stop work from anywhere in the window, not only inside the editor.
+  const context = useMemo(() => (tab ? { controller, tab, view } : null), [controller, tab, view]);
+  const runCommand = useCommands(context, kind === 'desktop');
+
+  // Leaving settings removes the element that had focus; give the keyboard back to the code.
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || !tab || !(event.metaKey || event.ctrlKey)) return;
-      if (event.key === 'Enter') controller.run(tab.id);
-      else if (event.key === '.') controller.stop(tab.id);
-      else return;
-      event.preventDefault();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [controller, tab]);
+    const lost = document.activeElement === null || document.activeElement === document.body;
+    if (screen === 'workspace' && lost) view?.focus();
+  }, [screen, view]);
 
   if (!tab) return null;
+  if (screen === 'onboarding') return <Onboarding />;
   return (
     <div className={styles.window}>
       <TopStrip tab={tab} />
-      <main className={styles.workspace}>
-        <Editor
-          key={tab.id}
-          tab={tab}
-          errorLines={errorLines}
-          onView={setView}
-          onGeometry={onGeometry}
-        />
-        <ResultsColumn tab={tab} view={view} geometry={geometry} />
-      </main>
-      <BottomPanel tab={tab} view={view} />
+      {screen === 'settings' && <SettingsPage themes={themes} />}
+      {/* Hidden, not removed, under settings: the editor keeps its undo history. */}
+      <div className={styles.code} hidden={screen !== 'workspace'}>
+        <main className={styles.workspace}>
+          <Editor
+            // A new name can switch between TypeScript and JavaScript, so the editor starts again.
+            key={`${tab.id}\n${tab.filename}`}
+            tab={tab}
+            errorLines={errorLines}
+            onView={setView}
+            onGeometry={onGeometry}
+          />
+          <ResultsColumn tab={tab} view={view} geometry={geometry} />
+        </main>
+        <BottomPanel tab={tab} view={view} />
+      </div>
       <StatusLine tab={tab} />
+      {context && <Sheets context={context} onRun={(id) => runCommand(id, 'palette')} />}
     </div>
   );
 }

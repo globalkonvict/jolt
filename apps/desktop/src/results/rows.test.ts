@@ -6,7 +6,12 @@ import { error, finished, log, num, str, value } from '../test/build';
 import { errorLines, rows } from './rows';
 
 function tabWith(events: Parameters<typeof apply>[2], extra: Partial<TabRun> = {}): TabRun {
-  const tab = started(begin(emptyTab(), 1), 1, { status: 'started', runId: 1, warnings: [] });
+  const tab = started(begin(emptyTab(), 1), 1, {
+    status: 'started',
+    runId: 1,
+    warnings: [],
+    missingPackages: [],
+  });
   return { ...apply(tab, 1, [...events, finished(1)]), ...extra };
 }
 

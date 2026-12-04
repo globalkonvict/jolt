@@ -7,14 +7,14 @@
 // Talks to: `extensions.ts`, `lines.ts`, the controller, and the results
 // column through `onView` and `onGeometry`.
 
-import { Prec } from '@codemirror/state';
-import { EditorView, keymap } from '@codemirror/view';
+import { EditorView } from '@codemirror/view';
 import { useEffect, useRef } from 'react';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
 import styles from './Editor.module.css';
 import { editorExtensions, setErrorLines, setLogpoints } from './extensions';
 import { lineMapper } from './lines';
+import { editorSettings, editorSettingsOf, vimCompartment } from './settings';
 
 /** Props for {@link Editor}. */
 export interface EditorProps {
@@ -43,25 +43,8 @@ export function Editor({ tab, errorLines, onView, onGeometry }: EditorProps) {
       parent: host.current as HTMLDivElement,
       doc: tab.code,
       extensions: [
-        Prec.highest(
-          keymap.of([
-            {
-              key: 'Mod-Enter',
-              run: () => {
-                controller.run(latest.current.tabId);
-                return true;
-              },
-            },
-            {
-              key: 'F9',
-              run: (v) => {
-                const line = v.state.doc.lineAt(v.state.selection.main.head).number;
-                controller.toggleLogpoint(latest.current.tabId, line);
-                return true;
-              },
-            },
-          ]),
-        ),
+        // First, so a Vim keymap comes before the others; filled in below.
+        vimCompartment.of([]),
         editorExtensions(tab.filename, (line) =>
           controller.toggleLogpoint(latest.current.tabId, line),
         ),
@@ -89,13 +72,31 @@ export function Editor({ tab, errorLines, onView, onGeometry }: EditorProps) {
     // transform, and CodeMirror reports `viewportChanged` when it renders other lines.
     view.current = created;
     onView(created);
-    created.focus();
+    // Take focus only when nothing else has it: moving through the tab list keeps focus there.
+    const active = document.activeElement;
+    if (!active || active === document.body || active.closest('.cm-editor')) created.focus();
     return () => {
       created.destroy();
       view.current = null;
       onView(null);
     };
   }, []);
+
+  // Applies tab width, line numbers, wrapping and Vim now and when they change.
+  useEffect(() => {
+    let current = '';
+    const apply = () => {
+      const chosen = editorSettingsOf(controller.settings.get());
+      const key = JSON.stringify(chosen);
+      if (key === current) return;
+      current = key;
+      void editorSettings(chosen).then((effects) => {
+        if (key === current) view.current?.dispatch({ effects });
+      });
+    };
+    apply();
+    return controller.settings.subscribe(apply);
+  }, [controller]);
 
   useEffect(() => {
     view.current?.dispatch({ effects: setLogpoints.of(tab.logpoints) });

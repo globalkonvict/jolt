@@ -1,0 +1,229 @@
+/* Onboarding.module.css: a report's title page. The product on the strip, a
+ * title, one sentence, then the recommended install and the alternative, each
+ * under a manual's section head. Its install button is the screen's one solid
+ * control, as Run is in the code window. */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: var(--strip-height);
+  padding: 0 var(--space-4);
+  background: var(--color-strip);
+  color: var(--color-strip-ink);
+}
+
+.product {
+  font-weight: 700;
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-6) var(--space-6);
+  overflow-y: auto;
+}
+
+.title {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--title-size);
+  line-height: 1.25;
+}
+
+/* About 70 characters a line in the interface face. */
+.lead {
+  max-width: 34em;
+  margin: 0 0 var(--space-6);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.tooOld {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-warning-ground);
+  color: var(--color-warning);
+  list-style: none;
+}
+
+/* Set like a manual's section: a strong rule, then a tracked capital head. */
+.step {
+  padding: var(--space-2) 0 var(--space-6);
+  border-top: var(--hairline) solid var(--color-rule-strong);
+}
+
+.stepTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  line-height: 20px;
+  text-transform: uppercase;
+}
+
+.text {
+  max-width: 34em;
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--color-ink-muted);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.primary,
+.button,
+.link {
+  height: 28px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.primary {
+  border: var(--hairline) solid var(--color-strip);
+  background: var(--color-strip);
+  color: var(--color-strip-ink);
+  font-weight: 700;
+}
+
+.primary:hover {
+  background: var(--color-strip-hover);
+}
+
+.button,
+.link {
+  border: var(--hairline) solid var(--color-rule-strong);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.button:disabled {
+  border-color: var(--color-rule);
+  color: var(--color-ink-muted);
+  cursor: default;
+}
+
+.button:hover:enabled,
+.link:hover {
+  background: var(--color-active-line);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.note {
+  max-width: 34em;
+  margin: var(--space-2) 0 0;
+  color: var(--color-ink-muted);
+  line-height: 1.5;
+}
+
+/* A text button inside a sentence, such as Open Settings. */
+.inline {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.failed {
+  margin: var(--space-2) 0 0;
+  color: var(--color-error);
+}
+
+.progress {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.phases {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phase {
+  padding-left: var(--space-6);
+  position: relative;
+  line-height: var(--code-line);
+  color: var(--color-ink-muted);
+}
+
+.phase::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 6px;
+  width: 6px;
+  height: 6px;
+  border: var(--hairline) solid var(--color-rule-strong);
+  border-radius: 50%;
+}
+
+.phase[data-state="now"] {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.phase[data-state="now"]::before {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.phase[data-state="done"] {
+  color: var(--color-ink);
+}
+
+.phase[data-state="done"]::before {
+  content: none;
+}
+
+.tick {
+  position: absolute;
+  top: 6px;
+  left: 3px;
+  color: var(--color-accent);
+}
+
+.bytes {
+  font-family: var(--font-code);
+  font-weight: 400;
+}
+
+.bar {
+  width: min(360px, 100%);
+  height: 3px;
+  appearance: none;
+  border: 0;
+  background: var(--color-rule);
+  accent-color: var(--color-accent);
+}
+
+.bar::-webkit-progress-bar {
+  background: var(--color-rule);
+}
+
+.bar::-webkit-progress-value {
+  background: var(--color-accent);
+}
+
+.bar::-moz-progress-bar {
+  background: var(--color-accent);
+}

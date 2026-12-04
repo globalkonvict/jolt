@@ -3,12 +3,16 @@
 // Why it exists: the shape brief's states (running, finished with its time,
 // finished with an error, stopped and why, syntax error, edited since the last
 // run in manual mode, no runtime, browser preview) are said here in plain
-// words, and announced to screen readers through a polite live region.
+// words, beside the tab's project folder, runtime and mode, and announced
+// to screen readers through a polite live region.
 // Talks to: the controller.
 
+import { FolderOpen } from 'lucide-react';
+import type { Settings } from '../settings/registry';
 import { useController } from '../state/context';
-import type { AppState, Tab } from '../state/controller';
+import type { Tab } from '../state/controller';
 import type { TabRun } from '../state/run';
+import { runtimeOf } from '../state/session';
 import { useStore } from '../state/store';
 import { MOD_KEY, strings } from '../strings';
 import styles from './StatusLine.module.css';
@@ -22,7 +26,7 @@ export interface StatusLineProps {
 /** The status text for a tab's runs, and whether it reports a failure. */
 function statusOf(
   run: TabRun | undefined,
-  mode: AppState['mode'],
+  mode: Settings['run.mode'],
 ): { text: string; error: boolean } {
   // A syntax error has no run behind it, so it is checked before the run is.
   if (run && run.problems.length > 0) return { text: strings.status.syntaxError, error: true };
@@ -47,9 +51,10 @@ function statusOf(
 export function StatusLine({ tab }: StatusLineProps) {
   const controller = useController();
   const notice = useStore(controller.app, (s) => s.notice);
+  const info = useStore(controller.app, (s) => s.info);
   const kind = useStore(controller.app, (s) => s.ipcKind);
-  const mode = useStore(controller.app, (s) => s.mode);
-  const runtime = useStore(controller.app, (s) => s.runtimes?.find((r) => r.id === tab.runtimeId));
+  const mode = useStore(controller.settings, (s) => s['run.mode']);
+  const runtime = useStore(controller.app, (s) => runtimeOf(s.runtimes, tab));
   const run = useStore(controller.runs, (all) => all[tab.id]);
   const status = statusOf(run, mode);
 
@@ -60,9 +65,24 @@ export function StatusLine({ tab }: StatusLineProps) {
         role="status"
         data-tone={notice || status.error ? 'error' : 'plain'}
       >
-        {notice ?? status.text}
+        {notice ?? info ?? status.text}
       </span>
       {kind === 'preview' && <span className={styles.item}>{strings.status.previewMode}</span>}
+      {tab.folder && (
+        // In an item, so it gets the same "·" separator as its neighbours.
+        <span className={styles.item}>
+          <button
+            type="button"
+            className={styles.itemButton}
+            aria-label={strings.status.folderLabel(folderName(tab.folder))}
+            title={strings.status.folderTitle(tab.folder)}
+            onClick={() => void controller.openFolder(tab.id)}
+          >
+            <FolderOpen size={12} aria-hidden="true" />
+            {folderName(tab.folder)}
+          </button>
+        </span>
+      )}
       {runtime && (
         <span className={styles.item}>
           {runtime.name} {runtime.version.major}.{runtime.version.minor}.{runtime.version.patch}
@@ -73,4 +93,9 @@ export function StatusLine({ tab }: StatusLineProps) {
       </span>
     </footer>
   );
+}
+
+/** The last part of a folder path, as shown in the status line. */
+function folderName(folder: string): string {
+  return folder.split(/[\\/]/).filter(Boolean).at(-1) ?? folder;
 }

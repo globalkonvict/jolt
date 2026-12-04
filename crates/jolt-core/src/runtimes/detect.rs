@@ -52,6 +52,9 @@ pub struct Installed {
 /// Settings for [`detect`].
 #[derive(Debug, Clone)]
 pub struct DetectOptions {
+    /// Node.js executables Jolt installed itself (`managed::executables`).
+    /// They are tried right after pinned paths and found by `managed`.
+    pub managed: Vec<PathBuf>,
     /// `(adapter id, executable path)` pairs the user pinned in settings.
     pub pinned: Vec<(String, PathBuf)>,
     /// Ask the user's login shell for its `PATH` when something is missing (macOS and Linux).
@@ -63,6 +66,7 @@ pub struct DetectOptions {
 impl Default for DetectOptions {
     fn default() -> Self {
         DetectOptions {
+            managed: Vec::new(),
             pinned: Vec::new(),
             use_login_shell: true,
             version_timeout: Duration::from_secs(3),
@@ -218,6 +222,16 @@ fn first_pass_candidates(
                 adapter,
                 path: path.clone(),
                 found_by: "pinned".into(),
+            });
+        }
+    }
+    // After pins, which the user chose by hand. Only Node.js is ever managed (ADR 0022).
+    if let Some(node) = adapter("node") {
+        for path in &options.managed {
+            out.push(Candidate {
+                adapter: node,
+                path: path.clone(),
+                found_by: "managed".into(),
             });
         }
     }

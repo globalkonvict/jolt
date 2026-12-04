@@ -1,7 +1,7 @@
 // TopStrip.tsx: the plum strip across the top of the window.
 //
 // Why it exists: the direction contract's first viewport (DESIGN.md): the
-// tab, the runtime with its version, live or manual mode, Run and Stop.
+// tabs, the runtime with its version, live or manual mode, Run and Stop.
 // Every control is a native element, so keyboard and screen readers work.
 // Talks to: the controller.
 
@@ -9,8 +9,10 @@ import { Play, Square } from 'lucide-react';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
 import { isRunning } from '../state/run';
+import { runtimeOf } from '../state/session';
 import { useStore } from '../state/store';
 import { MOD_KEY, strings } from '../strings';
+import { Tabs } from './Tabs';
 import styles from './TopStrip.module.css';
 
 /** Props for {@link TopStrip}. */
@@ -23,7 +25,7 @@ export interface TopStripProps {
 export function TopStrip({ tab }: TopStripProps) {
   const controller = useController();
   const runtimes = useStore(controller.app, (s) => s.runtimes);
-  const mode = useStore(controller.app, (s) => s.mode);
+  const mode = useStore(controller.settings, (s) => s['run.mode']);
   const running = useStore(controller.runs, (all) => {
     const run = all[tab.id];
     return run ? isRunning(run) : false;
@@ -32,18 +34,14 @@ export function TopStrip({ tab }: TopStripProps) {
   return (
     <header className={styles.strip}>
       {/* The window's one top-level heading, for screen readers that move by heading. */}
-      <h1 className="visually-hidden">{strings.strip.heading(tab.title)}</h1>
-      <div className={styles.tabs}>
-        <span className={styles.tab} aria-current="page">
-          {tab.title}
-        </span>
-      </div>
+      <h1 className="visually-hidden">{strings.strip.heading(tab.filename)}</h1>
+      <Tabs />
       <div className={styles.controls}>
         <label className={styles.field}>
           <span className="visually-hidden">{strings.strip.runtimeLabel}</span>
           <select
             className={styles.select}
-            value={tab.runtimeId ?? ''}
+            value={(runtimes && runtimeOf(runtimes, tab)?.path) ?? ''}
             disabled={!runtimes || runtimes.length === 0}
             onChange={(event) => controller.setRuntime(tab.id, event.target.value)}
           >
@@ -53,7 +51,7 @@ export function TopStrip({ tab }: TopStripProps) {
               const version = `${r.version.major}.${r.version.minor}.${r.version.patch}`;
               const old = r.support.status === 'tooOld' ? r.support.minimum : null;
               return (
-                <option key={`${r.id}:${r.path}`} value={r.id} disabled={old !== null}>
+                <option key={r.path} value={r.path} disabled={old !== null}>
                   {r.name} {version}
                   {old && ` — ${strings.strip.tooOld(`${old.major}.${old.minor}`)}`}
                 </option>

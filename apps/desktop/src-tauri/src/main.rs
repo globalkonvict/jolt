@@ -10,16 +10,31 @@
 // Without this, release builds on Windows open a console window next to the app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod files;
+mod tools;
+
+use jolt_core::appdata::AppData;
+use jolt_core::packages::PackageFolder;
+use jolt_core::product::product;
 use jolt_core::protocol::Event;
 use jolt_core::runtimes::{DetectOptions, Installed, detect};
 use jolt_core::session::{RunSpec, RunStart, Session};
+use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard};
 use tauri::ipc::Channel;
 use tauri::{Manager, RunEvent, State};
 
-/// The app's one session, shared by every command.
+/// The app's one session, shared by every command, and the locks that keep
+/// installs and package changes one at a time.
 struct App {
     session: Mutex<Session>,
+    /// Held while npm or Bun changes the package folder.
+    package_lock: Mutex<()>,
+    /// Held while Node.js is being installed.
+    install_lock: Mutex<()>,
+    /// Set to cancel the running install.
+    install_cancel: AtomicBool,
 }
 
 impl App {
@@ -29,11 +44,23 @@ impl App {
     }
 }
 
-/// Finds the installed runtimes and remembers them for `run`. Slow (it starts
-/// each runtime once), so it runs off the main thread.
+/// Finds the installed runtimes and remembers them for `run`: `pinned` paths
+/// from settings first, then the Node.js Jolt installed, then the rest (BUILD_BRIEF
+/// section 5.1). Slow (it starts each runtime once), so it runs off the main thread.
 #[tauri::command(async)]
-fn runtimes(app: State<'_, App>) -> Vec<Installed> {
-    let found = detect(&DetectOptions::default());
+fn runtimes(
+    pinned: Vec<(String, String)>,
+    app: State<'_, App>,
+    folders: State<'_, files::Folders>,
+) -> Vec<Installed> {
+    let found = detect(&DetectOptions {
+        pinned: pinned
+            .into_iter()
+            .map(|(id, path)| (id, PathBuf::from(path)))
+            .collect(),
+        managed: tools::managed_executables(&folders),
+        ..DetectOptions::default()
+    });
     app.session().set_runtimes(found.clone());
     found
 }
@@ -69,19 +96,51 @@ fn close_tab(tab: String, app: State<'_, App>) {
 }
 
 fn main() {
-    let session = match Session::new(Vec::new()) {
-        Ok(session) => session,
-        Err(error) => {
-            eprintln!("Jolt could not start: {error}");
-            std::process::exit(1);
-        }
-    };
     let app = tauri::Builder::default()
-        .manage(App {
-            session: Mutex::new(session),
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let data = app.path().app_data_dir()?;
+            // Runs live inside the package folder, so imports find its packages (ADR 0020).
+            let session = Session::new(Vec::new(), PackageFolder::open(&data)?)?;
+            app.manage(App {
+                session: Mutex::new(session),
+                package_lock: Mutex::new(()),
+                install_lock: Mutex::new(()),
+                install_cancel: AtomicBool::new(false),
+            });
+            let documents = app.path().document_dir().unwrap_or_else(|_| data.clone());
+            app.manage(files::Folders {
+                snippets: documents.join(format!("{} Snippets", product().name)),
+                data: AppData::new(data),
+            });
+            Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            runtimes, run, stop, expand, close_tab
+            runtimes,
+            run,
+            stop,
+            expand,
+            close_tab,
+            files::app_paths,
+            files::load_file,
+            files::save_file,
+            files::user_themes,
+            files::snippets,
+            files::save_snippet,
+            files::remove_snippet,
+            files::import_snippet,
+            files::export_snippet,
+            files::pick_folder,
+            files::pick_env_file,
+            files::read_env_file,
+            tools::packages,
+            tools::change_packages,
+            tools::format_code,
+            tools::install_node,
+            tools::cancel_install,
+            tools::remove_managed,
+            tools::project_runtime,
+            tools::open_link,
         ])
         .build(tauri::generate_context!())
         .unwrap_or_else(|error| {
@@ -90,8 +149,10 @@ fn main() {
         });
     app.run(|handle, event| {
         // Tauri may exit without running destructors, so stop every runner here.
-        if let RunEvent::Exit = event {
-            handle.state::<App>().session().shutdown();
+        if let RunEvent::Exit = event
+            && let Some(app) = handle.try_state::<App>()
+        {
+            app.session().shutdown();
         }
     });
 }
