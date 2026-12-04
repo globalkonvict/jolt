@@ -4,6 +4,10 @@ dist/
 coverage/
 *.tsbuildinfo
 
+# Playwright output
+test-results/
+playwright-report/
+
 # Dependencies
 node_modules/
 
@@ -24,3 +28,6 @@ node_modules/
 
 # Per-task git worktrees (BUILD_BRIEF 13.2)
 .worktrees/
+
+# Screenshots and snapshots written by the Playwright MCP browser tool.
+.playwright-mcp/

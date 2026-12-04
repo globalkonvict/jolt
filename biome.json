@@ -10,7 +10,9 @@
       "**",
       "!!**/.claude",
       "!BUILD_BRIEF.md",
-      "!packages/protocol/src/protocol.ts",
+      "!packages/protocol/src/*.ts",
+      "!apps/desktop/src/ipc/fixtures",
+      "!apps/desktop/fixtures/snippets",
       "!!**/target",
       "!!**/node_modules"
     ]

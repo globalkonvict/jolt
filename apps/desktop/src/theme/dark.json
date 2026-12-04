@@ -1,0 +1,34 @@
+{
+  "name": "Dark",
+  "kind": "dark",
+  "colors": {
+    "ground": "#0e1015",
+    "panel": "#151821",
+    "raised": "#1b1f2a",
+    "ink": "#e5e7ee",
+    "ink-muted": "#a0a6b5",
+    "rule": "#262b37",
+    "rule-strong": "#687083",
+    "strip": "#4b214b",
+    "strip-ink": "#f6eef6",
+    "strip-ink-muted": "#d2b9d1",
+    "strip-hover": "#5a2a5a",
+    "accent": "#d59ad3",
+    "selection": "#3a2440",
+    "active-line": "#141821",
+    "error": "#ff8f86",
+    "error-ground": "#2a1416",
+    "warning": "#f0c05a",
+    "warning-ground": "#2a2112"
+  },
+  "syntax": {
+    "keyword": "#e0a6de",
+    "string": "#9bd3a8",
+    "number": "#8ec5f0",
+    "comment": "#8c93a3",
+    "function": "#e5e7ee",
+    "type": "#e0a6de",
+    "property": "#e5e7ee",
+    "punctuation": "#a0a6b5"
+  }
+}

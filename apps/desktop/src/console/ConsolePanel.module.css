@@ -1,0 +1,85 @@
+/* ConsolePanel.module.css: console rows with their line number in a narrow gutter. */
+
+.list {
+  margin: 0;
+  padding: var(--space-1) 0;
+  list-style: none;
+  font-family: var(--font-code);
+  font-size: var(--ui-size);
+  /* The code's line height: 24px rows, WCAG 2.2's minimum target size for the line links. */
+  line-height: var(--code-line);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--color-ink-muted);
+}
+
+.entry {
+  display: flex;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) 0 0;
+  border-bottom: var(--hairline) solid var(--color-rule);
+}
+
+.entry[data-tone="warning"] {
+  color: var(--color-warning);
+  background: var(--color-warning-ground);
+}
+
+.entry[data-tone="error"] {
+  color: var(--color-error);
+  background: var(--color-error-ground);
+}
+
+.entry[data-tone="muted"] {
+  color: var(--color-ink-muted);
+}
+
+/* From a run of older code: still readable, plainly not current. */
+.entry[data-outdated] {
+  color: var(--color-ink-muted);
+  font-style: italic;
+  background: transparent;
+}
+
+.line {
+  flex: none;
+  width: 48px;
+  padding: 0 var(--space-2) 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font: inherit;
+  text-align: right;
+}
+
+button.line {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 3px;
+}
+
+button.line:hover {
+  color: var(--color-ink);
+}
+
+.text,
+.details {
+  min-width: 0;
+  padding-left: calc(var(--depth) * var(--space-4));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.details summary {
+  cursor: pointer;
+}
+
+.stack {
+  margin: var(--space-1) 0 0;
+  white-space: pre-wrap;
+  font: inherit;
+}

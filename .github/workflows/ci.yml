@@ -64,7 +64,37 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Tauri's system libraries (https://tauri.app/start/prerequisites/), plus the
+      # WebKit WebDriver and a virtual display for the desktop smoke test.
+      - name: Install Tauri system libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev \
+            webkit2gtk-driver xvfb
+
+      - name: Install Playwright browsers
+        run: pnpm --filter desktop exec playwright install --with-deps chromium webkit
+
+      # tauri-driver drives the built app for the desktop smoke test (ADR 0019).
+      # macOS has no driver for WKWebView, so that row is SKIPPED there.
+      - name: Install tauri-driver (Linux, Windows)
+        if: runner.os != 'macOS'
+        run: cargo install tauri-driver --locked
+
+      # The runner image ships Edge's WebDriver; tauri-driver finds it on PATH.
+      - name: Put Edge WebDriver on PATH (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: echo "$EDGEWEBDRIVER" >> "$GITHUB_PATH"
+
+      - name: Run verify gate (Linux, with a virtual display)
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum pnpm verify
+
       - name: Run verify gate
+        if: runner.os != 'Linux'
         run: pnpm verify
 
       - name: Upload verify logs on failure

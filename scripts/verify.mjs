@@ -80,6 +80,7 @@ const checks = [
   },
   { name: 'lint: js/ts (biome)', cmd: 'pnpm exec biome lint --error-on-warnings .' },
   { name: 'lint: commit messages', cmd: 'node scripts/lint-commits.mjs' },
+  { name: 'lint: no hard-coded colours', cmd: 'node scripts/check-colours.mjs' },
   {
     name: 'lint: CI workflows',
     cmd: 'actionlint',
@@ -121,6 +122,7 @@ const checks = [
     requires: LLVM_COV,
     mayBeNotApplicable: true,
   },
+  { name: 'contracts: product name synced', cmd: 'node scripts/sync-product.mjs --check' },
   {
     name: 'contracts: generated types up to date',
     // The rust test rows regenerate packages/protocol via ts-rs; a diff means
@@ -129,13 +131,18 @@ const checks = [
   },
   { name: 'test: scripts', cmd: 'pnpm run test' },
   { name: 'test: js unit', cmd: 'pnpm -r --if-present run test', skip: noPackageDefines('test') },
+  {
+    name: 'coverage: desktop frontend >= 70%',
+    // Vitest wrote this summary in the "test: js unit" row.
+    cmd: 'node scripts/check-coverage.mjs --summary apps/desktop/coverage/coverage-summary.json 70',
+  },
   { name: 'test: web e2e', cmd: 'pnpm -r --if-present run e2e', skip: noPackageDefines('e2e') },
   {
     name: 'test: desktop smoke',
     cmd: 'pnpm -r --if-present run smoke',
     skip: () =>
       process.platform === 'darwin'
-        ? 'tauri-driver has no WebDriver for WKWebView on macOS'
+        ? 'macOS has no tauri-driver; the embedded driver needs prerelease crates (ADR 0019)'
         : noPackageDefines('smoke')(),
   },
   {

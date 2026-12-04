@@ -1,0 +1,109 @@
+/* ResultsColumn.module.css: the results column. Rows share the code's font,
+ * size and line height, so each value sits on its line's baseline. */
+
+.column {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ground);
+  border-left: var(--hairline) solid var(--color-rule);
+  font-family: var(--font-code);
+  font-size: var(--code-size);
+  line-height: var(--code-line);
+}
+
+.inner {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  will-change: transform;
+}
+
+.item {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--code-line);
+  display: flex;
+}
+
+/* The signature move: a margin change bar beside every value that changed. */
+.bar {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: var(--bar-width);
+  background: var(--color-accent);
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  height: var(--code-line);
+  margin: 0;
+  padding: 0 var(--space-3) 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--color-active-line);
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.row[data-kind="error"] {
+  color: var(--color-error);
+  background: var(--color-error-ground);
+}
+
+.row[data-kind="console"] {
+  color: var(--color-ink-muted);
+}
+
+.row[data-kind="warning"] {
+  color: var(--color-warning);
+}
+
+/* From a run of older code: still readable (AA), plainly not current. */
+.item[data-outdated] .row {
+  color: var(--color-ink-muted);
+  font-style: italic;
+  background: transparent;
+}
+
+.item[data-outdated] .bar {
+  display: none;
+}
+
+/* The result open in the inspector: plum selection with a plum outline, as
+ * DESIGN.md gives plum to selection; the outline keeps 3:1 against the ground. */
+.item .row[aria-current="true"] {
+  background: var(--color-selection);
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-accent);
+}
+
+.text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.count {
+  flex: none;
+  color: var(--color-ink-muted);
+  font-family: var(--font-ui);
+  font-size: var(--ui-small);
+}

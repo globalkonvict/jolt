@@ -6,7 +6,7 @@
 //! Talks to: nothing; callers pass the transform's position lookup as `map`.
 //! Node.js and Deno write module positions as `file://` URLs, Bun as plain paths.
 
-use crate::protocol::{ErrorInfo, Preview};
+use crate::protocol::{ErrorInfo, Event, Preview};
 use std::path::Path;
 
 /// Looks up the original 1-based (line, column) for a 1-based position in the module.
@@ -14,7 +14,9 @@ pub type PositionMap<'a> = &'a dyn Fn(u32, u32) -> Option<(u32, u32)>;
 
 /// Rewrites every `<module>:<line>:<column>` in `stack` to `<filename>:<line>:<column>`
 /// in the user's code, and returns the new text and the first mapped position.
-/// Positions `map` cannot place are left as they were.
+/// Positions `map` cannot place are left as they were. Frames below the user's
+/// outermost frame (the module loader and Jolt's harness) are dropped: they are
+/// how Jolt runs the code, not part of it.
 pub fn map_stack(
     stack: &str,
     module: &Path,
@@ -44,7 +46,29 @@ pub fn map_stack(
             from = start + replacement.len();
         }
     }
+    if first.is_some() {
+        text = drop_frames_below_user_code(&text, filename);
+    }
     (text, first.map(|(_, position)| position))
+}
+
+/// Removes the `at …` lines after the last one that points into the user's file,
+/// as long as everything after it is such a frame.
+fn drop_frames_below_user_code(stack: &str, filename: &str) -> String {
+    let lines: Vec<&str> = stack.lines().collect();
+    let marker = format!("{filename}:");
+    let Some(last) = lines.iter().rposition(|line| line.contains(&marker)) else {
+        return stack.to_string();
+    };
+    let below = &lines[last + 1..];
+    if below
+        .iter()
+        .all(|line| line.trim_start().starts_with("at "))
+    {
+        lines[..=last].join("\n")
+    } else {
+        stack.to_string()
+    }
 }
 
 /// Maps an error's stack and fills its `line` and `column`.
@@ -84,18 +108,51 @@ pub fn map_preview(preview: &mut Preview, module: &Path, filename: &str, map: Po
     }
 }
 
+/// Maps every position an event carries: errors, and errors inside values and console arguments.
+pub fn map_event(event: &mut Event, module: &Path, filename: &str, map: PositionMap) {
+    match event {
+        Event::Error { error, .. } => map_error(error, module, filename, map),
+        Event::Value { value, .. } | Event::Expanded { value, .. } => {
+            map_preview(value, module, filename, map)
+        }
+        Event::Console { args, .. } => args
+            .iter_mut()
+            .for_each(|arg| map_preview(arg, module, filename, map)),
+        _ => {}
+    }
+}
+
 /// The ways a runtime may write the module's location: a plain path, and the
-/// `file://` URL with spaces percent-encoded as `pathToFileURL` does. The URL
-/// comes first so the plain path inside it is not matched twice.
+/// `file://` URL with spaces percent-encoded as `pathToFileURL` does, each for
+/// the path as given and for its real path. Node.js and Bun report the real
+/// path, which differs when the temporary folder is a symlink (on macOS,
+/// `/var` is `/private/var`). Longest first, so a path is never matched inside
+/// a longer form of itself.
 fn references(module: &Path) -> Vec<String> {
-    let path = module.to_string_lossy().to_string();
-    let slashed = path.replace('\\', "/");
-    let rooted = if slashed.starts_with('/') {
-        slashed
-    } else {
-        format!("/{slashed}")
-    };
-    vec![format!("file://{}", rooted.replace(' ', "%20")), path]
+    let mut paths = vec![module.to_string_lossy().to_string()];
+    // The folder, not the file: the module may already be removed when a late event is mapped.
+    if let (Some(folder), Some(name)) = (module.parent(), module.file_name())
+        && let Ok(real) = folder.canonicalize()
+    {
+        let real = real.join(name).to_string_lossy().to_string();
+        // Windows canonical paths carry a `\\?\` prefix that runtimes never print.
+        paths.push(real.trim_start_matches(r"\\?\").to_string());
+    }
+    let mut refs: Vec<String> = paths
+        .into_iter()
+        .flat_map(|path| {
+            let slashed = path.replace('\\', "/");
+            let rooted = if slashed.starts_with('/') {
+                slashed
+            } else {
+                format!("/{slashed}")
+            };
+            [format!("file://{}", rooted.replace(' ', "%20")), path]
+        })
+        .collect();
+    refs.sort_by_key(|r| std::cmp::Reverse(r.len()));
+    refs.dedup();
+    refs
 }
 
 /// Reads `:<line>:<column>` at `at`, returning the numbers and where they end.
@@ -130,9 +187,36 @@ mod tests {
         let (text, first) = map_stack(stack, Path::new(MODULE), "scratch.ts", &shift);
         assert_eq!(
             text,
-            "TypeError: boom\n    at f (scratch.ts:14:8)\n    at scratch.ts:19:4\n    at node:internal/x:1:1"
+            "TypeError: boom\n    at f (scratch.ts:14:8)\n    at scratch.ts:19:4"
         );
         assert_eq!(first, Some((14, 8)));
+    }
+
+    #[test]
+    fn frames_above_user_code_and_other_text_below_it_stay() {
+        let stack = "Error: x\n    at JSON.parse (<anonymous>)\n    at /tmp/jolt-1/run-1.mjs:5:1\n  [cause]: Error: y\n    at node:internal/x:1:1";
+        let (text, _) = map_stack(stack, Path::new(MODULE), "a.js", &shift);
+        assert_eq!(
+            text,
+            "Error: x\n    at JSON.parse (<anonymous>)\n    at a.js:4:2\n  [cause]: Error: y\n    at node:internal/x:1:1"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_real_path_behind_a_symlinked_folder_is_mapped() {
+        let base = std::env::temp_dir().join(format!("jolt-stacks-{}", std::process::id()));
+        let real = base.join("real");
+        std::fs::create_dir_all(&real).unwrap();
+        let link = base.join("link");
+        let _ = std::fs::remove_file(&link);
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        let real_module = real.canonicalize().unwrap().join("run-1.mjs");
+        let stack = format!("Error: x\n    at file://{}:2:1", real_module.display());
+        let (text, first) = map_stack(&stack, &link.join("run-1.mjs"), "a.js", &shift);
+        std::fs::remove_dir_all(&base).unwrap();
+        assert_eq!(text, "Error: x\n    at a.js:1:2");
+        assert_eq!(first, Some((1, 2)));
     }
 
     #[test]
@@ -149,8 +233,8 @@ mod tests {
     #[test]
     fn urls_with_spaces_and_windows_paths() {
         let refs = references(Path::new(r"C:\Users\A B\run-1.mjs"));
-        assert_eq!(refs[0], "file:///C:/Users/A%20B/run-1.mjs");
-        assert_eq!(refs[1], r"C:\Users\A B\run-1.mjs");
+        assert!(refs.contains(&"file:///C:/Users/A%20B/run-1.mjs".to_string()));
+        assert!(refs.contains(&r"C:\Users\A B\run-1.mjs".to_string()));
     }
 
     #[test]

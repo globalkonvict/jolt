@@ -1,0 +1,17 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test/**", "src/main.tsx"],
+  "out": "../../target/docs/desktop",
+  "validation": {
+    "notExported": false,
+    "invalidLink": true,
+    "notDocumented": true
+  },
+  "treatWarningsAsErrors": true,
+  "treatValidationWarningsAsErrors": true,
+  "readme": "none",
+  "disableSources": true,
+  "requiredToBeDocumented": ["TypeAlias", "Interface", "Function", "Class", "Variable", "Enum"]
+}

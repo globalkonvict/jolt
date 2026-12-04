@@ -1,6 +1,6 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "entryPoints": ["src/protocol.ts"],
+  "entryPoints": ["src/protocol.ts", "src/ipc.ts"],
   "out": "../../target/docs/protocol",
   "validation": {
     "notExported": true,

@@ -14,10 +14,12 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
+use ts_rs::TS;
 
 /// Whether a found runtime may be used.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(tag = "status", rename_all = "camelCase")]
+#[ts(export, export_to = "ipc.ts")]
 pub enum Support {
     /// At or above the minimum version.
     Supported,
@@ -29,11 +31,14 @@ pub enum Support {
 }
 
 /// One validated runtime executable.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "ipc.ts")]
 pub struct Installed {
     /// Adapter id: `node`, `bun`, `deno`.
     pub id: &'static str,
+    /// Name shown to people: `Node.js`, `Bun`, `Deno`.
+    pub name: &'static str,
     /// The version the executable reported.
     pub version: Version,
     /// Canonicalised executable path.
@@ -316,6 +321,7 @@ fn check(c: Candidate, path: PathBuf, timeout: Duration) -> Option<Installed> {
     let minimum = c.adapter.minimum_version();
     Some(Installed {
         id: c.adapter.id(),
+        name: c.adapter.display_name(),
         version,
         path,
         found_by: c.found_by,

@@ -1,0 +1,23 @@
+[package]
+name = "jolt-desktop"
+description = "The Jolt desktop app's Rust side: a thin layer of Tauri commands over jolt-core."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "jolt-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+jolt-core.workspace = true
+serde_json.workspace = true
+tauri = { version = "2.13", features = [] }
+
+[lints]
+workspace = true

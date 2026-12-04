@@ -1,0 +1,740 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T15:08:48Z",
+  "title": "Design System: Jolt",
+  "extensions": {
+    "colorMeta": {
+      "plum-strip-dark": {
+        "role": "primary",
+        "displayName": "Plum Strip (dark)",
+        "canonical": "#4b214b",
+        "oklch": "oklch(32.5% 0.088 327)",
+        "tonalRamp": [
+          "#0e090e",
+          "#2e1f2d",
+          "#523751",
+          "#795178",
+          "#9b729a",
+          "#b899b7",
+          "#d5c2d4",
+          "#f4ebf3"
+        ]
+      },
+      "plum-strip-light": {
+        "role": "primary",
+        "displayName": "Plum Strip (light)",
+        "canonical": "#5c2a5c",
+        "oklch": "oklch(37.4% 0.102 327)",
+        "tonalRamp": [
+          "#0f090e",
+          "#2f1f2e",
+          "#543653",
+          "#7c4e7b",
+          "#9f6f9e",
+          "#bb98ba",
+          "#d7c1d6",
+          "#f4ebf4"
+        ]
+      },
+      "plum-strip-hover-dark": {
+        "role": "primary",
+        "displayName": "Plum Strip Hover (dark)",
+        "canonical": "#5a2a5a",
+        "oklch": "oklch(37.0% 0.098 327)",
+        "tonalRamp": [
+          "#0f090e",
+          "#2e1f2e",
+          "#533653",
+          "#7b4f7a",
+          "#9e709d",
+          "#ba98b9",
+          "#d6c1d5",
+          "#f4ebf4"
+        ]
+      },
+      "plum-strip-hover-light": {
+        "role": "primary",
+        "displayName": "Plum Strip Hover (light)",
+        "canonical": "#6b356b",
+        "oklch": "oklch(42.0% 0.107 327)",
+        "tonalRamp": [
+          "#0f090f",
+          "#2f1e2f",
+          "#553554",
+          "#7d4d7d",
+          "#a06e9f",
+          "#bc97bb",
+          "#d8c1d7",
+          "#f5ebf4"
+        ]
+      },
+      "strip-ink-dark": {
+        "role": "primary",
+        "displayName": "Strip Ink (dark)",
+        "canonical": "#f6eef6",
+        "oklch": "oklch(95.8% 0.014 326)",
+        "tonalRamp": [
+          "#0c0b0c",
+          "#262426",
+          "#444044",
+          "#655f65",
+          "#868086",
+          "#a8a3a8",
+          "#cbc8cb",
+          "#efeeef"
+        ]
+      },
+      "strip-ink-light": {
+        "role": "primary",
+        "displayName": "Strip Ink (light)",
+        "canonical": "#fbf7fb",
+        "oklch": "oklch(98.0% 0.007 326)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262526",
+          "#434143",
+          "#636063",
+          "#848184",
+          "#a6a4a6",
+          "#cac8ca",
+          "#efeeef"
+        ]
+      },
+      "strip-ink-muted-dark": {
+        "role": "primary",
+        "displayName": "Muted Strip Ink (dark)",
+        "canonical": "#d2b9d1",
+        "oklch": "oklch(81.4% 0.043 327)",
+        "tonalRamp": [
+          "#0d0a0d",
+          "#292229",
+          "#4a3d49",
+          "#6d5a6c",
+          "#8f7b8e",
+          "#af9fae",
+          "#cfc6ce",
+          "#f1edf1"
+        ]
+      },
+      "strip-ink-muted-light": {
+        "role": "primary",
+        "displayName": "Muted Strip Ink (light)",
+        "canonical": "#dcc6db",
+        "oklch": "oklch(85.1% 0.037 327)",
+        "tonalRamp": [
+          "#0c0a0c",
+          "#292329",
+          "#493e48",
+          "#6c5b6b",
+          "#8d7c8d",
+          "#ada0ad",
+          "#cec6ce",
+          "#f1edf0"
+        ]
+      },
+      "plum-ink-dark": {
+        "role": "primary",
+        "displayName": "Plum Spot Ink (dark)",
+        "canonical": "#d59ad3",
+        "oklch": "oklch(76.1% 0.103 328)",
+        "tonalRamp": [
+          "#0f090e",
+          "#2f1e2e",
+          "#543553",
+          "#7c4e7b",
+          "#9f6f9e",
+          "#bb97ba",
+          "#d7c1d6",
+          "#f4ebf4"
+        ]
+      },
+      "plum-ink-light": {
+        "role": "primary",
+        "displayName": "Plum Spot Ink (light)",
+        "canonical": "#8b3a8a",
+        "oklch": "oklch(48.9% 0.150 328)",
+        "tonalRamp": [
+          "#100810",
+          "#331b32",
+          "#5c2e5b",
+          "#874286",
+          "#ac64aa",
+          "#c590c3",
+          "#debddb",
+          "#f7e9f6"
+        ]
+      },
+      "plum-selection-dark": {
+        "role": "primary",
+        "displayName": "Plum Selection (dark)",
+        "canonical": "#3a2440",
+        "oklch": "oklch(30.0% 0.057 319)",
+        "tonalRamp": [
+          "#0d0a0d",
+          "#29222c",
+          "#4a3c4e",
+          "#6e5874",
+          "#907996",
+          "#af9eb3",
+          "#cfc5d2",
+          "#f1edf2"
+        ]
+      },
+      "plum-selection-light": {
+        "role": "primary",
+        "displayName": "Plum Selection (light)",
+        "canonical": "#e5d3e5",
+        "oklch": "oklch(88.7% 0.031 326)",
+        "tonalRamp": [
+          "#0c0a0c",
+          "#282328",
+          "#483f48",
+          "#6a5c6a",
+          "#8b7d8b",
+          "#aca1ac",
+          "#cdc7cd",
+          "#f0edf0"
+        ]
+      },
+      "ink-night": {
+        "role": "neutral",
+        "displayName": "Ink Night (dark)",
+        "canonical": "#0e1015",
+        "oklch": "oklch(17.3% 0.011 268)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#404246",
+          "#5f6167",
+          "#808288",
+          "#a3a5a9",
+          "#c8c9cc",
+          "#eeeeef"
+        ]
+      },
+      "report-paper": {
+        "role": "neutral",
+        "displayName": "Report Paper (light)",
+        "canonical": "#f5f6f9",
+        "oklch": "oklch(97.3% 0.004 271)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252526",
+          "#414243",
+          "#606163",
+          "#818284",
+          "#a4a5a7",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "panel-dark": {
+        "role": "neutral",
+        "displayName": "Panel Ground (dark)",
+        "canonical": "#151821",
+        "oklch": "oklch(21.0% 0.018 270)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242528",
+          "#404248",
+          "#5e616b",
+          "#7e828c",
+          "#a2a5ac",
+          "#c7c9ce",
+          "#eeeef0"
+        ]
+      },
+      "panel-light": {
+        "role": "neutral",
+        "displayName": "Panel Ground (light)",
+        "canonical": "#eceef3",
+        "oklch": "oklch(94.9% 0.007 269)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414244",
+          "#606165",
+          "#818286",
+          "#a4a5a8",
+          "#c8c9cb",
+          "#eeeeef"
+        ]
+      },
+      "raised-dark": {
+        "role": "neutral",
+        "displayName": "Raised Ground (dark)",
+        "canonical": "#1b1f2a",
+        "oklch": "oklch(24.0% 0.022 269)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#232529",
+          "#3f4249",
+          "#5d616d",
+          "#7d828e",
+          "#a1a5ae",
+          "#c7c9ce",
+          "#edeef1"
+        ]
+      },
+      "raised-light": {
+        "role": "neutral",
+        "displayName": "Raised Ground (light)",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "active-line-dark": {
+        "role": "neutral",
+        "displayName": "Active Line (dark)",
+        "canonical": "#141821",
+        "oklch": "oklch(20.9% 0.019 266)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232529",
+          "#3f4248",
+          "#5d616b",
+          "#7e828d",
+          "#a1a5ad",
+          "#c7c9ce",
+          "#edeef0"
+        ]
+      },
+      "active-line-light": {
+        "role": "neutral",
+        "displayName": "Active Line (light)",
+        "canonical": "#eef0f5",
+        "oklch": "oklch(95.5% 0.007 269)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414244",
+          "#606165",
+          "#818286",
+          "#a4a5a8",
+          "#c8c9cb",
+          "#eeeeef"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)",
+        "canonical": "#e5e7ee",
+        "oklch": "oklch(92.8% 0.010 273)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#414245",
+          "#5f6166",
+          "#808288",
+          "#a4a5a9",
+          "#c8c9cb",
+          "#eeeeef"
+        ]
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "Ink (light)",
+        "canonical": "#14161c",
+        "oklch": "oklch(20.1% 0.012 271)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#404246",
+          "#5f6168",
+          "#808289",
+          "#a3a5aa",
+          "#c8c9cc",
+          "#eeeef0"
+        ]
+      },
+      "ink-muted-dark": {
+        "role": "neutral",
+        "displayName": "Muted Ink (dark)",
+        "canonical": "#a0a6b5",
+        "oklch": "oklch(72.5% 0.023 268)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232529",
+          "#3f424a",
+          "#5c616d",
+          "#7d828f",
+          "#a1a5ae",
+          "#c7c9cf",
+          "#edeef1"
+        ]
+      },
+      "ink-muted-light": {
+        "role": "neutral",
+        "displayName": "Muted Ink (light)",
+        "canonical": "#545b6b",
+        "oklch": "oklch(47.1% 0.027 267)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#23252a",
+          "#3e424b",
+          "#5b616f",
+          "#7c8291",
+          "#a0a5b0",
+          "#c6c9d0",
+          "#edeef1"
+        ]
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "Rule (dark)",
+        "canonical": "#262b37",
+        "oklch": "oklch(28.9% 0.023 267)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232529",
+          "#3f424a",
+          "#5c616d",
+          "#7d828f",
+          "#a1a5ae",
+          "#c7c9cf",
+          "#edeef1"
+        ]
+      },
+      "rule-light": {
+        "role": "neutral",
+        "displayName": "Rule (light)",
+        "canonical": "#d7dbe3",
+        "oklch": "oklch(89.1% 0.012 265)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#404246",
+          "#5e6167",
+          "#7f8289",
+          "#a3a5aa",
+          "#c8c9cc",
+          "#eeeef0"
+        ]
+      },
+      "rule-strong-dark": {
+        "role": "neutral",
+        "displayName": "Strong Rule (dark)",
+        "canonical": "#687083",
+        "oklch": "oklch(54.5% 0.031 267)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#23252b",
+          "#3d424d",
+          "#5a6171",
+          "#7b8293",
+          "#a0a5b2",
+          "#c6c9d1",
+          "#edeef2"
+        ]
+      },
+      "rule-strong-light": {
+        "role": "neutral",
+        "displayName": "Strong Rule (light)",
+        "canonical": "#868d9d",
+        "oklch": "oklch(64.3% 0.025 267)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#23252a",
+          "#3e424b",
+          "#5b616e",
+          "#7c8290",
+          "#a0a5af",
+          "#c6c9cf",
+          "#edeef1"
+        ]
+      },
+      "error-dark": {
+        "role": "error",
+        "displayName": "Error Red (dark)",
+        "canonical": "#ff8f86",
+        "oklch": "oklch(76.8% 0.137 26)",
+        "tonalRamp": [
+          "#130807",
+          "#3a1b18",
+          "#682d2a",
+          "#9a413c",
+          "#bf635c",
+          "#d5908a",
+          "#e8bdb9",
+          "#fceae7"
+        ]
+      },
+      "error-light": {
+        "role": "error",
+        "displayName": "Error Red (light)",
+        "canonical": "#b42318",
+        "oklch": "oklch(50.0% 0.182 30)",
+        "tonalRamp": [
+          "#150705",
+          "#401611",
+          "#72231b",
+          "#a93024",
+          "#d05546",
+          "#e3897b",
+          "#f1bab0",
+          "#ffe8e4"
+        ]
+      },
+      "error-ground-dark": {
+        "role": "error",
+        "displayName": "Error Ground (dark)",
+        "canonical": "#2a1416",
+        "oklch": "oklch(22.3% 0.036 15)",
+        "tonalRamp": [
+          "#0d0a0a",
+          "#2b2323",
+          "#4d3d3e",
+          "#725a5b",
+          "#947b7c",
+          "#b3a0a1",
+          "#d2c6c6",
+          "#f2eded"
+        ]
+      },
+      "error-ground-light": {
+        "role": "error",
+        "displayName": "Error Ground (light)",
+        "canonical": "#fbeae8",
+        "oklch": "oklch(95.0% 0.019 26)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#282423",
+          "#48403f",
+          "#6a5e5c",
+          "#8c7f7d",
+          "#aca2a1",
+          "#cec7c7",
+          "#f0eeed"
+        ]
+      },
+      "warning-dark": {
+        "role": "warning",
+        "displayName": "Warning Amber (dark)",
+        "canonical": "#f0c05a",
+        "oklch": "oklch(83.1% 0.131 84)",
+        "tonalRamp": [
+          "#0f0a03",
+          "#302305",
+          "#563d00",
+          "#805a00",
+          "#a37b1f",
+          "#bda169",
+          "#d8c7a6",
+          "#f5eee0"
+        ]
+      },
+      "warning-light": {
+        "role": "warning",
+        "displayName": "Warning Amber (light)",
+        "canonical": "#8a5300",
+        "oklch": "oklch(49.4% 0.109 67)",
+        "tonalRamp": [
+          "#100a05",
+          "#32210f",
+          "#5a3a16",
+          "#85551b",
+          "#a9763f",
+          "#c29d78",
+          "#dbc5ae",
+          "#f6ede3"
+        ]
+      },
+      "warning-ground-dark": {
+        "role": "warning",
+        "displayName": "Warning Ground (dark)",
+        "canonical": "#2a2112",
+        "oklch": "oklch(25.4% 0.029 80)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#28251f",
+          "#474137",
+          "#696051",
+          "#8b8172",
+          "#aba499",
+          "#cdc8c2",
+          "#f0eeeb"
+        ]
+      },
+      "warning-ground-light": {
+        "role": "warning",
+        "displayName": "Warning Ground (light)",
+        "canonical": "#fcf1dc",
+        "oklch": "oklch(96.1% 0.030 84)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#28251f",
+          "#474137",
+          "#686051",
+          "#8a8171",
+          "#aba498",
+          "#ccc9c1",
+          "#f0eeeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "code": {
+        "displayName": "Code",
+        "purpose": "Editor, results, inspector tree and console output, on the 24px line."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Interface text: tab title, runtime menu, buttons."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Status line, inspector source note, stepper."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Panel tabs and the inspector head, in tracked capitals."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "duration-quick",
+        "value": "100ms",
+        "purpose": "The inspector chevron turning; snaps under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "window-min",
+        "value": "720px"
+      },
+      {
+        "name": "window-default",
+        "value": "1200px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Run Button",
+      "kind": "button",
+      "refersTo": "button-run",
+      "description": "The strip's one solid control: runs the tab now (Cmd/Ctrl+Enter).",
+      "html": "<div class=\"ds-strip\"><button class=\"ds-btn-run\" type=\"button\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3l14 9-14 9V3z\"/></svg> Run</button></div>",
+      "css": ".ds-strip { background: #4b214b; padding: 6px 8px; display: inline-flex; } .ds-btn-run { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px; border: 1px solid #f6eef6; border-radius: 3px; background: #f6eef6; color: #4b214b; font: 700 13px/1 'Atkinson Hyperlegible Next', system-ui, sans-serif; cursor: pointer; } .ds-btn-run:hover { background: #5a2a5a; color: #f6eef6; } .ds-btn-run:focus-visible { outline: 2px solid #f6eef6; outline-offset: 1px; }"
+    },
+    {
+      "name": "Stop Button",
+      "kind": "button",
+      "refersTo": "button-stop",
+      "description": "Outlined; enabled only while a run is going (Cmd/Ctrl+.).",
+      "html": "<div class=\"ds-strip\"><button class=\"ds-btn-stop\" type=\"button\" title=\"Stop (Cmd+.)\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"/></svg> Stop</button><button class=\"ds-btn-stop\" type=\"button\" disabled><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"/></svg> Stop</button></div>",
+      "css": ".ds-strip { background: #4b214b; padding: 6px 8px; display: inline-flex; gap: 8px; } .ds-btn-stop { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px; border: 1px solid #d2b9d1; border-radius: 3px; background: transparent; color: #f6eef6; font: 400 13px/1 'Atkinson Hyperlegible Next', system-ui, sans-serif; cursor: pointer; } .ds-btn-stop:hover:enabled { background: #5a2a5a; } .ds-btn-stop:disabled { opacity: 0.55; cursor: default; } .ds-btn-stop:focus-visible { outline: 2px solid #f6eef6; outline-offset: 1px; }"
+    },
+    {
+      "name": "Mode Switch",
+      "kind": "custom",
+      "refersTo": "mode-option-selected",
+      "description": "Live or Manual: the selected option reads as state, never as a second Run.",
+      "html": "<div class=\"ds-strip\"><div class=\"ds-mode\" role=\"radiogroup\" aria-label=\"Run mode\"><label class=\"ds-mode-option ds-mode-on\"><input type=\"radio\" name=\"ds-mode\" checked> Live</label><label class=\"ds-mode-option\"><input type=\"radio\" name=\"ds-mode\"> Manual</label></div></div>",
+      "css": ".ds-strip { background: #4b214b; padding: 6px 8px; display: inline-flex; } .ds-mode { display: inline-flex; border: 1px solid #d2b9d1; border-radius: 3px; overflow: hidden; } .ds-mode-option { position: relative; display: inline-flex; align-items: center; height: 26px; padding: 0 12px; color: #d2b9d1; font: 400 13px/1 'Atkinson Hyperlegible Next', system-ui, sans-serif; cursor: pointer; } .ds-mode-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; } .ds-mode-on { background: #5a2a5a; box-shadow: inset 0 -2px 0 #f6eef6; color: #f6eef6; font-weight: 700; } .ds-mode-option:has(input:focus-visible) { outline: 2px solid #f6eef6; outline-offset: 1px; }"
+    },
+    {
+      "name": "Result Rows",
+      "kind": "custom",
+      "refersTo": "result-row",
+      "description": "Margin notes on the code's 24px line: value, inspected, error, warning and outdated, with a change bar.",
+      "html": "<ul class=\"ds-results\"><li class=\"ds-item\"><span class=\"ds-bar\"></span><button class=\"ds-row\" type=\"button\">\"HELLO, WORLD\"</button></li><li class=\"ds-item\"><button class=\"ds-row ds-current\" type=\"button\" aria-current=\"true\">{ id: 1042, customer: { name: \"Grace\" } }</button></li><li class=\"ds-item\"><button class=\"ds-row ds-error\" type=\"button\">TypeError: Cannot read properties of undefined</button></li><li class=\"ds-item\"><button class=\"ds-row ds-warning\" type=\"button\">careful: disk almost full</button></li><li class=\"ds-item\"><button class=\"ds-row ds-outdated\" type=\"button\">30 <span class=\"ds-count\">×3</span></button></li></ul>",
+      "css": ".ds-results { margin: 0; padding: 0; list-style: none; width: 420px; background: #0e1015; border-left: 1px solid #262b37; font: 400 14px/24px 'Atkinson Hyperlegible Mono', ui-monospace, monospace; } .ds-item { position: relative; height: 24px; display: flex; } .ds-bar { position: absolute; left: 0; top: 2px; bottom: 2px; width: 3px; background: #d59ad3; } .ds-row { flex: 1; min-width: 0; height: 24px; padding: 0 12px; border: 0; background: transparent; color: #e5e7ee; font: inherit; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; } .ds-row:hover { background: #141821; } .ds-row:focus-visible { outline: 2px solid #d59ad3; outline-offset: -2px; } .ds-current { background: #3a2440; box-shadow: inset 0 0 0 1px #d59ad3; } .ds-error { color: #ff8f86; background: #2a1416; } .ds-warning { color: #f0c05a; } .ds-outdated { color: #a0a6b5; font-style: italic; } .ds-count { font-size: 11px; color: #a0a6b5; }"
+    },
+    {
+      "name": "Panel Tabs",
+      "kind": "nav",
+      "refersTo": "panel-tab",
+      "description": "Console and Inspector, set like a manual's section heads.",
+      "html": "<div class=\"ds-panelbar\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Console <span class=\"ds-badge\">10</span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Inspector</button></div>",
+      "css": ".ds-panelbar { display: flex; height: 28px; background: #151821; border-top: 1px solid #262b37; border-bottom: 1px solid #262b37; } .ds-tab { height: 28px; padding: 0 12px; border: 0; background: transparent; color: #a0a6b5; font: 700 11px/1 'Atkinson Hyperlegible Next', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; } .ds-tab[aria-selected='true'] { color: #e5e7ee; box-shadow: inset 0 -2px 0 #d59ad3; } .ds-tab:hover { color: #e5e7ee; } .ds-tab:focus-visible { outline: 2px solid #d59ad3; outline-offset: -2px; } .ds-badge { font-weight: 400; letter-spacing: 0; color: #a0a6b5; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Status Line",
+      "kind": "custom",
+      "refersTo": "body-small",
+      "description": "One live region: what the run did and what to do next.",
+      "html": "<footer class=\"ds-status\"><span class=\"ds-status-main ds-status-error\" role=\"status\">Finished in 1.0 ms with an error at line 7.</span><span class=\"ds-status-item\">Node.js 26.9.0</span><span class=\"ds-status-item\">Live</span></footer>",
+      "css": ".ds-status { display: flex; align-items: center; gap: 12px; height: 24px; padding: 0 12px; background: #151821; border-top: 1px solid #262b37; color: #a0a6b5; font: 400 12px/1 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-variant-numeric: tabular-nums; width: 560px; } .ds-status-main { flex: 1; color: #e5e7ee; } .ds-status-error { color: #ff8f86; } .ds-status-item + .ds-status-item::before { content: '·'; margin-right: 12px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Margin Notes on a Technical Listing",
+    "overview": "Results are typeset as margin notes on a technical listing. The world is the printed technical report of the troff era: dense, exact, set on a strict baseline grid, printed in black ink plus one spot colour. In an Operate surface, the world lends only four things: type, palette, density and one signature move. Layout, navigation and controls stay the standard ones a developer already knows.\n\n**Signature move: margin change bars.** troff's margin character marked changed lines with a bar in the margin. In Jolt, a thin spot-ink bar (3px) at the left edge of the results column marks every line whose value changed since the previous run. It is functional and it is the only ornament. It never shifts layout, and it hides on results from older code.\n\n**Material character.** Paper and ink, not glass and light. Flat surfaces separated by hairline rules and by tone, never by drop shadows or blur.\n\n**Motion grammar.** Results, change bars and state changes appear instantly. The one transition is the tree's disclosure chevron, which turns in 100 ms; under reduced motion it snaps, and the open or closed state still shows. No decorative animation.\n\n**Imagery.** None in the app. The product's own screens are the only imagery anywhere, including the website.\n\n**The Shared Baseline Rule.** Every result sits on the exact baseline of the line that produced it. Type size, line height and padding exist to keep that true; nothing may break it.",
+    "keyCharacteristics": [
+      "One plum spot ink on cool, tinted grounds, in a dark and a light theme designed together.",
+      "Atkinson Hyperlegible Mono for everything the code produced, and Atkinson Hyperlegible Next for everything Jolt says.",
+      "A 24px code line shared by the editor, the results column, the inspector tree and the console.",
+      "Hairline rules and tonal steps instead of shadows.",
+      "Margin change bars as the only ornament."
+    ],
+    "rules": [
+      {
+        "name": "The Shared Baseline Rule",
+        "body": "Every result sits on the exact baseline of the line that produced it. Type size, line height and padding exist to keep that true; nothing may break it.",
+        "section": "overview"
+      },
+      {
+        "name": "The One Ink Rule",
+        "body": "Plum is the only hue in the chrome. If a second hue appears, it must be an error or a warning.",
+        "section": "colors"
+      },
+      {
+        "name": "The AA Both Ways Rule",
+        "body": "Every text and focus colour pair meets WCAG 2.2 AA in both themes. `apps/desktop/src/theme/theme.test.ts` measures it:",
+        "section": "colors"
+      },
+      {
+        "name": "The Current or Not Rule",
+        "body": "A result from older code is never shown at full strength. It turns muted italic, still readable at AA, and loses its change bar. A syntax error is always current and always full strength.",
+        "section": "colors"
+      },
+      {
+        "name": "The Constant Width Rule",
+        "body": "Anything the user's code produced is set in the mono. Anything Jolt says about it is set in the sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every number is set in tabular figures (`font-variant-numeric: tabular-nums` on the body), so timings, counts and line numbers align.",
+        "section": "typography"
+      },
+      {
+        "name": "The 24px Line Rule",
+        "body": "One code line is 24px everywhere it appears. Result rows, tree rows and logpoint dots stack line by line, so this height is also what makes each of them a full WCAG 2.2 target (SC 2.5.8).",
+        "section": "layout"
+      },
+      {
+        "name": "The Paper Rule",
+        "body": "If a surface needs to look lifted, give it the next ground tone and a hairline, not a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep every result on its line's baseline, on the 24px line.",
+      "**Do** use plum ink for change bars, selection, focus and the inspected result, and nowhere decorative.",
+      "**Do** set every number in tabular figures.",
+      "**Do** design each colour pair for both themes at once and add it to the contrast test.",
+      "**Do** mark results from older code as outdated (muted italic) rather than leave them looking current.",
+      "**Do** theme the parts the browser draws: text selection, scrollbars, the caret and focus rings."
+    ],
+    "donts": [
+      "**Don't** use gradients, glows, glass, blur or drop shadows.",
+      "**Don't** use oversized rounded cards, pills, or emoji as icons; icons come from Lucide at one stroke weight.",
+      "**Don't** use marketing illustration, in the app or on the website.",
+      "**Don't** wear a terminal or IDE costume (prompt glyphs, function-key bars, editor-clone chrome), and don't imitate another playground's look.",
+      "**Don't** give a second control the solid fill of Run.",
+      "**Don't** build a settings screen that looks like an admin-template form."
+    ]
+  }
+}

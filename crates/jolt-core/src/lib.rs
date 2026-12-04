@@ -10,6 +10,7 @@ pub mod harness;
 pub mod product;
 pub mod protocol;
 pub mod runtimes;
+pub mod session;
 pub mod spare;
 pub mod stacks;
 pub mod supervisor;

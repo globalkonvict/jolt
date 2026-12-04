@@ -1,94 +1,317 @@
 ---
 name: Jolt
 description: A desktop JavaScript and TypeScript scratchpad where each line's result is typeset beside it.
+colors:
+  plum-strip-dark: "#4b214b"
+  plum-strip-light: "#5c2a5c"
+  plum-strip-hover-dark: "#5a2a5a"
+  plum-strip-hover-light: "#6b356b"
+  strip-ink-dark: "#f6eef6"
+  strip-ink-light: "#fbf7fb"
+  strip-ink-muted-dark: "#d2b9d1"
+  strip-ink-muted-light: "#dcc6db"
+  plum-ink-dark: "#d59ad3"
+  plum-ink-light: "#8b3a8a"
+  plum-selection-dark: "#3a2440"
+  plum-selection-light: "#e5d3e5"
+  ink-night: "#0e1015"
+  report-paper: "#f5f6f9"
+  panel-dark: "#151821"
+  panel-light: "#eceef3"
+  raised-dark: "#1b1f2a"
+  raised-light: "#ffffff"
+  active-line-dark: "#141821"
+  active-line-light: "#eef0f5"
+  ink-dark: "#e5e7ee"
+  ink-light: "#14161c"
+  ink-muted-dark: "#a0a6b5"
+  ink-muted-light: "#545b6b"
+  rule-dark: "#262b37"
+  rule-light: "#d7dbe3"
+  rule-strong-dark: "#687083"
+  rule-strong-light: "#868d9d"
+  error-dark: "#ff8f86"
+  error-light: "#b42318"
+  error-ground-dark: "#2a1416"
+  error-ground-light: "#fbeae8"
+  warning-dark: "#f0c05a"
+  warning-light: "#8a5300"
+  warning-ground-dark: "#2a2112"
+  warning-ground-light: "#fcf1dc"
+typography:
+  code:
+    fontFamily: "Atkinson Hyperlegible Mono, ui-monospace, SF Mono, Menlo, Consolas, monospace"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: "24px"
+  body:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    fontFeature: "tnum"
+  body-small:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    fontFeature: "tnum"
+  label:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "11px"
+    fontWeight: 700
+    letterSpacing: "0.08em"
+rounded:
+  control: "3px"
+spacing:
+  "1": "4px"
+  "2": "8px"
+  "3": "12px"
+  "4": "16px"
+  "6": "24px"
+components:
+  button-run:
+    backgroundColor: "{colors.strip-ink-dark}"
+    textColor: "{colors.plum-strip-dark}"
+    rounded: "{rounded.control}"
+    padding: "0 12px"
+    height: "28px"
+  button-run-hover:
+    backgroundColor: "{colors.plum-strip-hover-dark}"
+    textColor: "{colors.strip-ink-dark}"
+  button-stop:
+    backgroundColor: "transparent"
+    textColor: "{colors.strip-ink-dark}"
+    rounded: "{rounded.control}"
+    padding: "0 12px"
+    height: "28px"
+  mode-option-selected:
+    backgroundColor: "{colors.plum-strip-hover-dark}"
+    textColor: "{colors.strip-ink-dark}"
+    height: "26px"
+    padding: "0 12px"
+  result-row:
+    backgroundColor: "{colors.ink-night}"
+    textColor: "{colors.ink-dark}"
+    typography: "{typography.code}"
+    height: "24px"
+    padding: "0 12px"
+  result-row-selected:
+    backgroundColor: "{colors.plum-selection-dark}"
+    textColor: "{colors.ink-dark}"
+  result-row-outdated:
+    textColor: "{colors.ink-muted-dark}"
+  change-bar:
+    backgroundColor: "{colors.plum-ink-dark}"
+    width: "3px"
+  panel-tab:
+    textColor: "{colors.ink-muted-dark}"
+    typography: "{typography.label}"
+    height: "28px"
+  panel-tab-selected:
+    textColor: "{colors.ink-dark}"
 ---
-
-<!-- SEED: established with the user before implementation; re-run /impeccable document once there's code to capture the actual tokens and components. -->
 
 # Design System: Jolt
 
-Seed written in milestone M0 with Impeccable's `document` seed mode, from a direction roll (degraded: no catalog challengers, because Impeccable telemetry is off). The owner's brief answered the discovery questions (BUILD_BRIEF Appendix C). It commits the visual world and its invariants; it does not pretend implementation tokens exist. The first build (main window, M2) resolves values, and `/impeccable document` then refreshes this file and writes `.impeccable/design.json`. The first surface's direction contract lives in `apps/desktop/.impeccable/surfaces/src-app-tsx.md`.
+The seed came from milestone M0, written with Impeccable's `document` seed mode. The owner's brief answered the discovery questions (BUILD_BRIEF Appendix C). This version was refreshed in M2 from the first build, the main window, after its critique and audit. The frontmatter holds the tokens exactly as they ship:
+
+- colours in `apps/desktop/src/theme/dark.json` and `light.json`;
+- everything else in `apps/desktop/src/styles/global.css`.
+
+The main window's direction contract lives in `apps/desktop/.impeccable/surfaces/src-app-tsx.md`.
 
 ## Overview
 
-**Thesis.** Results are typeset as margin notes on a technical listing. The world is the printed technical report of the troff era: dense, exact, set on a strict baseline grid, printed in black ink plus one spot colour. In an Operate surface, the world lends only four things: type, palette, density and one signature move. Layout, navigation and controls stay the standard ones a developer already knows.
+**Creative North Star: "Margin Notes on a Technical Listing"**: results are typeset as margin notes on a technical listing. The world is the printed technical report of the troff era: dense, exact, set on a strict baseline grid, printed in black ink plus one spot colour. In an Operate surface, the world lends only four things: type, palette, density and one signature move. Layout, navigation and controls stay the standard ones a developer already knows.
 
-**Signature move: margin change bars.** troff's margin character marked changed lines with a bar in the margin. In Jolt, a thin spot-ink bar in the gutter between code and results marks every line whose reported value changed in the latest run. It is functional, it is the only ornament, and it never shifts layout.
+**Signature move: margin change bars.** troff's margin character marked changed lines with a bar in the margin. In Jolt, a thin spot-ink bar (3px) at the left edge of the results column marks every line whose value changed since the previous run. It is functional and it is the only ornament. It never shifts layout, and it hides on results from older code.
 
 **Material character.** Paper and ink, not glass and light. Flat surfaces separated by hairline rules and by tone, never by drop shadows or blur.
 
-**Motion grammar.** Results appear instantly; no fade or slide on arrival. Change bars may appear with a brief opacity step (under 120 ms), removed entirely under reduced motion. No decorative animation.
+**Motion grammar.** Results, change bars and state changes appear instantly. The one transition is the tree's disclosure chevron, which turns in 100 ms; under reduced motion it snaps, and the open or closed state still shows. No decorative animation.
 
 **Imagery.** None in the app. The product's own screens are the only imagery anywhere, including the website.
 
 **The Shared Baseline Rule.** Every result sits on the exact baseline of the line that produced it. Type size, line height and padding exist to keep that true; nothing may break it.
 
+**Key Characteristics:**
+
+- One plum spot ink on cool, tinted grounds, in a dark and a light theme designed together.
+- Atkinson Hyperlegible Mono for everything the code produced, and Atkinson Hyperlegible Next for everything Jolt says.
+- A 24px code line shared by the editor, the results column, the inspector tree and the console.
+- Hairline rules and tonal steps instead of shadows.
+- Margin change bars as the only ornament.
+
 ## Colors
 
-Strategy: restrained with a committed spot ink. Tinted grounds (never neutral grey, never cream), true ink for text, one plum spot ink for the shell and the signature move, and red and amber only where they carry meaning. Dark and light are designed together as equals; the app follows the system setting by default.
+Restrained, with a committed spot ink:
+
+- grounds are tinted, never neutral grey and never cream;
+- text is true ink;
+- one plum carries the shell and the signature move;
+- red and amber appear only where they carry meaning.
+
+Dark and light are designed together as equals, and the app follows the system setting. Syntax colours live in the same theme files and keep to the same palette: plum keywords and types, green strings, blue numbers, muted comments.
 
 ### Primary
 
-- **Plum spot ink** `[to be resolved during implementation]`: the colour of a report cover. Carries the top strip, selection, focus rings and the margin change bars. Never used for body text or for errors.
+- **Plum strip** (`plum-strip-*`): the colour of a report cover.
+  - Carries the top strip, which the active tab is cut out of.
+  - Its hover step (`plum-strip-hover-*`) also fills the selected Live/Manual option.
+- **Plum ink** (`plum-ink-*`): the spot ink on the page.
+  - Used for change bars, focus rings, the active panel tab's underline and the outline of the inspected result.
+  - Never used for body text or errors.
+- **Plum selection** (`plum-selection-*`): text selection, search matches, and the fill of the result open in the inspector.
+- **Strip ink** (`strip-ink-*`, `strip-ink-muted-*`): text and hairlines on the strip.
+  - Strip ink is also the fill of the Run button, the one solid control.
 
 ### Neutral
 
-- **Report paper** (light ground) `[to be resolved during implementation]`: a cool, faintly tinted white. Not cream.
-- **Ink night** (dark ground) `[to be resolved during implementation]`: a deep ink-black with a slight cool tint. Not neutral grey.
-- **Ink** (text) and **muted ink** (secondary text, line numbers) `[to be resolved during implementation]`, one pair per theme.
-- **Rule** (hairlines between panes and rows) `[to be resolved during implementation]`.
+- **Ink night** (dark ground) and **Report paper** (light ground): the editor and results ground.
+- **Panel** (`panel-*`): one tonal step off the ground. Used for the bottom panel and the status line.
+- **Raised** (`raised-*`): the one surface above the panel. Reserved for floating surfaces (the M3 command palette).
+- **Active line** (`active-line-*`): the editor's current line and hover rows. It is a whisper of tone, never a state anyone must read.
+- **Ink** and **muted ink** (`ink-*`, `ink-muted-*`):
+  - Ink is body text.
+  - Muted ink is line numbers, labels, sources, and results from older code (set in italic as well).
+- **Rule** and **strong rule** (`rule-*`, `rule-strong-*`): hairlines between panes and rows, and control borders.
 
 ### State
 
-- **Error red** and **warning amber** `[to be resolved during implementation]`: only for errors, warnings and failed runs. Never decorative.
+- **Error red** with its **error ground**: uncaught errors, syntax errors, failed asserts and `console.error`, in the results column, the console, the editor's error band and the status line.
+- **Warning amber** with its **warning ground**: `console.warn` and runtime warnings.
 
 ### Named Rules
 
 **The One Ink Rule.** Plum is the only hue in the chrome. If a second hue appears, it must be an error or a warning.
 
-**The AA Both Ways Rule.** Every text and focus colour pair meets WCAG 2.2 AA in both themes, measured, before it ships.
+**The AA Both Ways Rule.** Every text and focus colour pair meets WCAG 2.2 AA in both themes. `apps/desktop/src/theme/theme.test.ts` measures it:
+
+- text pairs at 4.5:1 or more;
+- the plum outline at 3:1 against the ground and the selection.
+
+**The Current or Not Rule.** A result from older code is never shown at full strength. It turns muted italic, still readable at AA, and loses its change bar. A syntax error is always current and always full strength.
 
 ## Typography
 
-- **Code and values:** Atkinson Hyperlegible Mono, constant width. Chosen because values must be unambiguous: its 0/O, 1/l/I and quote forms are distinct by design.
-- **Interface text:** Atkinson Hyperlegible Next, from the same family, so chrome and code read as one system.
-- Both are bundled and subset; licence expected to be SIL OFL 1.1, to be confirmed from the font files' own licence when bundling in M2.
-- Exact sizes, weights and the editor line height: `[to be resolved during implementation]`.
+**Code Font:** Atkinson Hyperlegible Mono (with ui-monospace, SF Mono, Menlo, Consolas)
+**Interface Font:** Atkinson Hyperlegible Next (with system-ui)
+
+**Character:** One family in two cuts. The mono's 0/O, 1/l/I and quote forms are distinct by design, so values are unambiguous. The sans, from the same family, makes chrome and code read as one system. Both are bundled as Latin subsets under the SIL OFL 1.1 (ADR 0018).
 
 ### Hierarchy
 
-- Panel labels are set like manual section heads: bold, capitals, slightly tracked, small.
-- Figures are tabular everywhere (timings, counts, line numbers, sizes), so columns of numbers align.
+- **Code** (400, 14px, 24px line): the editor, results, the inspector tree and console output. Italic only for comments and for outdated results; bold only for function names.
+- **Body** (400, 13px): interface text, such as the tab title, the runtime menu and buttons.
+- **Body small** (400, 12px): the status line, the inspector's source note and the stepper.
+- **Label** (700, 11px, 0.08em tracking, capitals): panel tabs and the inspector's "LINE 9" head, set like a manual's section heads.
 
 ### Named Rules
 
 **The Constant Width Rule.** Anything the user's code produced is set in the mono. Anything Jolt says about it is set in the sans.
 
+**The Tabular Figures Rule.** Every number is set in tabular figures (`font-variant-numeric: tabular-nums` on the body), so timings, counts and line numbers align.
+
 ## Layout
 
-Dense but legible: generous line height in the editor, tight chrome everywhere else. Editor and results share one baseline grid and one vertical scroll. Panels (console, inspector) collapse; nothing is modal unless it must be. Exact measurements are resolved in M2.
+The window has four bands, top to bottom:
+
+1. The top strip (40px).
+2. The workspace: editor and results side by side at 3:2.
+3. The bottom panel: a 28px bar that opens to 38% of the window, never under 120px.
+4. The status line (24px).
+
+The window opens at 1200×760 and can shrink to 720×420.
+
+The editor and the results column share one 24px line grid and one vertical scroll. The results column moves with the editor's scroll, and renders only the rows in view. Chrome is tight; code is generous.
+
+Spacing follows a 4px scale: 4, 8, 12, 16 and 24px. Panels collapse; nothing is modal.
+
+**The 24px Line Rule.** One code line is 24px everywhere it appears. Result rows, tree rows and logpoint dots stack line by line, so this height is also what makes each of them a full WCAG 2.2 target (SC 2.5.8).
 
 ## Elevation & Depth
 
-Flat. Depth comes from tone (a slightly different ground for panels) and hairline rules. No drop shadows on panels, no blur, no glass. The command palette is the one floating surface, separated by a rule and a ground change rather than a large shadow.
+Flat. Depth comes from tone and hairline rules:
+
+- the panel ground is one step off the editor ground;
+- hairlines (1px) separate panes and rows.
+
+No shadow exists in the shipped code. The command palette (M3) will be the one floating surface, separated by the raised ground and a rule rather than a large shadow.
+
+**The Paper Rule.** If a surface needs to look lifted, give it the next ground tone and a hairline, not a shadow.
 
 ## Shapes
 
-Square-shouldered: small corner radii on controls only (in the range of a couple of pixels), square panes and rules. No pills, no large rounded cards.
+Square-shouldered:
+
+- controls have a slight curve (3px);
+- panes, rows, rules and the selection outline are square;
+- change bars are 3px wide and square-ended.
+
+No pills, no large rounded cards.
+
+## Components
+
+### Buttons
+
+- **Run** is the strip's one solid control.
+  - Strip-ink fill and plum text, bold.
+  - 28px tall with 12px side padding.
+  - On hover it inverts to the plum hover step with strip-ink text.
+- **Stop** is outlined in muted strip ink with a transparent fill.
+  - Disabled (55% opacity) unless a run is going.
+  - Its title names its shortcut.
+- **Focus:** a 2px ring in plum ink. Inside the strip, the ring is strip ink.
+
+### Mode switch (Live / Manual)
+
+- A radio group in a hairline frame on the strip.
+- The selected option is state, not an action: the plum hover fill, a 2px strip-ink underline, and bold text.
+- It must never look like Run.
+
+### Result rows
+
+- Each row is a full-width, 24px button in the code font, on its line's baseline.
+- Tone follows the kind:
+  - values are ink;
+  - errors (runtime, syntax, failed asserts, `console.error`) are error red on the error ground;
+  - warnings are amber.
+- The inspected row takes the plum selection fill with a 1px plum outline.
+- Rows from older code are muted italic, with no change bar.
+- Each row's title carries its full text and notes, because rows are cut to fit.
+- The column is one tab stop; Up and Down move between rows.
+
+### Margin change bar (signature)
+
+A 3px plum bar at the left edge of the results column, inset 2px top and bottom, beside each value that changed since the previous run. Screen readers hear "changed since the last run" in the row's name instead.
+
+### Bottom panel
+
+- Panel tabs (Console, Inspector) use the label type; the selected tab is ink with a plum underline.
+- **Collapsed:** the bar shows the latest console entry or syntax error with its line, in its tone, muted italic when outdated.
+- **Inspector:** starts with a "LINE N" label head and a muted source note, then a WAI-ARIA tree on the 24px grid. An open node shows a short summary (`Array(120)`, `Map(2)`) instead of repeating its children.
+
+### Status line
+
+- One live region in body-small type on the panel ground.
+- It says what the run did and what to do next: finished, finished with an error at line N, stopped and why, syntax error, or edited since the last run.
+- Failures are set in error red. The runtime and the mode follow on the right.
 
 ## Do's and Don'ts
 
 ### Do
 
-- Keep every result on its line's baseline.
-- Use the plum ink for the change bars, selection and focus, and nowhere decorative.
-- Set every number in tabular figures.
-- Design each colour pair for both themes at once.
+- **Do** keep every result on its line's baseline, on the 24px line.
+- **Do** use plum ink for change bars, selection, focus and the inspected result, and nowhere decorative.
+- **Do** set every number in tabular figures.
+- **Do** design each colour pair for both themes at once and add it to the contrast test.
+- **Do** mark results from older code as outdated (muted italic) rather than leave them looking current.
+- **Do** theme the parts the browser draws: text selection, scrollbars, the caret and focus rings.
 
 ### Don't
 
-- No gradients, glows, glass or blur.
-- No oversized rounded cards, pills or emoji used as icons.
-- No marketing illustration, in the app or on the website.
-- No terminal or IDE costume (prompt glyphs, function-key bars, editor-clone chrome), and nothing that imitates another playground's look.
-- No settings screen that looks like an admin-template form.
+- **Don't** use gradients, glows, glass, blur or drop shadows.
+- **Don't** use oversized rounded cards, pills, or emoji as icons; icons come from Lucide at one stroke weight.
+- **Don't** use marketing illustration, in the app or on the website.
+- **Don't** wear a terminal or IDE costume (prompt glyphs, function-key bars, editor-clone chrome), and don't imitate another playground's look.
+- **Don't** give a second control the solid fill of Run.
+- **Don't** build a settings screen that looks like an admin-template form.
