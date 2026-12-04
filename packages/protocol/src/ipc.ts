@@ -24,6 +24,31 @@ snippets: string, };
 export type EnvVars = Array<[string, string]>;
 
 /**
+ * Formatter settings, from the app's settings.
+ */
+export type FormatOptions = { 
+/**
+ * Spaces per indent level (ignored with tabs).
+ */
+indentWidth: number, 
+/**
+ * Indent with tabs instead of spaces.
+ */
+useTabs: boolean, 
+/**
+ * Preferred maximum line length.
+ */
+lineWidth: number, 
+/**
+ * End statements with semicolons.
+ */
+semicolons: boolean, 
+/**
+ * Prefer single quotes over double quotes.
+ */
+singleQuotes: boolean, };
+
+/**
  * One validated runtime executable.
  */
 export type Installed = { 

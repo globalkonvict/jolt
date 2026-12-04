@@ -7,6 +7,7 @@
 #![deny(missing_docs)]
 
 pub mod appdata;
+pub mod format;
 pub mod harness;
 pub mod packages;
 pub mod product;
