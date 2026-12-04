@@ -225,27 +225,24 @@ mod tests {
             "\"ab\"… 3 more characters"
         );
         assert_eq!(inner(&Preview::Symbol { description: None }), "Symbol()");
-        let response = |status_text: &str| Preview::Response {
+        let response = |status_text: &str, url: &str| Preview::Response {
             status: 200,
             status_text: status_text.into(),
-            url: "https://example.com/".into(),
+            url: url.into(),
             headers: vec![],
             body: ResponseBody::Reading,
         };
+        let url = "https://example.com/";
         assert_eq!(
-            inner(&response("OK")),
+            inner(&response("OK", url)),
             "Response { 200 OK https://example.com/ }"
         );
         assert_eq!(
-            inner(&response("")),
+            inner(&response("", url)),
             "Response { 200 https://example.com/ }"
         );
         // `new Response('x')` has neither status text nor URL.
-        let bare = Preview::Response {
-            url: String::new(),
-            ..response("")
-        };
-        assert_eq!(inner(&bare), "Response { 200 }");
+        assert_eq!(inner(&response("", "")), "Response { 200 }");
     }
 
     #[test]

@@ -91,9 +91,7 @@ export function StatusLine({ tab }: StatusLineProps) {
           </button>
         </span>
       )}
-      {runtime && (
-        <span className={styles.item}>{runtimeName(runtime)}</span>
-      )}
+      {runtime && <span className={styles.item}>{runtimeName(runtime)}</span>}
       {off.length > 0 && (
         <span className={styles.item}>
           <button
