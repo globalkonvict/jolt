@@ -1,0 +1,41 @@
+/* Inspector.module.css: the inspector panel's layout. */
+
+.inspector {
+  padding: var(--space-2) var(--space-3);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--color-ink-muted);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: var(--hairline) solid var(--color-rule-strong);
+  border-radius: var(--radius-control);
+  background: transparent;
+  cursor: pointer;
+}
+
+.step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.position {
+  color: var(--color-ink-muted);
+  font-size: var(--ui-small);
+}

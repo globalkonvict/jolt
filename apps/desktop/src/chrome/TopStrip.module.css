@@ -1,0 +1,117 @@
+/* TopStrip.module.css: the plum strip, the one place the spot ink fills a surface. */
+
+.strip {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  height: var(--strip-height);
+  padding: 0 var(--space-2) 0 0;
+  background: var(--color-strip);
+  color: var(--color-strip-ink);
+}
+
+.strip :focus-visible {
+  outline-color: var(--color-strip-ink);
+}
+
+.tabs {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-4);
+  font-family: var(--font-code);
+  font-size: var(--ui-size);
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.select {
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--color-strip-ink-muted);
+  border-radius: var(--radius-control);
+  background: var(--color-strip);
+  color: var(--color-strip-ink);
+}
+
+.mode {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: var(--hairline) solid var(--color-strip-ink-muted);
+  border-radius: var(--radius-control);
+}
+
+.modeOption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 var(--space-3);
+  color: var(--color-strip-ink-muted);
+  cursor: pointer;
+}
+
+.modeOption input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.modeOption:has(input:checked) {
+  background: var(--color-strip-ink);
+  color: var(--color-strip);
+}
+
+.modeOption:has(input:focus-visible) {
+  outline: var(--focus-ring) solid var(--color-strip-ink);
+  outline-offset: 1px;
+}
+
+.run,
+.stop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 28px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.run {
+  border: var(--hairline) solid var(--color-strip-ink);
+  background: var(--color-strip-ink);
+  color: var(--color-strip);
+  font-weight: 700;
+}
+
+.stop {
+  border: var(--hairline) solid var(--color-strip-ink-muted);
+  background: transparent;
+  color: var(--color-strip-ink);
+}
+
+.stop:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.run:hover,
+.stop:hover:enabled {
+  background: var(--color-strip-hover);
+  color: var(--color-strip-ink);
+}

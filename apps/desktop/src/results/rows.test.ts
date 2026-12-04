@@ -1,0 +1,54 @@
+// rows.test.ts: which entry each line of the results column shows.
+
+import { describe, expect, it } from 'vitest';
+import { apply, begin, emptyTab, started, type TabRun } from '../state/run';
+import { error, finished, log, num, str, value } from '../test/build';
+import { errorLines, rows } from './rows';
+
+function tabWith(events: Parameters<typeof apply>[2], extra: Partial<TabRun> = {}): TabRun {
+  const tab = started(begin(emptyTab(), 1), 1, { status: 'started', runId: 1, warnings: [] });
+  return { ...apply(tab, 1, [...events, finished(1)]), ...extra };
+}
+
+describe('rows', () => {
+  it('is empty before any run', () => {
+    expect(rows(undefined).size).toBe(0);
+    expect(errorLines(undefined)).toEqual([]);
+  });
+
+  it('shows the latest value, with a count for loops', () => {
+    const tab = tabWith([value(1, 2, num(1), 0), value(1, 2, num(2), 1)]);
+    expect(rows(tab).get(2)).toMatchObject({ kind: 'value', text: '2', count: 2 });
+  });
+
+  it('prefers syntax errors, then runtime errors, then values, then console output', () => {
+    const tab = tabWith(
+      [
+        log(1, 1, [str('logged')]),
+        log(1, 2, [str('logged')]),
+        value(1, 2, num(5)),
+        value(1, 3, num(5)),
+        { type: 'error', runId: 1, error: error(3, 'bad') },
+      ],
+      {
+        problems: [{ message: 'Unexpected token', line: 4, column: 1 }],
+        warnings: [
+          { message: 'nothing to report', line: 4, column: 1 },
+          { message: 'nothing to report', line: 6, column: 1 },
+        ],
+      },
+    );
+    const all = rows(tab);
+    expect(all.get(1)).toMatchObject({ kind: 'console', text: 'logged' });
+    expect(all.get(2)).toMatchObject({ kind: 'value', text: '5' });
+    expect(all.get(3)).toMatchObject({ kind: 'error', text: 'TypeError: bad' });
+    expect(all.get(4)).toMatchObject({ kind: 'error', text: 'SyntaxError: Unexpected token' });
+    expect(all.get(6)).toMatchObject({ kind: 'warning' });
+    expect(errorLines(tab)).toEqual([3, 4]);
+  });
+
+  it('leaves console groups out of the column', () => {
+    const tab = tabWith([log(1, 1, [str('title')], 'group')]);
+    expect(rows(tab).has(1)).toBe(false);
+  });
+});

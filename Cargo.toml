@@ -2,7 +2,7 @@
 # only with an ADR (BUILD_BRIEF section 4.1).
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["crates/*", "apps/desktop/src-tauri"]
 
 [workspace.package]
 version = "0.1.0"

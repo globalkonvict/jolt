@@ -1,0 +1,91 @@
+/* ValueTree.module.css: the inspector's tree rows, one per visible node. */
+
+.tree {
+  font-family: var(--font-code);
+  font-size: var(--code-size);
+  line-height: var(--code-line);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  padding-left: calc((var(--level) - 1) * var(--space-4));
+  cursor: default;
+}
+
+.row:hover,
+.row[aria-selected="true"] {
+  background: var(--color-active-line);
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.twisty {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-4);
+  height: var(--code-line);
+  color: var(--color-ink-muted);
+}
+
+.twisty svg {
+  transition: transform var(--duration-quick);
+}
+
+.twisty svg[data-open] {
+  transform: rotate(90deg);
+}
+
+.entry {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.key {
+  flex: none;
+  color: var(--syntax-property);
+}
+
+.key::after {
+  content: ":";
+  color: var(--color-ink-muted);
+}
+
+.value {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.value[data-kind="string"] {
+  color: var(--syntax-string);
+}
+
+.value[data-kind="number"],
+.value[data-kind="bigint"],
+.value[data-kind="boolean"] {
+  color: var(--syntax-number);
+}
+
+.value[data-kind="error"] {
+  color: var(--color-error);
+}
+
+.note {
+  color: var(--color-ink-muted);
+  font-family: var(--font-ui);
+  font-size: var(--ui-small);
+}
+
+.block {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--color-ink-muted);
+  font: inherit;
+}

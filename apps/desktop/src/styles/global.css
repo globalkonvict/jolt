@@ -1,0 +1,98 @@
+/* global.css: the non-colour design tokens and the page's base rules.
+ *
+ * Why it exists: every component reads spacing, type and motion from these
+ * custom properties (ADR 0005); colours come from the theme files and are set
+ * on the root by theme.ts. Nothing here names a colour.
+ * Talks to: every component stylesheet. */
+
+@import "@fontsource/atkinson-hyperlegible-mono/latin-400.css";
+@import "@fontsource/atkinson-hyperlegible-mono/latin-400-italic.css";
+@import "@fontsource/atkinson-hyperlegible-mono/latin-700.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-700.css";
+
+:root {
+  --font-code: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-ui: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* The code grid: results share this line height, so they sit on their line's baseline. */
+  --code-size: 14px;
+  --code-line: 22px;
+
+  --ui-size: 13px;
+  --ui-small: 12px;
+  --label-size: 11px;
+  --label-tracking: 0.08em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  --radius-control: 3px;
+  --hairline: 1px;
+  --bar-width: 3px;
+  --focus-ring: 2px;
+
+  --strip-height: 40px;
+  --status-height: 24px;
+  --panel-bar-height: 28px;
+
+  --duration-quick: 100ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: var(--focus-ring) solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over every component's own transition. */
+    transition-duration: 0ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: as above, for animations. */
+    animation-duration: 0ms !important;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

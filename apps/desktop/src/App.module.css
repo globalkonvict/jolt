@@ -1,0 +1,14 @@
+/* App.module.css: the window grid. Editor about 60%, results about 40%. */
+
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  flex: 1;
+  min-height: 0;
+}

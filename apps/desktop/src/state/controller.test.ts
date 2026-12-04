@@ -1,0 +1,146 @@
+// controller.test.ts: when code runs, and how results reach the stores.
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NotRecorded } from '../ipc/errors';
+import { strings } from '../strings';
+import { finished, num, runtime, value } from '../test/build';
+import { fakeIpc } from '../test/fakeIpc';
+import { createController, REVEAL_AFTER_MS } from './controller';
+
+const tab = {
+  id: 't1',
+  title: 'scratch.ts',
+  code: '1',
+  filename: 'scratch.ts',
+  runtimeId: null,
+  logpoints: [],
+};
+
+async function ready(ipc = fakeIpc()) {
+  const controller = createController(ipc, { tabs: [tab], activeId: 't1' });
+  await controller.init();
+  return { controller, ipc };
+}
+
+/** Lets promise callbacks and the event batch timer run. */
+async function settle() {
+  await vi.advanceTimersByTimeAsync(20);
+}
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+describe('controller', () => {
+  it('picks the first supported runtime and runs the tab', async () => {
+    const tooOld = {
+      ...runtime('bun', 'Bun'),
+      support: { status: 'tooOld' as const, minimum: { major: 1, minor: 2, patch: 0 } },
+    };
+    const { controller, ipc } = await ready(fakeIpc({ runtimes: [tooOld, runtime()] }));
+    expect(controller.app.get().tabs[0].runtimeId).toBe('node');
+    expect(ipc.runs).toHaveLength(1);
+    expect(ipc.runs[0].spec).toMatchObject({
+      tab: 't1',
+      code: '1',
+      runtime: 'node',
+      runtimePath: '/usr/bin/node',
+    });
+  });
+
+  it('shows the results of a finished run', async () => {
+    const { controller, ipc } = await ready();
+    const [run] = ipc.runs;
+    run.emit(value(run.runId, 1, num(1)), finished(run.runId));
+    await settle();
+    expect(controller.runs.get().t1.shown?.values.get(1)).toBeDefined();
+  });
+
+  it('runs after a pause in typing in live mode, and only on Run in manual mode', async () => {
+    const { controller, ipc } = await ready();
+    controller.edit('t1', '2');
+    controller.edit('t1', '22');
+    await vi.advanceTimersByTimeAsync(299);
+    expect(ipc.runs).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(ipc.runs).toHaveLength(2);
+    expect(ipc.runs[1].spec.code).toBe('22');
+    controller.setMode('manual');
+    controller.edit('t1', '3');
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(ipc.runs).toHaveLength(2);
+    controller.run('t1');
+    expect(ipc.runs).toHaveLength(3);
+  });
+
+  it('never shows a late result from an older run', async () => {
+    const { controller, ipc } = await ready();
+    controller.run('t1');
+    const [old, current] = ipc.runs;
+    current.emit(value(current.runId, 1, num(2)), finished(current.runId));
+    old.emit(value(old.runId, 1, num(1)), finished(old.runId));
+    await settle();
+    expect(controller.runs.get().t1.shown?.values.get(1)?.values).toEqual([num(2)]);
+  });
+
+  it('reveals a slow run after a moment', async () => {
+    const { controller, ipc } = await ready();
+    const [run] = ipc.runs;
+    run.emit(value(run.runId, 1, num(1)));
+    await settle();
+    expect(controller.runs.get().t1.shown).toBeNull();
+    await vi.advanceTimersByTimeAsync(REVEAL_AFTER_MS);
+    expect(controller.runs.get().t1.shown?.status).toBe('starting');
+  });
+
+  it('says plainly when there is no runtime, or no recording', async () => {
+    const none = await ready(fakeIpc({ runtimes: [] }));
+    expect(none.controller.app.get().notice).toBe(strings.status.noRuntime);
+    const unrecorded = await ready(fakeIpc({ answer: () => new NotRecorded() }));
+    await settle();
+    expect(unrecorded.controller.app.get().notice).toBe(strings.status.notRecorded);
+    const broken = await ready(fakeIpc({ answer: () => new Error('runtime vanished') }));
+    await settle();
+    expect(broken.controller.app.get().notice).toBe(strings.status.runFailed('runtime vanished'));
+  });
+
+  it('stops, expands in the shown run, and re-runs on a runtime switch', async () => {
+    const { controller, ipc } = await ready(
+      fakeIpc({ runtimes: [runtime(), runtime('deno', 'Deno')] }),
+    );
+    controller.expand('t1', 3);
+    expect(ipc.calls).toEqual([]);
+    const [run] = ipc.runs;
+    run.emit(finished(run.runId));
+    await settle();
+    controller.expand('t1', 3);
+    controller.stop('t1');
+    expect(ipc.calls).toEqual([`expand t1 ${run.runId} 3`, 'stop t1']);
+    controller.setRuntime('t1', 'deno');
+    expect(ipc.runs.at(-1)?.spec.runtime).toBe('deno');
+  });
+
+  it('toggles logpoints and moves them, and the selection, with edits', async () => {
+    const { controller, ipc } = await ready();
+    controller.toggleLogpoint('t1', 3);
+    controller.toggleLogpoint('t1', 1);
+    expect(controller.app.get().tabs[0].logpoints).toEqual([1, 3]);
+    expect(ipc.runs.at(-1)?.spec.logpoints).toEqual([1, 3]);
+    controller.select('t1', 3);
+    expect(controller.app.get()).toMatchObject({ panel: 'inspector', panelOpen: true });
+    controller.remapLines('t1', (line) => (line === 1 ? null : line + 1));
+    expect(controller.app.get().tabs[0].logpoints).toEqual([4]);
+    expect(controller.app.get().selection).toEqual({ tab: 't1', line: 4 });
+    controller.remapLines('t1', () => null);
+    expect(controller.app.get().selection).toBeNull();
+  });
+
+  it('shows and toggles the bottom panel', async () => {
+    const { controller } = await ready();
+    controller.showPanel();
+    expect(controller.app.get().panelOpen).toBe(true);
+    controller.showPanel();
+    expect(controller.app.get().panelOpen).toBe(false);
+    controller.showPanel('inspector');
+    expect(controller.app.get()).toMatchObject({ panel: 'inspector', panelOpen: true });
+  });
+});

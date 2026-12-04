@@ -1,0 +1,48 @@
+// theme.test.ts: themes become CSS variables, and their text colours pass WCAG AA.
+
+import { describe, expect, it } from 'vitest';
+import { applyTheme, THEMES } from './theme';
+
+/** WCAG 2 relative luminance of `#rrggbb`. */
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+describe('themes', () => {
+  it.each(Object.values(THEMES))('$name keeps text at 4.5:1 or more on its grounds', (theme) => {
+    const c = theme.colors;
+    const pairs: [string, string][] = [
+      ...['ink', 'ink-muted', 'error', 'warning', 'accent'].map((t): [string, string] => [
+        t,
+        'ground',
+      ]),
+      ...['ink', 'ink-muted'].map((t): [string, string] => [t, 'panel']),
+      ['error', 'error-ground'],
+      ['warning', 'warning-ground'],
+      ['strip-ink', 'strip'],
+      ['strip-ink-muted', 'strip'],
+      ...Object.keys(theme.syntax).map((s): [string, string] => [`syntax:${s}`, 'ground']),
+    ];
+    for (const [fg, bg] of pairs) {
+      const color = fg.startsWith('syntax:') ? theme.syntax[fg.slice(7)] : c[fg];
+      expect(contrast(color, c[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('sets custom properties and the colour scheme', () => {
+    const root = document.createElement('div');
+    applyTheme(THEMES.light, root);
+    expect(root.style.getPropertyValue('--color-ink')).toBe(THEMES.light.colors.ink);
+    expect(root.style.getPropertyValue('--syntax-keyword')).toBe(THEMES.light.syntax.keyword);
+    expect(root.dataset.theme).toBe('light');
+  });
+});

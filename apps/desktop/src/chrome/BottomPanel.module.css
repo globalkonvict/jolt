@@ -1,0 +1,125 @@
+/* BottomPanel.module.css: a one-line bar when collapsed, a panel when open. */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--panel-bar-height);
+  background: var(--color-panel);
+  border-top: var(--hairline) solid var(--color-rule);
+}
+
+.panel[data-open] {
+  height: 38%;
+  min-height: 120px;
+}
+
+.bar {
+  display: flex;
+  align-items: stretch;
+  height: var(--panel-bar-height);
+  flex: none;
+  border-bottom: var(--hairline) solid var(--color-rule);
+}
+
+.tabs {
+  display: flex;
+}
+
+/* Panel labels are set like manual section heads: small bold tracked capitals. */
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  color: var(--color-ink);
+}
+
+.panel[data-open] .tab[aria-selected="true"] {
+  border-bottom-color: var(--color-accent);
+}
+
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.badge {
+  color: var(--color-ink-muted);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.latest {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-code);
+  font-size: var(--ui-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.latest[data-tone="error"] {
+  color: var(--color-error);
+}
+
+.latest[data-tone="warning"] {
+  color: var(--color-warning);
+}
+
+.latest:focus-visible {
+  outline-offset: -2px;
+}
+
+.latestLine {
+  color: var(--color-ink-muted);
+}
+
+.latestText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--panel-bar-height);
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+.toggle:focus-visible {
+  outline-offset: -2px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.body:focus-visible {
+  outline-offset: -2px;
+}

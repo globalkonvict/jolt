@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "The main window. Jolt's own commands (run, stop, expand, runtimes, close_tab) need no plugin permission; see docs/architecture/security.md for why nothing else is granted.",
+  "windows": ["main"],
+  "permissions": []
+}

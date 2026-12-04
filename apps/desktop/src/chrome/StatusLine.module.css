@@ -1,0 +1,31 @@
+/* StatusLine.module.css: the status line, small and quiet unless something failed. */
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--status-height);
+  padding: 0 var(--space-3);
+  background: var(--color-panel);
+  border-top: var(--hairline) solid var(--color-rule);
+  color: var(--color-ink-muted);
+  font-size: var(--ui-small);
+  white-space: nowrap;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-ink);
+}
+
+.main[data-tone="error"] {
+  color: var(--color-error);
+}
+
+.item + .item::before {
+  content: "·";
+  margin-right: var(--space-4);
+}

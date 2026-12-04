@@ -1,0 +1,6 @@
+/* Editor.module.css: the editor fills its pane; CodeMirror's own theme is in extensions.ts. */
+.editor {
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}

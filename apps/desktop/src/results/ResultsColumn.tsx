@@ -1,0 +1,144 @@
+// ResultsColumn.tsx: each line's result, on that line's baseline.
+//
+// Why it exists: the signature of the app (DESIGN.md, "The Shared Baseline
+// Rule"). Rows are positioned from CodeMirror's own line geometry and moved
+// with the editor's scroll, so a result never drifts from its line and never
+// shifts layout. Only rows in the editor's viewport are rendered.
+// Keyboard: one tab stop; Up and Down move between results (scrolling the
+// editor when needed); Enter opens the result in the inspector.
+// Talks to: the editor's view (geometry, scroll), the controller (selection),
+// `rows.ts`.
+
+import type { EditorView } from '@codemirror/view';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { Tab } from '../state/controller';
+import { useController } from '../state/context';
+import { useStore } from '../state/store';
+import { strings } from '../strings';
+import { rows as rowsOf } from './rows';
+import styles from './ResultsColumn.module.css';
+
+/** Props for {@link ResultsColumn}. */
+export interface ResultsColumnProps {
+  /** The tab whose results to show. */
+  tab: Tab;
+  /** The tab's editor view, once it exists. */
+  view: EditorView | null;
+  /** Changes whenever line positions may have changed; triggers a re-layout. */
+  geometry: number;
+}
+
+/** The results column beside the editor. */
+export function ResultsColumn({ tab, view, geometry }: ResultsColumnProps) {
+  const controller = useController();
+  const run = useStore(controller.runs, (all) => all[tab.id]);
+  const selection = useStore(controller.app, (s) => s.selection);
+  const inner = useRef<HTMLUListElement>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const [focusLine, setFocusLine] = useState<number | null>(null);
+  const all = useMemo(() => rowsOf(run), [run]);
+  const lines = useMemo(() => [...all.keys()].sort((a, b) => a - b), [all]);
+  const outdated = run?.stale ?? false;
+
+  // Follow the editor's vertical scroll without re-rendering.
+  useEffect(() => {
+    if (!view) return;
+    const follow = () => {
+      if (inner.current)
+        inner.current.style.transform = `translateY(${-view.scrollDOM.scrollTop}px)`;
+    };
+    follow();
+    view.scrollDOM.addEventListener('scroll', follow, { passive: true });
+    return () => view.scrollDOM.removeEventListener('scroll', follow);
+  }, [view]);
+
+  const placed = useMemo(() => {
+    if (!view) return [];
+    void geometry; // Positions are read from the view; `geometry` says they may have moved.
+    const doc = view.state.doc;
+    const first = doc.lineAt(view.viewport.from).number;
+    const last = doc.lineAt(view.viewport.to).number;
+    const padding = view.documentPadding.top;
+    return lines.flatMap((line) => {
+      const row = all.get(line);
+      if (!row || line < first || line > last || line > doc.lines) return [];
+      return [{ row, top: view.lineBlockAt(doc.line(line).from).top + padding }];
+    });
+  }, [view, geometry, lines, all]);
+
+  const tabStop = active !== null && all.has(active) ? active : (lines[0] ?? null);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `placed` changes when the target row renders, which is when it can take focus.
+  useLayoutEffect(() => {
+    if (focusLine === null) return;
+    const button = inner.current?.querySelector<HTMLButtonElement>(`[data-line="${focusLine}"]`);
+    if (button) {
+      button.focus({ preventScroll: true });
+      setFocusLine(null);
+    }
+  }, [focusLine, placed]);
+
+  const move = (from: number, step: 1 | -1) => {
+    const index = lines.indexOf(from) + step;
+    const line = lines[index];
+    if (line === undefined || !view) return;
+    setActive(line);
+    const pos = view.state.doc.line(line).from;
+    const block = view.lineBlockAt(pos);
+    const { scrollTop, clientHeight } = view.scrollDOM;
+    if (block.top < scrollTop || block.bottom > scrollTop + clientHeight) {
+      view.scrollDOM.scrollTop = Math.max(0, block.top - clientHeight / 2);
+    }
+    setFocusLine(line);
+  };
+
+  return (
+    <section
+      className={styles.column}
+      aria-label={strings.results.label}
+      aria-description={outdated ? strings.results.outdated : undefined}
+      data-outdated={outdated || undefined}
+      onWheel={(event) => view?.scrollDOM.scrollBy({ top: event.deltaY, left: event.deltaX })}
+    >
+      <ul ref={inner} className={styles.inner} style={{ height: view ? view.contentHeight : 0 }}>
+        {placed.map(({ row, top }) => {
+          const label =
+            row.kind === 'error'
+              ? strings.results.errorLabel(row.line, row.text)
+              : strings.results.lineLabel(row.line, row.text);
+          return (
+            <li key={row.line} className={styles.item} style={{ top }}>
+              {row.changed && <span className={styles.bar} title={strings.results.changed} />}
+              <button
+                type="button"
+                data-line={row.line}
+                data-kind={row.kind}
+                className={styles.row}
+                tabIndex={row.line === tabStop ? 0 : -1}
+                aria-label={row.changed ? `${label}, ${strings.results.changed}` : label}
+                aria-current={
+                  selection?.tab === tab.id && selection.line === row.line ? 'true' : undefined
+                }
+                onFocus={() => setActive(row.line)}
+                onClick={() => controller.select(tab.id, row.line)}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    move(row.line, event.key === 'ArrowDown' ? 1 : -1);
+                  }
+                }}
+              >
+                <span className={styles.text}>{row.text}</span>
+                {row.count !== null && (
+                  <span className={styles.count} title={strings.results.moreLabel(row.count)}>
+                    {strings.results.more(row.count)}
+                  </span>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
