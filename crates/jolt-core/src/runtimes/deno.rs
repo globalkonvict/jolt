@@ -77,6 +77,11 @@ impl RuntimeAdapter for Deno {
     }
 }
 
+/// Hosts Deno imports from even without `--allow-import`: the flag's default
+/// value in `deno run --help` (Deno 2.9). A bare `--deny-import` does not refuse them.
+const DEFAULT_IMPORT_HOSTS: &str = "deno.land:443,jsr.io:443,esm.sh:443,raw.esm.sh:443,\
+cdn.jsdelivr.net:443,raw.githubusercontent.com:443,gist.githubusercontent.com:443";
+
 /// Deno's `--allow-*` flags for a grant that is not everything.
 fn flags(grant: &Grant, harness: &Path) -> Vec<OsString> {
     let p = grant.permissions;
@@ -92,6 +97,9 @@ fn flags(grant: &Grant, harness: &Path) -> Vec<OsString> {
     .filter(|(on, _)| *on)
     .map(|(_, flag)| flag.into())
     .collect();
+    if !p.import {
+        flags.push(format!("--deny-import={DEFAULT_IMPORT_HOSTS}").into());
+    }
     if p.read {
         flags.push("--allow-read".into());
     } else {
@@ -196,6 +204,24 @@ mod tests {
         assert!(args.get_args().any(|a| a == "--allow-read"));
         assert!(args.get_args().any(|a| a == "--allow-env"));
         assert!(!args.get_args().any(|a| a == "--allow-ffi"));
+        assert!(!args.get_args().any(|a| a.to_string_lossy().contains("deny-import")));
+        // Without the import permission, Deno's default hosts are refused too.
+        let no_import = Grant {
+            permissions: Permissions {
+                import: false,
+                ..Permissions::ALL
+            },
+            jolt_folders: vec![],
+        };
+        let args = Deno.run_command(Path::new("/x/deno"), Path::new("/h.js"), &no_import);
+        let deny = args
+            .get_args()
+            .find(|a| a.to_string_lossy().starts_with("--deny-import="))
+            .map(|a| a.to_string_lossy().into_owned());
+        assert!(
+            deny.is_some_and(|d| d.contains("esm.sh:443") && d.contains("jsr.io:443")),
+            "{args:?}"
+        );
     }
 
     #[test]

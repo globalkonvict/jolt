@@ -292,12 +292,17 @@ fn deno_runs_with_permissions_taken_away_and_its_runner_survives() {
     let mut run = spec("t", "", &user);
     run.runtime = "deno".into();
     run.runtime_path = deno.path.to_string_lossy().into_owned();
-    run.env = EnvVars(vec![("SECRET_NAME".into(), "x".into())]);
+    // A dead proxy, so a remote import that Deno did allow fails without reaching the network.
+    run.env = EnvVars(vec![
+        ("SECRET_NAME".into(), "x".into()),
+        ("HTTPS_PROXY".into(), "http://127.0.0.1:9".into()),
+    ]);
     run.permissions = Permissions {
         read: false,
         env: false,
         net: false,
         run: false,
+        import: false,
         ..Permissions::ALL
     };
     // Each line reports the name of what it threw. The wait outlasts the
@@ -309,6 +314,8 @@ fn deno_runs_with_permissions_taken_away_and_its_runner_survives() {
         "tryIt(() => new Deno.Command('true').outputSync())",
         "await new Promise((r) => setTimeout(r, 600))",
         "'still here'",
+        // esm.sh is one of the hosts Deno allows by default.
+        "await import('https://esm.sh/is-number@7').then(() => 'allowed', (e) => /Requires import access/.test(String(e)) ? 'refused' : String(e))",
     ]
     .join("\n");
     started(session.run(&run, sink).unwrap());
@@ -331,6 +338,7 @@ fn deno_runs_with_permissions_taken_away_and_its_runner_survives() {
         );
     }
     assert_eq!(text(6).as_deref(), Some("still here"), "{seen:?}");
+    assert_eq!(text(7).as_deref(), Some("refused"), "{seen:?}");
 }
 
 fn run_id_of(event: &Event) -> Option<u32> {
