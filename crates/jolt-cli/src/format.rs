@@ -125,6 +125,13 @@ fn inner(value: &Preview) -> String {
         Preview::Truncated { summary, .. } => format!("[{summary}]"),
         Preview::Getter => "[Getter]".into(),
         Preview::Other { description } => format!("[{description}]"),
+        // The terminal shows the status line only; the app has the full viewer.
+        Preview::Response {
+            status,
+            status_text,
+            url,
+            ..
+        } => format!("Response {{ {status} {status_text} {url} }}").replace("  ", " "),
     }
 }
 
@@ -186,7 +193,7 @@ fn one_line(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jolt_core::protocol::{Entry, ErrorInfo, MapEntry};
+    use jolt_core::protocol::{Entry, ErrorInfo, MapEntry, ResponseBody};
 
     fn num(n: &str) -> Preview {
         Preview::Number { value: n.into() }
@@ -214,6 +221,21 @@ mod tests {
             "\"ab\"… 3 more characters"
         );
         assert_eq!(inner(&Preview::Symbol { description: None }), "Symbol()");
+        let response = |status_text: &str| Preview::Response {
+            status: 200,
+            status_text: status_text.into(),
+            url: "https://example.com/".into(),
+            headers: vec![],
+            body: ResponseBody::Reading,
+        };
+        assert_eq!(
+            inner(&response("OK")),
+            "Response { 200 OK https://example.com/ }"
+        );
+        assert_eq!(
+            inner(&response("")),
+            "Response { 200 https://example.com/ }"
+        );
     }
 
     #[test]

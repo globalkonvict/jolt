@@ -44,6 +44,17 @@ const cases: [Preview, string][] = [
   [{ kind: 'other', description: 'WeakMap' }, '[WeakMap]'],
   [
     {
+      kind: 'response',
+      status: 404,
+      statusText: '',
+      url: 'https://example.com/x',
+      headers: [],
+      body: { state: 'reading' },
+    },
+    'Response { 404 https://example.com/x }',
+  ],
+  [
+    {
       kind: 'error',
       error: { name: 'Error', message: 'a\nb', stack: null, line: null, column: null },
     },

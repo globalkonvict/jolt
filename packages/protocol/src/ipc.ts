@@ -100,6 +100,45 @@ version: string | null, };
 export type PackageAction = "install" | "update" | "remove";
 
 /**
+ * What user code may do, for a runtime with its own permission flags (Deno,
+ * BUILD_BRIEF section 3.3). Runtimes without such flags ignore it. Everything
+ * is allowed by default (ADR 0013); each toggle can take one thing away (ADR 0024).
+ */
+export type Permissions = { 
+/**
+ * Read files.
+ */
+read: boolean, 
+/**
+ * Write files.
+ */
+write: boolean, 
+/**
+ * Make network requests and listen for them.
+ */
+net: boolean, 
+/**
+ * Read and set environment variables.
+ */
+env: boolean, 
+/**
+ * Start other programs.
+ */
+run: boolean, 
+/**
+ * Read system information, such as the host name.
+ */
+sys: boolean, 
+/**
+ * Load native libraries.
+ */
+ffi: boolean, 
+/**
+ * Import modules from the web.
+ */
+import: boolean, };
+
+/**
  * A message about a place in the user's code.
  */
 export type Problem = { 
@@ -191,7 +230,11 @@ loopCap: number,
  * the global ones, then the tab's `.env` file, then the tab's own, later ones
  * winning (ADR 0021). The window merges them; this is the result.
  */
-env: EnvVars, };
+env: EnvVars, 
+/**
+ * What the code may do, for runtimes with permission flags (Deno, ADR 0024).
+ */
+permissions: Permissions, };
 
 /**
  * What happened when a run was asked for.

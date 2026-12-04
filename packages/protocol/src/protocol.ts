@@ -354,12 +354,53 @@ handle: number, } | { "kind": "getter" } | { "kind": "other",
 /**
  * Short description.
  */
-description: string, };
+description: string, } | { "kind": "response", 
+/**
+ * HTTP status, such as 200.
+ */
+status: number, 
+/**
+ * Status text, such as `OK`; often empty over HTTP/2.
+ */
+statusText: string, 
+/**
+ * The final URL, after any redirects.
+ */
+url: string, 
+/**
+ * Headers, in the order the runtime lists them.
+ */
+headers: Array<[string, string]>, 
+/**
+ * The body, as far as it was read.
+ */
+body: ResponseBody, };
 
 /**
  * The state of a promise.
  */
 export type PromiseState = "pending" | "fulfilled" | "rejected";
+
+/**
+ * How much of a [`Preview::Response`] body is known.
+ */
+export type ResponseBody = { "state": "reading" } | { "state": "text", 
+/**
+ * The text, possibly cut short.
+ */
+value: string, 
+/**
+ * Length of the text read, in UTF-16 code units.
+ */
+length: number, 
+/**
+ * Whether the whole body was read; a body over 1 MiB is not.
+ */
+complete: boolean, } | { "state": "notRead", 
+/**
+ * Why, in a short sentence.
+ */
+reason: string, };
 
 /**
  * Why a run stopped early.

@@ -16,7 +16,7 @@
 use crate::harness::RunDir;
 use crate::packages::{PackageFolder, link_project};
 use crate::protocol::{ErrorInfo, Event, Preview, StopReason};
-use crate::runtimes::{self, Installed};
+use crate::runtimes::{self, Grant, Installed, Permissions};
 use crate::spare::Spare;
 use crate::stacks::map_event;
 use crate::supervisor::{Next, RunRequest, Runner, RunnerOptions, SuperviseError};
@@ -64,6 +64,8 @@ pub struct RunSpec {
     /// the global ones, then the tab's `.env` file, then the tab's own, later ones
     /// winning (ADR 0021). The window merges them; this is the result.
     pub env: EnvVars,
+    /// What the code may do, for runtimes with permission flags (Deno, ADR 0024).
+    pub permissions: Permissions,
 }
 
 /// Environment variables as `(name, value)` pairs. Debug output lists the
@@ -159,6 +161,7 @@ struct Launch {
     runtime: Installed,
     cwd: PathBuf,
     env: EnvVars,
+    grant: Grant,
 }
 
 /// What the session can ask of a run's pump.
@@ -353,10 +356,18 @@ impl Session {
             Some(folder) => PathBuf::from(folder),
             None => std::env::home_dir().unwrap_or_else(std::env::temp_dir),
         };
+        // The packages folder holds the run folder too. A project's own files are
+        // what its code is built from, so they stay readable (ADR 0024).
+        let mut jolt_folders = vec![self.packages.path().to_path_buf()];
+        jolt_folders.extend(spec.folder.as_ref().map(PathBuf::from));
         Ok(Launch {
             runtime,
             cwd,
             env: spec.env.clone(),
+            grant: Grant {
+                permissions: spec.permissions,
+                jolt_folders,
+            },
         })
     }
 
@@ -370,7 +381,8 @@ impl Session {
         self.tabs.entry(id.to_string()).or_insert_with(|| {
             let adapter =
                 runtimes::adapter(launch.runtime.id).expect("detected runtimes have adapters");
-            let mut command = adapter.run_command(&launch.runtime.path, &dir.harness());
+            let mut command =
+                adapter.run_command(&launch.runtime.path, &dir.harness(), &launch.grant);
             command.envs(launch.env.0.iter().map(|(name, value)| (name, value)));
             let spare = Spare::new(command, RunnerOptions::new(&launch.cwd));
             Tab {
@@ -506,6 +518,7 @@ mod tests {
             timeout_ms: 1000,
             loop_cap: 10,
             env: EnvVars::default(),
+            permissions: Permissions::ALL,
         }
     }
 

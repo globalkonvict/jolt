@@ -27,3 +27,4 @@ Each significant decision has one file here in [MADR](https://adr.github.io/madr
 | [0021](0021-app-files-and-settings.md)         | The app's files: JSON on disk, the settings schema in TypeScript                   | accepted |
 | [0022](0022-managed-nodejs.md)                 | Install Node.js for Jolt only, from nodejs.org, checked against SHASUMS256.txt     | accepted |
 | [0023](0023-commands-and-menus.md)             | One command registry gives the palette entry, the shortcut and the menu item       | accepted |
+| [0024](0024-m4-compare-viewers-permissions.md) | Runtime compare, output viewers, fetch responses and Deno permissions              | accepted |

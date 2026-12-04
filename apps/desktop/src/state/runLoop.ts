@@ -97,6 +97,17 @@ export function createRunLoop(
       timeoutMs: values['run.timeoutMs'],
       loopCap: values['run.loopCap'],
       env,
+      // Only Deno has permission flags; other runtimes ignore these (ADR 0024).
+      permissions: {
+        read: values['runtimes.denoRead'],
+        write: values['runtimes.denoWrite'],
+        net: values['runtimes.denoNet'],
+        env: values['runtimes.denoEnv'],
+        run: values['runtimes.denoRun'],
+        sys: values['runtimes.denoSys'],
+        ffi: values['runtimes.denoFfi'],
+        import: values['runtimes.denoImport'],
+      },
     };
     ipc.run(spec, onEvent).then(
       (start) => {

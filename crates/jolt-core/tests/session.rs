@@ -8,9 +8,10 @@
 
 mod common;
 
-use common::{UserDir, is_alive, node};
+use common::{UserDir, installed, is_alive, node};
 use jolt_core::packages::PackageFolder;
 use jolt_core::protocol::{Event, Preview, StopReason};
+use jolt_core::runtimes::{Permissions, preferred};
 use jolt_core::session::{EnvVars, RunSpec, RunStart, Session, Sink};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
@@ -33,6 +34,7 @@ fn spec(tab: &str, code: &str, folder: &UserDir) -> RunSpec {
         timeout_ms: 5_000,
         loop_cap: 10,
         env: EnvVars::default(),
+        permissions: Permissions::ALL,
     }
 }
 
@@ -246,6 +248,61 @@ fn closing_a_tab_or_the_session_leaves_no_runner_behind() {
         }
         assert!(!is_alive(pid), "runner {pid} outlived its tab");
     }
+}
+
+#[test]
+fn deno_runs_with_permissions_taken_away_and_its_runner_survives() {
+    let Some(deno) = preferred(installed(), "deno") else {
+        eprintln!("Deno is not installed; skipping the permission test");
+        return;
+    };
+    let user = UserDir::new("session-deno");
+    let data = std::env::temp_dir().join("jolt-session-deno");
+    let mut session =
+        Session::new(vec![deno.clone()], PackageFolder::open(&data).unwrap()).unwrap();
+    let (sink, events) = sink();
+    let mut run = spec("t", "", &user);
+    run.runtime = "deno".into();
+    run.runtime_path = deno.path.to_string_lossy().into_owned();
+    run.env = EnvVars(vec![("SECRET_NAME".into(), "x".into())]);
+    run.permissions = Permissions {
+        read: false,
+        env: false,
+        net: false,
+        run: false,
+        ..Permissions::ALL
+    };
+    // Each line reports the name of what it threw. The wait outlasts the
+    // harness's 250 ms parent check, which must not mistake "may not ask" for "gone".
+    run.code = [
+        "const tryIt = (f: () => unknown) => { try { f(); return 'allowed'; } catch (e) { return (e as Error).name; } }",
+        "tryIt(() => Deno.readTextFileSync('/etc/hosts'))",
+        "tryIt(() => Deno.env.get('SECRET_NAME'))",
+        "tryIt(() => new Deno.Command('true').outputSync())",
+        "await new Promise((r) => setTimeout(r, 600))",
+        "'still here'",
+    ]
+    .join("\n");
+    started(session.run(&run, sink).unwrap());
+    let seen = until(&events, is_finished);
+    let text = |line: u32| {
+        seen.iter().find_map(|e| match e {
+            Event::Value {
+                line: l,
+                value: Preview::String { value, .. },
+                ..
+            } if *l == line => Some(value.clone()),
+            _ => None,
+        })
+    };
+    for line in [2, 3, 4] {
+        assert_eq!(
+            text(line).as_deref(),
+            Some("NotCapable"),
+            "line {line}: {seen:?}"
+        );
+    }
+    assert_eq!(text(6).as_deref(), Some("still here"), "{seen:?}");
 }
 
 fn run_id_of(event: &Event) -> Option<u32> {

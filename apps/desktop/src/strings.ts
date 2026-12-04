@@ -437,6 +437,29 @@ export const strings = {
         label: 'Deno executable',
         help: 'A full path to use before any other Deno. Leave empty to find it.',
       },
+      'runtimes.denoRead': {
+        label: 'Deno may read files',
+        help: 'Each Deno switch turned off makes that action fail with a NotCapable error instead of asking. Jolt’s own folders, and the project folder in project mode, stay readable so the code can run. Node.js and Bun have no such switches.',
+        keywords: 'permissions sandbox allow',
+      },
+      'runtimes.denoWrite': { label: 'Deno may write files', keywords: 'permissions' },
+      'runtimes.denoNet': { label: 'Deno may use the network', keywords: 'permissions fetch' },
+      'runtimes.denoEnv': {
+        label: 'Deno may read environment variables',
+        help: 'Including the ones you set in Jolt.',
+        keywords: 'permissions',
+      },
+      'runtimes.denoRun': { label: 'Deno may start other programs', keywords: 'permissions' },
+      'runtimes.denoSys': {
+        label: 'Deno may read system information',
+        help: 'Such as the host name and free memory.',
+        keywords: 'permissions',
+      },
+      'runtimes.denoFfi': { label: 'Deno may load native libraries', keywords: 'permissions ffi' },
+      'runtimes.denoImport': {
+        label: 'Deno may import modules from the web',
+        keywords: 'permissions',
+      },
       'packages.autoInstall': {
         label: 'Install missing packages automatically',
         help: 'Once the code has not changed for two seconds. Otherwise you are asked first.',

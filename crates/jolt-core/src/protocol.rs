@@ -23,7 +23,7 @@ use ts_rs::TS;
 
 /// Protocol version. Bump the major on any incompatible change; the harness
 /// reports its version in [`Event::Ready`] and the supervisor refuses others.
-pub const PROTOCOL_VERSION: u32 = 1;
+pub const PROTOCOL_VERSION: u32 = 2;
 
 /// Environment variable that carries the frame nonce to the harness.
 pub const NONCE_ENV: &str = "JOLT_FRAME_NONCE";
@@ -360,6 +360,46 @@ pub enum Preview {
     Other {
         /// Short description.
         description: String,
+    },
+    /// A `fetch` response (BUILD_BRIEF section 3.3, ADR 0024). A response a line
+    /// reports is sent again under the same line and iteration once its body is
+    /// read from a copy, so the code can still read the original.
+    #[serde(rename_all = "camelCase")]
+    Response {
+        /// HTTP status, such as 200.
+        status: u16,
+        /// Status text, such as `OK`; often empty over HTTP/2.
+        status_text: String,
+        /// The final URL, after any redirects.
+        url: String,
+        /// Headers, in the order the runtime lists them.
+        headers: Vec<(String, String)>,
+        /// The body, as far as it was read.
+        body: ResponseBody,
+    },
+}
+
+/// How much of a [`Preview::Response`] body is known.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "state", rename_all = "camelCase")]
+#[ts(export, export_to = "protocol.ts")]
+pub enum ResponseBody {
+    /// Being read; the response is sent again when it is.
+    Reading,
+    /// Read as text, cut to the string limit.
+    Text {
+        /// The text, possibly cut short.
+        value: String,
+        /// Length of the text read, in UTF-16 code units.
+        length: u32,
+        /// Whether the whole body was read; a body over 1 MiB is not.
+        complete: bool,
+    },
+    /// Not read, and why: binary content, already read by the code, inside
+    /// another value, or the read failed.
+    NotRead {
+        /// Why, in a short sentence.
+        reason: String,
     },
 }
 

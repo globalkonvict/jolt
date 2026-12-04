@@ -12,7 +12,7 @@ mod common;
 
 use common::{UserDir, collect, run_code, runtimes_under_test, start};
 use jolt_core::harness::RunDir;
-use jolt_core::protocol::{Event, Preview, StopReason, Stream};
+use jolt_core::protocol::{Event, Preview, ResponseBody, StopReason, Stream};
 use jolt_core::stacks::map_error;
 use jolt_core::supervisor::{Next, RunnerOptions};
 use std::time::{Duration, Instant};
@@ -215,6 +215,111 @@ fn promises_loops_and_the_nonce() {
             panic!("{}: no finished event", runtime.id)
         };
         assert_eq!((capped[0].line, capped[0].count), (2, 5));
+    }
+}
+
+#[test]
+fn fetch_responses_show_status_headers_and_a_body_read_from_a_copy() {
+    let user = UserDir::new("responses");
+    for runtime in runtimes_under_test() {
+        let code = "const json = { 'content-type': 'application/json' };\n\
+                    __jolt.v(2, 1, new Response('{\"a\":1}', { status: 201, statusText: 'Created', headers: json }), false);\n\
+                    const r = new Response('kept'); __jolt.v(3, 1, r, false); __jolt.v(3, 2, await r.text(), false);\n\
+                    const used = new Response('x'); await used.text(); __jolt.v(4, 1, used, false);\n\
+                    __jolt.v(5, 1, new Response(new Uint8Array(2 * 1024 * 1024).fill(97), { headers: { 'content-type': 'text/plain' } }), false);\n\
+                    __jolt.v(6, 1, new Response(new Uint8Array([1]), { headers: { 'content-type': 'image/png' } }), false);\n\
+                    __jolt.v(7, 1, [new Response('x')], false);\n";
+        let events = run_code(runtime, code, &user.0);
+        let seen = values(&events);
+        let id = runtime.id;
+        // The last value sent for a line, as the app keeps it.
+        let last = |line: u32| {
+            seen.iter()
+                .rev()
+                .find(|(l, _, _)| *l == line)
+                .map(|(_, _, p)| p.clone())
+                .unwrap_or_else(|| panic!("{id}: nothing on line {line}: {seen:?}"))
+        };
+        let body = |line: u32| match last(line) {
+            Preview::Response { body, .. } => body,
+            other => panic!("{id}: line {line} is not a response: {other:?}"),
+        };
+        assert!(
+            seen.iter().any(|(l, _, p)| *l == 2
+                && matches!(
+                    p,
+                    Preview::Response {
+                        body: ResponseBody::Reading,
+                        ..
+                    }
+                )),
+            "{id}: the response is sent at once, body still being read"
+        );
+        let Preview::Response {
+            status,
+            status_text,
+            headers,
+            body: first,
+            ..
+        } = last(2)
+        else {
+            panic!("{id}: line 2 is not a response")
+        };
+        assert_eq!((status, status_text.as_str()), (201, "Created"), "{id}");
+        assert!(
+            headers
+                .iter()
+                .any(|(k, v)| k == "content-type" && v.starts_with("application/json")),
+            "{id}: {headers:?}"
+        );
+        assert_eq!(
+            first,
+            ResponseBody::Text {
+                value: "{\"a\":1}".into(),
+                length: 7,
+                complete: true
+            },
+            "{id}"
+        );
+        // Reading a copy leaves the body for the code.
+        assert!(
+            seen.iter().any(|(l, _, p)| *l == 3 && *p == text("kept")),
+            "{id}: the code could not read its own body: {seen:?}"
+        );
+        assert!(
+            matches!(body(4), ResponseBody::NotRead { reason } if reason.contains("read the body first")),
+            "{id}"
+        );
+        match body(5) {
+            ResponseBody::Text {
+                value,
+                length,
+                complete,
+            } => {
+                assert!(
+                    !complete && value.len() == 10_000 && length >= 1024 * 1024,
+                    "{id}"
+                );
+            }
+            other => panic!("{id}: a big body: {other:?}"),
+        }
+        assert!(
+            matches!(body(6), ResponseBody::NotRead { reason } if reason.contains("image/png")),
+            "{id}"
+        );
+        let Preview::Array { items, .. } = last(7) else {
+            panic!("{id}: line 7 is not an array")
+        };
+        assert!(
+            matches!(
+                &items[0],
+                Preview::Response {
+                    body: ResponseBody::NotRead { .. },
+                    ..
+                }
+            ),
+            "{id}: {items:?}"
+        );
     }
 }
 

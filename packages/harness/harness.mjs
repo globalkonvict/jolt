@@ -16,12 +16,14 @@ import process from 'node:process';
 import { setInterval } from 'node:timers';
 import { pathToFileURL } from 'node:url';
 import { errorInfo, Handles, preview, previewAll } from './preview.mjs';
+import { isResponse, readBody, responsePreview } from './response.mjs';
 
 /** @typedef {import('@jolt/protocol').Event} Event */
+/** @typedef {import('@jolt/protocol').Preview} Preview */
 /** @typedef {import('@jolt/protocol').Command} Command */
 /** @typedef {Extract<Command, { type: 'run' }>} RunCommand */
 
-const PROTOCOL = 1;
+const PROTOCOL = 2;
 // Captured before user code loads, so user code cannot change how frames are written.
 const stringify = JSON.stringify;
 const encoder = new TextEncoder();
@@ -85,23 +87,28 @@ function reportValue(line, column, value, explicit) {
   counts.set(line, iteration + 1);
   if (iteration >= loopCap) return value;
   const base = /** @type {const} */ ({ type: 'value', runId, line, column, iteration, explicit });
+  /** @param {(inner: Preview) => Preview} wrap @param {unknown} shown */
+  const report = (wrap, shown) => {
+    if (!isResponse(shown)) {
+      send({ ...base, value: wrap(preview(shown, handles)) });
+      return;
+    }
+    // Sent now with the body being read, and again under the same line and iteration once it is.
+    send({ ...base, value: wrap(responsePreview(shown, { state: 'reading' })) });
+    void readBody(shown).then((body) =>
+      send({ ...base, value: wrap(responsePreview(shown, body)) }),
+    );
+  };
   if (value instanceof Promise) {
     send({ ...base, value: { kind: 'promise', state: 'pending', value: null } });
     Promise.prototype.then.call(
       value,
       (result) =>
-        send({
-          ...base,
-          value: { kind: 'promise', state: 'fulfilled', value: preview(result, handles) },
-        }),
-      (reason) =>
-        send({
-          ...base,
-          value: { kind: 'promise', state: 'rejected', value: preview(reason, handles) },
-        }),
+        report((inner) => ({ kind: 'promise', state: 'fulfilled', value: inner }), result),
+      (reason) => report((inner) => ({ kind: 'promise', state: 'rejected', value: inner }), reason),
     );
   } else {
-    send({ ...base, value: preview(value, handles) });
+    report((inner) => inner, value);
   }
   return value;
 }
@@ -321,7 +328,9 @@ function watchParent() {
       process.kill(parent, 0);
       return true;
     } catch (error) {
-      return /** @type {NodeJS.ErrnoException} */ (error).code === 'EPERM';
+      // Only "no such process" means gone. EPERM, or Deno refusing because
+      // `run` is off (ADR 0024), means the parent is there but may not be signalled.
+      return /** @type {NodeJS.ErrnoException} */ (error).code !== 'ESRCH';
     }
   };
   const timer = setInterval(() => {

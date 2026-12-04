@@ -6,7 +6,7 @@
 
 use super::detect::{asdf_and_mise, homebrew, scoop_shims};
 use super::{
-    Capabilities, KnownLocation, LocationEnv, PackageAction, PackageRequest, RuntimeAdapter,
+    Capabilities, Grant, KnownLocation, LocationEnv, PackageAction, PackageRequest, RuntimeAdapter,
     Version,
 };
 use std::path::Path;
@@ -49,7 +49,7 @@ impl RuntimeAdapter for Bun {
         v
     }
 
-    fn run_command(&self, executable: &Path, harness: &Path) -> Command {
+    fn run_command(&self, executable: &Path, harness: &Path, _grant: &Grant) -> Command {
         let mut cmd = Command::new(executable);
         cmd.arg(harness);
         cmd
@@ -113,7 +113,7 @@ mod tests {
         assert_eq!(Bun.parse_version("1.2.4\n"), Some(Version::new(1, 2, 4)));
         assert_eq!(Bun.minimum_version(), Version::new(1, 2, 0));
         assert!(!Bun.capabilities().permissions);
-        let cmd = Bun.run_command(Path::new("/x/bun"), Path::new("/h.js"));
+        let cmd = Bun.run_command(Path::new("/x/bun"), Path::new("/h.js"), &Grant::all());
         assert_eq!(cmd.get_program(), "/x/bun");
         assert_eq!(cmd.get_args().collect::<Vec<_>>(), ["/h.js"]);
     }

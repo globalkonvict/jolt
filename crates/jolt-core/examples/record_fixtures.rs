@@ -12,7 +12,7 @@
 
 use jolt_core::packages::PackageFolder;
 use jolt_core::protocol::{Event, Preview};
-use jolt_core::runtimes::{DetectOptions, Support, detect};
+use jolt_core::runtimes::{DetectOptions, Permissions, Support, detect};
 use jolt_core::session::{RunSpec, RunStart, Session, Sink};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
@@ -64,6 +64,7 @@ fn main() {
                 timeout_ms: TIMEOUT_MS,
                 loop_cap: 100,
                 env: Default::default(),
+                permissions: Permissions::ALL,
             };
             let (sink, events) = collector();
             let start = session.run(&spec, sink).expect("the run starts");

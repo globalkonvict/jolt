@@ -6,6 +6,8 @@
 // Talks to: harness.mjs, which puts previews into events. Zero dependencies;
 // it runs unchanged on Node.js, Bun and Deno.
 
+import { isResponse, responsePreview } from './response.mjs';
+
 /** @typedef {import('@jolt/protocol').Preview} Preview */
 /** @typedef {import('@jolt/protocol').ErrorInfo} ErrorInfo */
 /** @typedef {import('@jolt/protocol').FunctionFlavor} FunctionFlavor */
@@ -173,6 +175,10 @@ function objectPreview(value, depth, state) {
     return { kind: 'regexp', source: text(value.source), flags: value.flags };
   if (value instanceof Error) return { kind: 'error', error: errorInfo(value, state) };
   if (value instanceof Promise) return { kind: 'promise', state: 'pending', value: null };
+  // Only a response a line reports has its body read (harness.mjs).
+  if (isResponse(value)) {
+    return responsePreview(value, { state: 'notRead', reason: 'It is inside another value.' });
+  }
   if (
     value instanceof WeakMap ||
     value instanceof WeakSet ||

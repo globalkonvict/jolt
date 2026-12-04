@@ -6,7 +6,7 @@
 
 use super::detect::{asdf_and_mise, homebrew};
 use super::{
-    Capabilities, KnownLocation, LocationEnv, PackageAction, PackageRequest, RuntimeAdapter,
+    Capabilities, Grant, KnownLocation, LocationEnv, PackageAction, PackageRequest, RuntimeAdapter,
     Version,
 };
 use std::path::{Path, PathBuf};
@@ -117,7 +117,7 @@ impl RuntimeAdapter for Node {
         v
     }
 
-    fn run_command(&self, executable: &Path, harness: &Path) -> Command {
+    fn run_command(&self, executable: &Path, harness: &Path, _grant: &Grant) -> Command {
         let mut cmd = Command::new(executable);
         cmd.arg(harness);
         cmd
@@ -198,7 +198,7 @@ mod tests {
         );
         assert_eq!(Node.minimum_version(), Version::new(22, 12, 0));
         assert!(!Node.capabilities().permissions);
-        let cmd = Node.run_command(Path::new("/x/node"), Path::new("/h.js"));
+        let cmd = Node.run_command(Path::new("/x/node"), Path::new("/h.js"), &Grant::all());
         assert_eq!(cmd.get_program(), "/x/node");
         assert_eq!(cmd.get_args().collect::<Vec<_>>(), ["/h.js"]);
     }

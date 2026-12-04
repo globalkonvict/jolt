@@ -68,8 +68,66 @@ impl fmt::Display for Version {
 /// What a runtime can do beyond running the harness.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct Capabilities {
-    /// The runtime has its own permission flags (Deno), shown as toggles in M4.
+    /// The runtime has its own permission flags (Deno), shown as toggles (ADR 0024).
     pub permissions: bool,
+}
+
+/// What user code may do, for a runtime with its own permission flags (Deno,
+/// BUILD_BRIEF section 3.3). Runtimes without such flags ignore it. Everything
+/// is allowed by default (ADR 0013); each toggle can take one thing away (ADR 0024).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
+#[ts(export, export_to = "ipc.ts")]
+pub struct Permissions {
+    /// Read files.
+    pub read: bool,
+    /// Write files.
+    pub write: bool,
+    /// Make network requests and listen for them.
+    pub net: bool,
+    /// Read and set environment variables.
+    pub env: bool,
+    /// Start other programs.
+    pub run: bool,
+    /// Read system information, such as the host name.
+    pub sys: bool,
+    /// Load native libraries.
+    pub ffi: bool,
+    /// Import modules from the web.
+    pub import: bool,
+}
+
+impl Permissions {
+    /// Everything allowed: the default, and what runtimes without permission flags give.
+    pub const ALL: Permissions = Permissions {
+        read: true,
+        write: true,
+        net: true,
+        env: true,
+        run: true,
+        sys: true,
+        ffi: true,
+        import: true,
+    };
+}
+
+/// What one runner may do, ready for a runtime's own flags.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Grant {
+    /// The toggles.
+    pub permissions: Permissions,
+    /// Folders Jolt must read to run the code at all (its run folder and
+    /// packages, a project folder in project mode). They stay readable with `read` off.
+    pub jolt_folders: Vec<PathBuf>,
+}
+
+impl Grant {
+    /// Everything allowed.
+    pub fn all() -> Grant {
+        Grant {
+            permissions: Permissions::ALL,
+            jolt_folders: Vec::new(),
+        }
+    }
 }
 
 /// A place where an installer or version manager puts a runtime's executable.
@@ -136,8 +194,9 @@ pub trait RuntimeAdapter: Send + Sync {
     /// most specific first. Folders that do not exist are fine; detection skips them.
     fn known_locations(&self, env: &LocationEnv) -> Vec<KnownLocation>;
     /// The command that starts the harness at `harness` with this runtime at
-    /// `executable`. The supervisor adds pipes, environment and process-group setup.
-    fn run_command(&self, executable: &Path, harness: &Path) -> Command;
+    /// `executable`, allowed what `grant` allows if the runtime has permission
+    /// flags. The supervisor adds pipes, environment and process-group setup.
+    fn run_command(&self, executable: &Path, harness: &Path, grant: &Grant) -> Command;
     /// What this runtime can do.
     fn capabilities(&self) -> Capabilities;
     /// The command that applies `request` to the app's package folder `folder`
