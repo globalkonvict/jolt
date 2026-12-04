@@ -7,6 +7,13 @@
 //! Talks to: `detect` (which calls the adapters), the supervisor and the CLI
 //! (which call [`RuntimeAdapter::run_command`]).
 
+mod bun;
+mod deno;
+mod detect;
+mod node;
+
+pub use detect::{DetectOptions, Installed, Support, detect, location_env, preferred};
+
 use serde::Serialize;
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -133,7 +140,7 @@ pub trait RuntimeAdapter: Send + Sync {
 
 /// Every runtime Jolt knows, in the order the UI lists them.
 pub fn registry() -> &'static [&'static dyn RuntimeAdapter] {
-    &[]
+    &[&node::Node, &bun::Bun, &deno::Deno]
 }
 
 /// The adapter with this id, if Jolt knows it.
