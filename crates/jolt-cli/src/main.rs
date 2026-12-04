@@ -3,7 +3,7 @@
 //! Why it exists: the CLI runs code through the same core crates as the desktop
 //! app, so it doubles as the main integration-test surface (BUILD_BRIEF section 3.3).
 //! Talks to: `jolt-core` (and, from M1, `jolt-transform`). Argument parsing is
-//! hand-written because the command surface is tiny; see ADR 0009.
+//! hand-written because the command surface is tiny; see ADR 0011.
 #![deny(missing_docs)]
 
 use jolt_core::product::product;
