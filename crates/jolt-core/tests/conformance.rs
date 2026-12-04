@@ -228,7 +228,9 @@ fn fetch_responses_show_status_headers_and_a_body_read_from_a_copy() {
                     const used = new Response('x'); await used.text(); __jolt.v(4, 1, used, false);\n\
                     __jolt.v(5, 1, new Response(new Uint8Array(2 * 1024 * 1024).fill(97), { headers: { 'content-type': 'text/plain' } }), false);\n\
                     __jolt.v(6, 1, new Response(new Uint8Array([1]), { headers: { 'content-type': 'image/png' } }), false);\n\
-                    __jolt.v(7, 1, [new Response('x')], false);\n";
+                    __jolt.v(7, 1, [new Response('x')], false);\n\
+                    const locked = new Response('y'); locked.body.getReader(); __jolt.v(8, 1, locked, false);\n\
+                    __jolt.v(9, 1, new Response('z', { statusText: 'S'.repeat(20000), headers: { 'x-big': 'v'.repeat(20000) } }), false);\n";
         let events = run_code(runtime, code, &user.0);
         let seen = values(&events);
         let id = runtime.id;
@@ -319,6 +321,34 @@ fn fetch_responses_show_status_headers_and_a_body_read_from_a_copy() {
                 }
             ),
             "{id}: {items:?}"
+        );
+        // A body the code holds a reader for is left alone, and is no error of the code's.
+        // (Bun counts taking the reader as reading, so it gives the "read first" reason.)
+        assert!(
+            matches!(body(8), ResponseBody::NotRead { reason } if reason.contains("is reading") || reason.contains("read the body first")),
+            "{id}: {:?}",
+            body(8)
+        );
+        assert!(
+            !events.iter().any(|e| matches!(e, Event::Error { .. })),
+            "{id}: {events:?}"
+        );
+        // Previews are size-capped, the status text and headers too.
+        let Preview::Response {
+            status_text,
+            headers,
+            ..
+        } = last(9)
+        else {
+            panic!("{id}: line 9 is not a response")
+        };
+        let big = headers.iter().find(|(k, _)| k == "x-big").map(|(_, v)| v);
+        assert!(
+            status_text.chars().count() == 10_001
+                && big.is_some_and(|v| v.chars().count() == 10_001),
+            "{id}: {} {:?}",
+            status_text.len(),
+            big.map(String::len)
         );
     }
 }

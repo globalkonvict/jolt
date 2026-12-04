@@ -34,11 +34,19 @@ export function responsePreview(response, body) {
   return {
     kind: 'response',
     status: response.status,
-    statusText: response.statusText,
-    url: response.url,
-    headers: [...response.headers],
+    statusText: clip(response.statusText),
+    url: clip(response.url),
+    headers: [...response.headers].map(([name, value]) => [clip(name), clip(value)]),
     body,
   };
+}
+
+/**
+ * Previews are size-capped (BUILD_BRIEF section 6.3); a `data:` URL can be megabytes long.
+ * @param {string} text
+ */
+function clip(text) {
+  return text.length > MAX_BODY_CHARS ? `${text.slice(0, MAX_BODY_CHARS)}…` : text;
 }
 
 /**
@@ -48,16 +56,18 @@ export function responsePreview(response, body) {
  */
 export async function readBody(response) {
   if (response.bodyUsed) return { state: 'notRead', reason: 'The code read the body first.' };
+  // A body the code holds a reader for cannot be copied.
+  if (response.body?.locked) return { state: 'notRead', reason: 'The code is reading the body.' };
   const type = response.headers.get('content-type') ?? '';
   if (type !== '' && !/^text\/|json|xml|javascript|urlencoded/i.test(type)) {
     return { state: 'notRead', reason: `The body is ${type}, not text.` };
   }
-  const reader = response.clone().body?.getReader();
-  if (!reader) return { state: 'text', value: '', length: 0, complete: true };
   const decoder = new TextDecoder();
   let text = '';
   let bytes = 0;
   try {
+    const reader = response.clone().body?.getReader();
+    if (!reader) return { state: 'text', value: '', length: 0, complete: true };
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
