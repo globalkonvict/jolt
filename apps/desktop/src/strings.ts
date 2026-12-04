@@ -85,6 +85,31 @@ export const strings = {
     /** Last row of a container the runner cut short. */
     itemsLeftOut: (count: number) => `… ${count} more not shown`,
   },
+  viewers: {
+    /** The viewer tabs' accessible name. */
+    label: 'Show as',
+    /** Each viewer's tab title. Adding a viewer without a title here does not compile. */
+    titles: { table: 'Table', json: 'JSON', response: 'Response', tree: 'Tree' },
+    /** The table's row-number column head, as `console.table` prints it. */
+    index: '(index)',
+    /** The table head of an array row's values, by position. */
+    column: (n: number) => String(n),
+    /** Under a table whose value the runner cut short. */
+    moreRows: (count: number) => `${count} more rows not shown`,
+    headers: 'Headers',
+    body: 'Body',
+    noHeaders: 'No headers.',
+    emptyBody: 'Empty body.',
+    reading: 'Reading the body…',
+    /** Under a body that was cut short. */
+    bodyCut: (shown: number, read: number, complete: boolean) =>
+      complete
+        ? `The first ${shown.toLocaleString('en')} of ${read.toLocaleString('en')} characters.`
+        : `The first ${shown.toLocaleString('en')} characters; the body is over 1 MiB.`,
+    /** Said once in the body section: why the code can still read the body. */
+    bodyCopy: 'Read from a copy, so your code can still read the body.',
+  },
+
   status: {
     idle: 'Ready',
     starting: 'Starting…',
@@ -122,6 +147,10 @@ export const strings = {
   console: {
     /** Status after a run stops early, with the reason and what to do. */
     stopped: (reason: StopReason) => stopText(reason),
+    /** A group header's accessible name, open or closed. */
+    group: (label: string, open: boolean) => `${label}, group, ${open ? 'open' : 'closed'}`,
+    /** A group started with no label, as runtimes print it. */
+    unnamedGroup: 'console.group',
   },
   tabs: {
     label: 'Open tabs',

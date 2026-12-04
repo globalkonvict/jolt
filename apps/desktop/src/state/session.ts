@@ -29,7 +29,15 @@ export interface Tab {
   env: EnvVars;
   /** A `.env` file read before each run, or null. */
   envFile: string | null;
+  /**
+   * Other runtimes, by path, this tab also runs on, side by side (ADR 0024):
+   * empty, or one or two paths.
+   */
+  compare: string[];
 }
+
+/** Most runtimes a tab compares, its own included (BUILD_BRIEF section 3.3: two or three). */
+export const MAX_COMPARED = 3;
 
 /** The tabs and which one is on screen. */
 export interface Session {
@@ -59,6 +67,7 @@ export function newTab(id: string, filename: string, code = ''): Tab {
     folder: null,
     env: [],
     envFile: null,
+    compare: [],
   };
 }
 
@@ -131,6 +140,9 @@ function readTab(value: unknown): Tab[] {
           )
         : [],
       envFile: isString(t.envFile) ? t.envFile : null,
+      compare: Array.isArray(t.compare)
+        ? t.compare.filter(isString).slice(0, MAX_COMPARED - 1)
+        : [],
     },
   ];
 }
@@ -141,6 +153,31 @@ function readTab(value: unknown): Tab[] {
  */
 export function serializeSession(session: Session): string {
   return `${JSON.stringify({ activeId: session.activeId, tabs: session.tabs }, null, 2)}\n`;
+}
+
+/**
+ * The backend key of a tab's run on a compared runtime. Its own run keeps the tab id.
+ * @param tabId the tab
+ * @param runtimePath the compared runtime's executable
+ */
+export function compareKey(tabId: string, runtimePath: string): string {
+  return `${tabId}@${runtimePath}`;
+}
+
+/**
+ * The runtimes a comparing tab runs on, its own first; only its own when it is
+ * not comparing. Compared runtimes that are no longer supported are left out.
+ * @param runtimes what detection found, or null while scanning
+ * @param tab the tab
+ */
+export function comparedRuntimes(runtimes: Installed[] | null, tab: Tab): Installed[] {
+  const own = runtimeOf(runtimes, tab);
+  if (!own) return [];
+  const others = tab.compare.flatMap((path) => {
+    const found = runtimes?.find((r) => r.path === path && r.support.status === 'supported');
+    return found && found.path !== own.path ? [found] : [];
+  });
+  return [own, ...others];
 }
 
 /**
