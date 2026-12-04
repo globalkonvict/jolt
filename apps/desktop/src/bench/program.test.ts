@@ -150,7 +150,10 @@ describe('benchmark state', () => {
     });
     const stopped = (reason: StopReason) =>
       outcomeOf(apply(base, 1, [{ type: 'stopped', runId: 7, reason }]), 3, cases);
-    expect(stopped({ kind: 'flood' })).toEqual({ state: 'failed', message: strings.bench.flood });
+    expect(stopped({ kind: 'flood', limitBytesPerSec: 4_194_304 })).toEqual({
+      state: 'failed',
+      message: strings.bench.flood,
+    });
     expect(stopped({ kind: 'crashed', exitCode: 3 })).toEqual({
       state: 'failed',
       message: strings.status.stopped({ kind: 'crashed', exitCode: 3 }),
