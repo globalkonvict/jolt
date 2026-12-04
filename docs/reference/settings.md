@@ -45,9 +45,9 @@ Settings are kept in `settings.json` in the app data folder (the settings page s
 
 ## Appearance
 
-| Key                | Value | Default    | What it does                                                                       |
-| ------------------ | ----- | ---------- | ---------------------------------------------------------------------------------- |
-| `appearance.theme` | text  | `"system"` | Theme. Add your own: drop a theme file into the themes folder, then reload themes. |
+| Key                | Value | Default    | What it does                                                                                                 |
+| ------------------ | ----- | ---------- | ------------------------------------------------------------------------------------------------------------ |
+| `appearance.theme` | text  | `"system"` | Theme. Add your own: drop a Jolt or VS Code colour theme (.json) into the themes folder, then reload themes. |
 
 ## Runtimes
 

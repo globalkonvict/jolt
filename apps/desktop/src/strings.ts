@@ -394,6 +394,11 @@ export const strings = {
     noName: 'It has no "name".',
     badKind: '"kind" must be "dark" or "light".',
     badColours: '"colors" and "syntax" must be objects whose values are colours.',
+    /** A VS Code theme that builds on another with `include`, which Jolt does not follow. */
+    vscodeInclude:
+      'It builds on another theme with "include", which Jolt does not follow. Copy that theme’s colours into this file.',
+    /** A VS Code theme whose colours could not be read. */
+    vscodeBadColours: 'Its "colors" or "tokenColors" are not in the form VS Code writes them.',
   },
   settings: {
     title: 'Settings',
@@ -483,7 +488,7 @@ export const strings = {
       'format.singleQuotes': { label: 'Single quotes for strings' },
       'appearance.theme': {
         label: 'Theme',
-        help: 'Add your own: drop a theme file into the themes folder, then reload themes.',
+        help: 'Add your own: drop a Jolt or VS Code colour theme (.json) into the themes folder, then reload themes.',
         keywords: 'colours colors dark light',
       },
       'runtimes.preferred': {
