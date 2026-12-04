@@ -1,4 +1,8 @@
-/* Table.module.css: the one table style, matching the packages listing. */
+/* Table.module.css: the one table style, matching the packages listing.
+ * Column heads are the user's keys, so they are set in the mono exactly as
+ * written (the Constant Width Rule); a table whose heads are Jolt's own words
+ * adds `labels` to its head row for label capitals. Cells are on the code
+ * line, the same size as the console lines around a `console.table`. */
 
 .scroll {
   overflow-x: auto;
@@ -13,12 +17,19 @@
   height: var(--code-line);
   padding: 0 var(--space-3);
   color: var(--color-ink-muted);
+  font-family: var(--font-code);
+  font-size: var(--ui-small);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.labels th {
+  font-family: var(--font-ui);
   font-size: var(--label-size);
   font-weight: 700;
   letter-spacing: var(--label-tracking);
-  text-align: left;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .row {
@@ -30,7 +41,7 @@
 .cell {
   padding: 0 var(--space-3);
   font-family: var(--font-code);
-  font-size: var(--ui-small);
+  font-size: var(--code-size);
   font-weight: 400;
   text-align: left;
   white-space: nowrap;

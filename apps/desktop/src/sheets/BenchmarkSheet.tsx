@@ -21,7 +21,7 @@ import {
 import type { CommandContext } from '../commands/registry';
 import { benchKey, runtimeName, runtimeOf } from '../state/session';
 import { useStore } from '../state/store';
-import { MOD_KEY, strings } from '../strings';
+import { MOD_KEY, plainTitle, strings } from '../strings';
 import table from '../viewers/Table.module.css';
 import styles from './BenchmarkSheet.module.css';
 import { Sheet } from './Sheet';
@@ -58,7 +58,7 @@ export function BenchmarkSheet({ context }: { context: CommandContext }) {
         <div className={table.scroll}>
           <table className={`${table.table} ${styles.table}`}>
             <thead>
-              <tr className={table.headRow}>
+              <tr className={`${table.headRow} ${table.labels}`}>
                 <th scope="col">{strings.bench.columns.selection}</th>
                 <th scope="col" className={styles.number}>
                   {strings.bench.columns.rate}
@@ -86,7 +86,9 @@ export function BenchmarkSheet({ context }: { context: CommandContext }) {
           </table>
         </div>
       ) : (
-        <p className={styles.lead}>{strings.bench.needTwo(MOD_KEY)}</p>
+        <p className={styles.lead}>
+          {strings.bench.needTwo(MOD_KEY, plainTitle(strings.commands['run.benchmark']))}
+        </p>
       )}
       {enough && (
         <p
@@ -141,7 +143,7 @@ function ResultCells({ result, verdict }: { result: BenchResult | null; verdict:
   }
   if ('error' in result) {
     return (
-      <td colSpan={3} className={`${table.cell} ${styles.wrap} ${sheet.error}`}>
+      <td colSpan={3} className={`${table.cell} ${styles.words} ${styles.wrap} ${sheet.error}`}>
         {result.error === 'async' ? strings.bench.async : strings.bench.threw(result.error)}
       </td>
     );
@@ -157,7 +159,7 @@ function ResultCells({ result, verdict }: { result: BenchResult | null; verdict:
       <td className={`${table.cell} ${styles.number} ${styles.muted}`}>
         {strings.bench.margin(result.rme.toFixed(1))}
       </td>
-      <td className={table.cell} data-verdict={verdict?.kind}>
+      <td className={`${table.cell} ${styles.words}`} data-verdict={verdict?.kind}>
         {verdict?.kind === 'fastest' && strings.bench.fastest}
         {verdict?.kind === 'tie' && strings.bench.tie}
         {verdict?.kind === 'slower' && strings.bench.slower(TIMES.format(verdict.times))}

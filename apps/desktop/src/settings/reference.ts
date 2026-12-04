@@ -49,6 +49,11 @@ export function settingsMarkdown(): string {
     });
     lines.push('', `## ${strings.settings.sections[section]}`, '');
     lines.push(...markdownTable(['Key', 'Value', 'Default', 'What it does'], rows));
+    // The page shows this over the Deno switches; it applies to every one of them.
+    if (section === 'runtimes') {
+      const deno = strings.settings.denoPermissions;
+      lines.push('', `${deno.title}: ${deno.help}`);
+    }
   }
   return `${lines.join('\n')}\n`;
 }

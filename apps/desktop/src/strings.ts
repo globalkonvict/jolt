@@ -152,7 +152,7 @@ export const strings = {
   },
   compare: {
     /** What the sheet says before the list. */
-    lead: 'Run this tab on up to three runtimes side by side. Lines where they disagree are marked.',
+    lead: 'Run this tab on up to three runtimes side by side. Lines where they disagree are marked, and the inspector shows each runtime’s result in full. Every run then starts one process per runtime.',
     /** The tab's own runtime in the list; it cannot be unticked. */
     own: (runtime: string) => `${runtime}, this tab’s runtime`,
     onlyOne:
@@ -168,6 +168,12 @@ export const strings = {
     /** The compare bar while a runtime is still running. */
     waiting: 'Running…',
     stop: 'Stop comparing',
+    /** Above the inspector's list of runtimes when their results differ. */
+    differsHere: 'The runtimes differ on this line.',
+    /** The inspector's list of each runtime's result. */
+    runtimesLabel: 'Each runtime’s result',
+    /** A runtime that reported nothing on the line. */
+    nothing: 'Nothing',
     /** The tab's own result row's accessible name while comparing. */
     rowLabel: (line: number, cells: string[], differs: boolean) =>
       `Line ${line}: ${cells.join('; ')}${differs ? '. The runtimes differ' : ''}`,
@@ -178,8 +184,8 @@ export const strings = {
   bench: {
     title: 'Benchmark selections',
     /** Fewer than two pieces of code are selected. */
-    needTwo: (mod: string) =>
-      `Select two or more pieces of code to compare, then open this again. Hold ${mod} while you drag to add a selection.`,
+    needTwo: (mod: string, command: string) =>
+      `Select two or more pieces of code to compare: hold ${mod} while you drag to add each one. Then choose ${command} again, from the Run menu or the command palette.`,
     /** One selection, as the table names it. */
     selection: (index: number, line: number, endLine: number) =>
       line === endLine
@@ -472,6 +478,11 @@ export const strings = {
     edit: 'Edit…',
     detected: 'Detected runtimes',
     detectedHelp: 'Found when the app starts. Scan again after installing or updating one.',
+    /** The sub-head over the Deno switches, and what they all share. */
+    denoPermissions: {
+      title: 'Deno permissions',
+      help: 'Each switch turned off makes that action fail with a NotCapable error instead of asking. Node.js and Bun have no such switches.',
+    },
     scanAgain: 'Scan again',
     /** How a runtime was found, from its `foundBy`. */
     foundBy: (how: string) =>
@@ -562,8 +573,8 @@ export const strings = {
       },
       'runtimes.denoRead': {
         label: 'Deno may read files',
-        help: 'Each Deno switch turned off makes that action fail with a NotCapable error instead of asking. Jolt’s own folders, and the project folder in project mode, stay readable so the code can run. Node.js and Bun have no such switches.',
-        keywords: 'permissions sandbox allow',
+        help: `${PRODUCT_NAME}’s own folders, and the project folder in project mode, stay readable so the code can run.`,
+        keywords: 'permissions sandbox allow NotCapable',
       },
       'runtimes.denoWrite': { label: 'Deno may write files', keywords: 'permissions' },
       'runtimes.denoNet': { label: 'Deno may use the network', keywords: 'permissions fetch' },

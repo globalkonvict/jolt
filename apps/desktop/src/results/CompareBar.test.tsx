@@ -1,6 +1,6 @@
 // CompareBar.test.tsx: runtime compare and Deno's permission switches, in the whole window.
 
-import { act, screen } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { strings } from '../strings';
 import { finished, runtime, str, value } from '../test/build';
@@ -35,6 +35,20 @@ describe('runtime compare', () => {
     expect(screen.getByRole('button', { name: /^Line 1:/ }).closest('li')?.dataset.agrees).toBe(
       'true',
     );
+    // The inspector lists every runtime's result in full, as the columns cut them to fit.
+    await user.click(differing);
+    expect(screen.getByText(strings.compare.differsHere)).toBeTruthy();
+    const list = screen.getByLabelText(strings.compare.runtimesLabel);
+    expect(
+      within(list)
+        .getAllByRole('term')
+        .map((t) => t.textContent),
+    ).toEqual(['Node.js 24.1.0', 'Bun 24.1.0']);
+    expect(
+      within(list)
+        .getAllByRole('definition')
+        .map((d) => d.textContent),
+    ).toEqual(['"node"', '"bun"']);
     await user.click(screen.getByRole('button', { name: strings.compare.stop }));
     expect(controller.app.get().tabs[0].compare).toEqual([]);
     expect(screen.queryByText(strings.compare.bar)).toBeNull();
@@ -59,6 +73,11 @@ describe('Deno permissions', () => {
       'checked',
       false,
     );
+    // One sub-head carries what every switch shares.
+    expect(
+      screen.getAllByRole('heading', { name: strings.settings.denoPermissions.title }),
+    ).toHaveLength(1);
+    expect(screen.getByText(strings.settings.denoPermissions.help)).toBeTruthy();
   });
 
   it('sends the switches with every run', async () => {

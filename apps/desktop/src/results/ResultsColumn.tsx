@@ -225,6 +225,15 @@ export function ResultsColumn({ tab, view, geometry, compared }: ResultsColumnPr
           );
         })}
       </ul>
+      {/* Rules between the runtimes' columns run the full height, empty lines included. */}
+      {compared?.runtimes.slice(1).map((runtime, i) => (
+        <span
+          key={runtime.path}
+          className={styles.rule}
+          style={{ left: `${((i + 1) * 100) / compared.runtimes.length}%` }}
+          aria-hidden="true"
+        />
+      ))}
     </section>
   );
 }

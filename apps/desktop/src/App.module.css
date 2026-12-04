@@ -13,18 +13,11 @@
   min-height: 0;
 }
 
-/* Comparing runtimes (ADR 0024): the results need room for two or three
- * columns, and the compare bar takes the first line of both panes. */
+/* Comparing runtimes (ADR 0024): the compare bar takes the first line of both
+ * panes. The code keeps its 60%; values cut to fit their column are read in
+ * full in the inspector. */
 .workspace[data-columns] {
   grid-template-rows: var(--code-line) minmax(0, 1fr);
-}
-
-.workspace[data-columns="2"] {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-
-.workspace[data-columns="3"] {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
 
 .code {

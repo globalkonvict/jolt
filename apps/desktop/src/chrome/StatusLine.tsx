@@ -96,7 +96,7 @@ export function StatusLine({ tab }: StatusLineProps) {
         <span className={styles.item}>
           <button
             type="button"
-            className={styles.itemButton}
+            className={`${styles.itemButton} ${styles.words}`}
             // The visible words first, so speech matches the screen (WCAG 2.5.3).
             aria-label={`${strings.status.limited}. ${limitedTitle}`}
             title={limitedTitle}

@@ -10,13 +10,20 @@
 // Talks to: the controller, `registry.ts`, the theme list.
 
 import { ArrowLeft } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 import { matchesQuery } from '../sheets/filter';
 import { useController } from '../state/context';
 import { useStore } from '../state/store';
 import { plainTitle, strings } from '../strings';
 import type { Themes } from '../theme/themes';
-import { SECTIONS, SETTING_IDS, SETTINGS, type SectionId, type SettingId } from './registry';
+import {
+  DENO_PERMISSIONS,
+  SECTIONS,
+  SETTING_IDS,
+  SETTINGS,
+  type SectionId,
+  type SettingId,
+} from './registry';
 import { SettingControl } from './SettingControl';
 import styles from './SettingsPage.module.css';
 
@@ -116,7 +123,16 @@ export function SettingsPage({ themes }: SettingsPageProps) {
                 {strings.settings.sections[section]}
               </h3>
               {ids.map((id) => (
-                <SettingRow key={id} id={id} themes={themes} />
+                <Fragment key={id}>
+                  {/* The Deno switches are one group: a sub-head carries what they share. */}
+                  {id === ids.find(isDenoPermission) && (
+                    <>
+                      <h4 className={styles.subhead}>{strings.settings.denoPermissions.title}</h4>
+                      <p className={styles.subheadHelp}>{strings.settings.denoPermissions.help}</p>
+                    </>
+                  )}
+                  <SettingRow id={id} themes={themes} />
+                </Fragment>
               ))}
               {extras && (
                 <SectionExtras
@@ -137,6 +153,10 @@ export function SettingsPage({ themes }: SettingsPageProps) {
       </div>
     </main>
   );
+}
+
+function isDenoPermission(id: SettingId): boolean {
+  return (DENO_PERMISSIONS as readonly SettingId[]).includes(id);
 }
 
 /** What the rows that act instead of storing answer to in search, by section. */

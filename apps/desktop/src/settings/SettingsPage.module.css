@@ -122,6 +122,21 @@ section {
   scroll-margin-top: var(--space-4);
 }
 
+.subhead {
+  margin: var(--space-6) 0 0;
+  font-size: var(--ui-size);
+  font-weight: 700;
+}
+
+.subheadHelp {
+  max-width: 62ch;
+  margin: var(--space-1) 0 0;
+  color: var(--color-ink-muted);
+  font-size: var(--ui-small);
+  line-height: 18px;
+  text-wrap: pretty;
+}
+
 .row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(200px, auto);

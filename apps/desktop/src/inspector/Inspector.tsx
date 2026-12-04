@@ -5,14 +5,18 @@
 // demand. Whatever a line reported can be opened here: a value (stepping
 // through a loop's values), an error with its stack, console output, or a
 // syntax error. A visible label names the line, so the panel never has to be
-// matched to its result from memory.
-// Talks to: the controller (selection, expand) and `ValueTree`.
+// matched to its result from memory. While a tab compares runtimes, every
+// runtime's result for the line is listed in full, as the results column cuts them.
+// Talks to: the controller (selection, expand), the comparison, the viewers.
 
 import type { Preview } from '@jolt/protocol';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
+import type { CompareLine } from '../results/compare';
+import { type TabComparison, useComparison } from '../results/useComparison';
 import { useController } from '../state/context';
 import type { RunData } from '../state/run';
+import { runtimeName } from '../state/session';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
 import { type ViewerId, viewersFor } from '../viewers/registry';
@@ -49,6 +53,8 @@ export function Inspector() {
   const controller = useController();
   const selection = useStore(controller.app, (s) => s.selection);
   const run = useStore(controller.runs, (all) => (selection ? all[selection.tab] : undefined));
+  const tab = useStore(controller.app, (s) => s.tabs.find((t) => t.id === selection?.tab));
+  const compared = useComparison(tab);
   const [picked, setPicked] = useState<number | null>(null);
   const [choice, setChoice] = useState<{ line: string; id: ViewerId } | null>(null);
   const line = selection?.line ?? 0;
@@ -73,6 +79,13 @@ export function Inspector() {
       <div className={styles.header}>
         <h2 className={styles.heading}>{strings.inspector.heading(line)}</h2>
         {subject.kind === 'one' && <span className={styles.source}>{subject.source}</span>}
+        {viewers.length > 1 && (
+          <ViewerTabs
+            viewers={viewers}
+            current={viewer.id}
+            onPick={(id) => setChoice({ line: lineKey, id })}
+          />
+        )}
         {values.length > 1 && (
           <div className={styles.stepper}>
             {/* Value history (ADR 0025): drag or use the arrow keys to scrub through every recorded value. */}
@@ -110,13 +123,7 @@ export function Inspector() {
           </div>
         )}
       </div>
-      {viewers.length > 1 && (
-        <ViewerTabs
-          viewers={viewers}
-          current={viewer.id}
-          onPick={(id) => setChoice({ line: lineKey, id })}
-        />
-      )}
+      {compared && <Runtimes compared={compared} entry={compared.comparison.lines.get(line)} />}
       {subject.kind === 'problem' ? (
         <p className={styles.problem}>{subject.text}</p>
       ) : (
@@ -131,5 +138,33 @@ export function Inspector() {
         )
       )}
     </div>
+  );
+}
+
+/** Each compared runtime's result for the line, in full; on the warning ground where they differ. */
+function Runtimes({
+  compared,
+  entry,
+}: {
+  compared: TabComparison;
+  entry: CompareLine | undefined;
+}) {
+  if (!entry) return null;
+  return (
+    <>
+      {entry.differs && <p className={styles.differs}>{strings.compare.differsHere}</p>}
+      <dl
+        className={styles.compare}
+        data-differs={entry.differs || undefined}
+        aria-label={strings.compare.runtimesLabel}
+      >
+        {entry.cells.map((cell, i) => (
+          <Fragment key={compared.runtimes[i].path}>
+            <dt>{runtimeName(compared.runtimes[i])}</dt>
+            <dd data-kind={cell?.kind ?? 'none'}>{cell?.text ?? strings.compare.nothing}</dd>
+          </Fragment>
+        ))}
+      </dl>
+    </>
   );
 }
