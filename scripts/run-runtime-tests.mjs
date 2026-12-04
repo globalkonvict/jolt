@@ -26,7 +26,17 @@ const SUITES = [
 
 let skipped = false;
 for (const [pkg, target] of SUITES) {
-  const args = ['llvm-cov', '--no-report', '-p', pkg, '--test', target, '--locked', '--', '--nocapture'];
+  const args = [
+    'llvm-cov',
+    '--no-report',
+    '-p',
+    pkg,
+    '--test',
+    target,
+    '--locked',
+    '--',
+    '--nocapture',
+  ];
   const result = spawnSync('cargo', args, {
     env: { ...process.env, JOLT_TEST_RUNTIME: id },
     encoding: 'utf8',
