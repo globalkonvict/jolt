@@ -31,3 +31,15 @@ test('subjectOf skips comment lines and blank lines', () => {
     'fix: real subject',
   );
 });
+
+test('accepts git revert subjects that wrap a valid subject', () => {
+  assert.equal(checkSubject('Revert "feat: add tabs"'), null);
+  assert.notEqual(checkSubject('Revert "added stuff"'), null);
+});
+
+test('allows autosquash commits only before they land', () => {
+  assert.equal(checkSubject('fixup! fix(core): stop runners', { beforeLanding: true }), null);
+  assert.equal(checkSubject('fixup! fixup! fix: x', { beforeLanding: true }), null);
+  assert.notEqual(checkSubject('fixup! fix(core): stop runners'), null);
+  assert.notEqual(checkSubject('squash! nonsense', { beforeLanding: true }), null);
+});

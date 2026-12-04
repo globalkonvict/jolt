@@ -18,3 +18,10 @@ test('linksOf finds inline links but not ones inside code', () => {
     'See [a](docs/a.md#x) and `[b](nope.md)`.\n```\n[c](also-nope.md)\n```\n[d](<with space.md> "title")';
   assert.deepEqual(linksOf(md), ['docs/a.md#x', 'with space.md']);
 });
+
+test('linksOf also finds reference-style link definitions', () => {
+  assert.deepEqual(linksOf('See [the guide][g].\n\n[g]: docs/guide.md\n  [h]: <other file.md>\n'), [
+    'docs/guide.md',
+    'other file.md',
+  ]);
+});

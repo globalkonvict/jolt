@@ -48,7 +48,20 @@ export function isAllowed(expression) {
 }
 
 /**
- * Runs `pnpm licenses list` and returns package name → licence expression.
+ * Flattens pnpm's "licence → packages" listing into one entry per name@version.
+ * A package installed at two versions can carry two different licences, so
+ * entries are never merged by name.
+ * @param {Record<string, { name: string, versions: string[] }[]>} byLicense
+ * @returns {{ name: string, version: string, license: string }[]}
+ */
+export function flatten(byLicense) {
+  return Object.entries(byLicense).flatMap(([license, pkgs]) =>
+    pkgs.flatMap((p) => p.versions.map((version) => ({ name: p.name, version, license }))),
+  );
+}
+
+/**
+ * Runs `pnpm licenses list` with extra flags and returns its entries.
  * @param {string[]} extra
  */
 function listLicenses(extra) {
@@ -56,31 +69,25 @@ function listLicenses(extra) {
     encoding: 'utf8',
     shell: process.platform === 'win32',
   });
-  /** @type {Record<string, { name: string }[]>} */
-  const byLicense = JSON.parse(out);
-  const result = new Map();
-  for (const [license, pkgs] of Object.entries(byLicense)) {
-    for (const p of pkgs) result.set(p.name, license);
-  }
-  return result;
+  return flatten(JSON.parse(out));
 }
 
 function main() {
   const all = listLicenses([]);
-  const shipped = listLicenses(['--prod']);
+  const shipped = new Set(listLicenses(['--prod']).map((e) => e.name));
   const problems = [];
-  for (const [name, license] of all) {
+  for (const { name, version, license } of all) {
     if (isAllowed(license)) continue;
     if (DEV_ONLY_EXCEPTIONS.has(name) && !shipped.has(name)) continue;
     problems.push(
       DEV_ONLY_EXCEPTIONS.has(name)
-        ? `${name} (${license}) is excepted only as a dev tool but is now a production dependency`
-        : `${name} has licence "${license}", which is not on the allowlist in scripts/check-npm-licenses.mjs`,
+        ? `${name}@${version} (${license}) is excepted only as a dev tool but is now a production dependency`
+        : `${name}@${version} has licence "${license}", which is not on the allowlist in scripts/check-npm-licenses.mjs`,
     );
   }
   for (const p of problems) console.error(`licences: ${p}`);
   if (problems.length > 0) process.exit(1);
-  console.log(`licences: ${all.size} npm packages OK (${shipped.size} shipped)`);
+  console.log(`licences: ${all.length} npm package versions OK (${shipped.size} shipped)`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();

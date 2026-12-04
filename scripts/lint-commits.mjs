@@ -28,13 +28,25 @@ export const TYPES = [
 
 const MAX_SUBJECT = 100;
 const PATTERN = new RegExp(`^(${TYPES.join('|')})(\\([a-z0-9][a-z0-9-]*\\))?!?: \\S`);
+/** Prefixes git writes for commits that autosquash away; allowed only before they land. */
+const AUTOSQUASH = /^(fixup|squash|amend)! /;
 
 /**
  * Checks one commit subject line.
  * @param {string} subject
+ * @param {{ beforeLanding?: boolean }} [options] beforeLanding: true in the
+ *   commit-msg hook, where fixup!/squash!/amend! commits are still allowed.
  * @returns {string | null} A problem description, or null when the subject is fine.
  */
-export function checkSubject(subject) {
+export function checkSubject(subject, { beforeLanding = false } = {}) {
+  if (AUTOSQUASH.test(subject)) {
+    return beforeLanding
+      ? checkSubject(subject.replace(AUTOSQUASH, ''), { beforeLanding })
+      : `"${subject}" is an autosquash commit; squash it before it lands`;
+  }
+  // `git revert` writes: Revert "<original subject>"
+  const reverted = /^Revert "(.*)"$/.exec(subject);
+  if (reverted) return checkSubject(reverted[1]);
   if (!PATTERN.test(subject)) {
     return `"${subject}" must look like "type(scope): summary" with type one of ${TYPES.join(', ')}`;
   }
@@ -64,7 +76,9 @@ function main() {
     : execFileSync('git', ['log', '--no-merges', '--format=%s'], { encoding: 'utf8' })
         .split('\n')
         .filter(Boolean);
-  const problems = subjects.map(checkSubject).filter(Boolean);
+  const problems = subjects
+    .map((s) => checkSubject(s, { beforeLanding: Boolean(file) }))
+    .filter(Boolean);
   for (const p of problems) console.error(`commit lint: ${p}`);
   if (problems.length > 0) {
     console.error('See https://www.conventionalcommits.org/en/v1.0.0/ for the format.');

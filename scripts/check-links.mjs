@@ -58,7 +58,11 @@ export function linksOf(markdown) {
     .replace(/^\s*(```|~~~)[\s\S]*?^\s*\1/gm, '')
     .replace(/`[^`\n]*`/g, '');
   const link = /\]\(\s*(?:<([^>\n]+)>|([^)\s]+))(?:\s+"[^"]*")?\s*\)/g;
-  return [...withoutCode.matchAll(link)].map((m) => m[1] ?? m[2]);
+  const definition = /^\s{0,3}\[[^\]]+\]:\s*(?:<([^>\n]+)>|(\S+))/gm; // [label]: target
+  return [
+    ...[...withoutCode.matchAll(link)].map((m) => m[1] ?? m[2]),
+    ...[...withoutCode.matchAll(definition)].map((m) => m[1] ?? m[2]),
+  ];
 }
 
 /**
