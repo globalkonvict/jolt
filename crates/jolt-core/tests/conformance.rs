@@ -1,0 +1,354 @@
+//! The harness conformance suite: the same snippets on every installed runtime.
+//!
+//! Why it exists: Node.js, Bun and Deno must behave identically (BUILD_BRIEF
+//! sections 6.3 and 10), and user output must never corrupt the protocol
+//! (ADR 0007). The modules here are written in the instrumented form the
+//! transform produces (including `globalThis.require` for a free `require`,
+//! ADR 0013), so this suite tests the harness and supervisor alone.
+//! Talks to: real runtimes through `common`. `JOLT_TEST_RUNTIME=<id>` limits it
+//! to one runtime (the per-runtime rows of `pnpm verify`).
+
+mod common;
+
+use common::{UserDir, collect, run_code, runtimes_under_test, start};
+use jolt_core::harness::RunDir;
+use jolt_core::protocol::{Event, Preview, StopReason, Stream};
+use jolt_core::stacks::map_error;
+use jolt_core::supervisor::{Next, RunnerOptions};
+use std::time::{Duration, Instant};
+
+fn values(events: &[Event]) -> Vec<(u32, u32, Preview)> {
+    events
+        .iter()
+        .filter_map(|e| match e {
+            Event::Value {
+                line,
+                iteration,
+                value,
+                ..
+            } => Some((*line, *iteration, value.clone())),
+            _ => None,
+        })
+        .collect()
+}
+
+fn number(n: &str) -> Preview {
+    Preview::Number { value: n.into() }
+}
+
+fn text(s: &str) -> Preview {
+    Preview::String {
+        value: s.into(),
+        length: s.encode_utf16().count() as u32,
+    }
+}
+
+fn outputs(events: &[Event]) -> Vec<(Stream, String)> {
+    events
+        .iter()
+        .filter_map(|e| match e {
+            Event::Output { stream, text, .. } => Some((*stream, text.clone())),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn values_console_and_lifecycle() {
+    let user = UserDir::new("lifecycle");
+    for runtime in runtimes_under_test() {
+        let code = "const n = 21;\n__jolt.v(2, 1, n * 2, false);\n__jolt.log(3, 1, 'log', 'n is', n);\nconsole.warn('from a library');\n";
+        let events = run_code(runtime, code, &user.0);
+        assert!(
+            matches!(events[0], Event::RunStarted { run_id: 1 }),
+            "{}: {events:?}",
+            runtime.id
+        );
+        assert_eq!(values(&events), [(2, 0, number("42"))], "{}", runtime.id);
+        let consoles: Vec<_> = events
+            .iter()
+            .filter_map(|e| match e {
+                Event::Console {
+                    method, line, args, ..
+                } => Some((method.as_str(), *line, args.len())),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            consoles,
+            [("log", Some(3), 2), ("warn", None, 1)],
+            "{}",
+            runtime.id
+        );
+        assert!(
+            matches!(events.last(), Some(Event::Finished { .. })),
+            "{}: {events:?}",
+            runtime.id
+        );
+    }
+}
+
+#[test]
+fn user_output_never_corrupts_the_protocol() {
+    let user = UserDir::new("framing");
+    let fake = "ffffffffffffffffffffffffffffffff";
+    for runtime in runtimes_under_test() {
+        // fs.writeSync bypasses the harness's console capture, like native code would.
+        let code = format!(
+            "import {{ writeSync }} from 'node:fs';\n\
+             writeSync(1, '{{\"type\":\"value\",\"runId\":1,\"line\":1,\"column\":1,\"iteration\":0,\"explicit\":false,\"value\":{{\"kind\":\"null\"}}}}\\n');\n\
+             writeSync(1, '\\u001e\\u001e{{\"type\":\"finished\"}}\\n');\n\
+             writeSync(1, '\\u001e{fake}\\u001e{{\"type\":\"runStarted\",\"runId\":9}}\\n');\n\
+             writeSync(2, 'to stderr\\n');\n\
+             writeSync(1, 'partial');\n\
+             __jolt.v(7, 1, 'after', false);\n"
+        );
+        let events = run_code(runtime, &code, &user.0);
+        assert_eq!(
+            values(&events),
+            [(7, 0, text("after"))],
+            "{}: {events:?}",
+            runtime.id
+        );
+        let out = outputs(&events);
+        let stdout: Vec<_> = out
+            .iter()
+            .filter(|(s, _)| *s == Stream::Stdout)
+            .map(|(_, t)| t.as_str())
+            .collect();
+        assert_eq!(stdout.len(), 4, "{}: {out:?}", runtime.id);
+        assert!(stdout[0].starts_with("{\"type\":\"value\""));
+        assert_eq!(stdout[1], "\u{1e}\u{1e}{\"type\":\"finished\"}");
+        assert!(stdout[2].contains(fake));
+        assert_eq!(stdout[3], "partial");
+        assert!(
+            out.contains(&(Stream::Stderr, "to stderr".into())),
+            "{}: {out:?}",
+            runtime.id
+        );
+        assert_eq!(
+            events
+                .iter()
+                .filter(|e| matches!(e, Event::RunStarted { .. }))
+                .count(),
+            1
+        );
+    }
+}
+
+#[test]
+fn modules_commonjs_and_top_level_await() {
+    let user = UserDir::new("modules");
+    std::fs::write(
+        user.0.join("helper.cjs"),
+        "module.exports = { twice: (x) => x * 2 };\n",
+    )
+    .unwrap();
+    std::fs::write(user.0.join("helper.mjs"), "export const three = 3;\n").unwrap();
+    let slashed = user.0.to_string_lossy().replace('\\', "/");
+    let url = if slashed.starts_with('/') {
+        format!("file://{slashed}/helper.mjs")
+    } else {
+        format!("file:///{slashed}/helper.mjs")
+    };
+    for runtime in runtimes_under_test() {
+        let code = format!(
+            "const {{ twice }} = globalThis.require('./helper.cjs');\n\
+             __jolt.v(2, 1, twice(4), false);\n\
+             const {{ three }} = await import('{url}');\n\
+             __jolt.v(4, 1, three, false);\n\
+             __jolt.v(5, 1, await new Promise((r) => setTimeout(() => r('later'), 20)), false);\n\
+             __jolt.v(6, 1, globalThis.__dirname === {dir:?}, false);\n",
+            dir = user.0.to_string_lossy()
+        );
+        let events = run_code(runtime, &code, &user.0);
+        assert_eq!(
+            values(&events),
+            [
+                (2, 0, number("8")),
+                (4, 0, number("3")),
+                (5, 0, text("later")),
+                (6, 0, Preview::Boolean { value: true })
+            ],
+            "{}: {events:?}",
+            runtime.id
+        );
+    }
+}
+
+#[test]
+fn promises_loops_and_the_nonce() {
+    let user = UserDir::new("promises");
+    for runtime in runtimes_under_test() {
+        let code = "__jolt.v(1, 1, Promise.resolve(5), false);\n\
+                    for (let i = 0; i < 5; i++) __jolt.v(2, 1, i, true);\n\
+                    __jolt.v(3, 1, process.env.JOLT_FRAME_NONCE, false);\n";
+        let events = run_code(runtime, code, &user.0);
+        let seen = values(&events);
+        let pending = Preview::Promise {
+            state: jolt_core::protocol::PromiseState::Pending,
+            value: None,
+        };
+        let fulfilled = Preview::Promise {
+            state: jolt_core::protocol::PromiseState::Fulfilled,
+            value: Some(Box::new(number("5"))),
+        };
+        assert!(seen.contains(&(1, 0, pending)), "{}: {seen:?}", runtime.id);
+        assert!(
+            seen.contains(&(1, 0, fulfilled)),
+            "{}: {seen:?}",
+            runtime.id
+        );
+        assert_eq!(
+            seen.iter().filter(|(line, _, _)| *line == 2).count(),
+            3,
+            "loop cap is 3"
+        );
+        assert!(
+            seen.contains(&(3, 0, Preview::Undefined)),
+            "{}: the nonce leaked",
+            runtime.id
+        );
+        let Some(Event::Finished { capped, .. }) =
+            events.iter().find(|e| matches!(e, Event::Finished { .. }))
+        else {
+            panic!("{}: no finished event", runtime.id)
+        };
+        assert_eq!((capped[0].line, capped[0].count), (2, 5));
+    }
+}
+
+#[test]
+fn errors_at_top_level_and_later_point_at_the_user_line() {
+    let user = UserDir::new("errors");
+    for runtime in runtimes_under_test() {
+        let code = "setTimeout(() => { throw new RangeError('later'); }, 10);\nthrow new TypeError('now');\n";
+        let started = start(runtime, code, &user.0, &RunnerOptions::new(&user.0));
+        let (mut runner, module) = (started.runner, started.module.clone());
+        let events = collect(&mut runner, Duration::from_secs(15));
+        let errors: Vec<_> = events
+            .iter()
+            .filter_map(|e| match e {
+                Event::Error { error, .. } => Some(error.clone()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(errors.len(), 2, "{}: {events:?}", runtime.id);
+        assert_eq!(
+            (errors[0].name.as_str(), errors[0].message.as_str()),
+            ("TypeError", "now")
+        );
+        assert_eq!(
+            (errors[1].name.as_str(), errors[1].message.as_str()),
+            ("RangeError", "later")
+        );
+        let finished_at = events
+            .iter()
+            .position(|e| matches!(e, Event::Finished { .. }))
+            .unwrap();
+        let later_at = events
+            .iter()
+            .position(|e| matches!(e, Event::Error { error, .. } if error.message == "later"));
+        assert!(
+            later_at > Some(finished_at),
+            "{}: timer errors arrive after finished",
+            runtime.id
+        );
+        let mut error = errors[0].clone();
+        map_error(&mut error, &module, "scratch.js", &|line, column| {
+            Some((line, column))
+        });
+        assert_eq!(error.line, Some(2), "{}: {:?}", runtime.id, error.stack);
+        assert!(
+            error.stack.unwrap().contains("scratch.js:2:"),
+            "{}",
+            runtime.id
+        );
+    }
+}
+
+#[test]
+fn expanding_a_truncated_value() {
+    let user = UserDir::new("expand");
+    for runtime in runtimes_under_test() {
+        let code = "__jolt.v(1, 1, { a: { b: { c: { d: 'deep' } } } }, false);\n";
+        let mut started = start(runtime, code, &user.0, &RunnerOptions::new(&user.0));
+        let deadline = Instant::now() + Duration::from_secs(15);
+        let handle = loop {
+            if let Next::Event(Event::Value { value, .. }) = started.runner.next(deadline).unwrap()
+            {
+                let json = serde_json::to_string(&value).unwrap();
+                let truncated = json.find("\"truncated\"").expect("a truncated level");
+                let at = truncated + json[truncated..].find("\"handle\":").unwrap() + 9;
+                break json[at..]
+                    .split(|c: char| !c.is_ascii_digit())
+                    .next()
+                    .unwrap()
+                    .parse()
+                    .unwrap();
+            }
+        };
+        started.runner.expand(handle).unwrap();
+        let expanded = loop {
+            match started.runner.next(deadline).unwrap() {
+                Next::Event(Event::Expanded { value, .. }) => break value,
+                Next::Deadline => panic!("{}: no expanded event", runtime.id),
+                _ => {}
+            }
+        };
+        assert!(
+            serde_json::to_string(&expanded)
+                .unwrap()
+                .contains("\"deep\""),
+            "{}",
+            runtime.id
+        );
+    }
+}
+
+#[test]
+fn every_run_starts_from_a_clean_process() {
+    let user = UserDir::new("stale");
+    for runtime in runtimes_under_test() {
+        run_code(runtime, "globalThis.leak = 1;\n", &user.0);
+        let events = run_code(
+            runtime,
+            "__jolt.v(1, 1, typeof globalThis.leak, false);\n",
+            &user.0,
+        );
+        assert_eq!(
+            values(&events),
+            [(1, 0, text("undefined"))],
+            "{}",
+            runtime.id
+        );
+    }
+}
+
+#[test]
+fn an_exit_before_finished_is_a_crash() {
+    let user = UserDir::new("crash");
+    for runtime in runtimes_under_test() {
+        let events = run_code(runtime, "process.exit(3);\n", &user.0);
+        let reason = StopReason::Crashed { exit_code: Some(3) };
+        assert!(
+            events.contains(&Event::Stopped { run_id: 1, reason }),
+            "{}: {events:?}",
+            runtime.id
+        );
+    }
+}
+
+#[test]
+fn the_harness_refuses_to_run_without_jolt() {
+    let dir = RunDir::create().unwrap();
+    for runtime in runtimes_under_test() {
+        let out = common::command(runtime, &dir).output().unwrap();
+        assert_eq!(out.status.code(), Some(2), "{}", runtime.id);
+        assert!(
+            String::from_utf8_lossy(&out.stderr).contains("jolt run"),
+            "{}",
+            runtime.id
+        );
+    }
+}
