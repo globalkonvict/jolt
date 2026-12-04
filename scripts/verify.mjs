@@ -104,6 +104,24 @@ const checks = [
     skip: () => !hasRustIntegrationTests() && 'no crate has a tests/ folder yet',
   },
   {
+    name: 'test: conformance (node)',
+    cmd: 'node scripts/run-runtime-tests.mjs node',
+    requires: LLVM_COV,
+    mayBeNotApplicable: true,
+  },
+  {
+    name: 'test: conformance (bun)',
+    cmd: 'node scripts/run-runtime-tests.mjs bun',
+    requires: LLVM_COV,
+    mayBeNotApplicable: true,
+  },
+  {
+    name: 'test: conformance (deno)',
+    cmd: 'node scripts/run-runtime-tests.mjs deno',
+    requires: LLVM_COV,
+    mayBeNotApplicable: true,
+  },
+  {
     name: 'contracts: generated types up to date',
     // The rust test rows regenerate packages/protocol via ts-rs; a diff means
     // someone changed the Rust types without committing the generated file.
