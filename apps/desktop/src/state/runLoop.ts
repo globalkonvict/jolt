@@ -158,7 +158,8 @@ export function createRunLoop(
   }
 
   function run(tabId: string, note: string | null = null, job: Job | null = null) {
-    clearTimeout(debounce.get(tabId));
+    // A job (a benchmark) runs beside the tab's own run, so a live run still waiting must happen.
+    if (!job) clearTimeout(debounce.get(tabId));
     const state = app.get();
     const tab = state.tabs.find((t) => t.id === tabId);
     const runtimes = tab ? comparedRuntimes(state.runtimes, tab) : [];

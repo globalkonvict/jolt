@@ -73,6 +73,22 @@ describe('controller', () => {
     expect(ipc.runs).toHaveLength(3);
   });
 
+  it('still runs an edit made just before a benchmark starts', async () => {
+    const { controller, ipc } = await ready();
+    controller.edit('t1', '2');
+    controller.benchmark('t1', [
+      { line: 1, endLine: 1, text: '1' },
+      { line: 1, endLine: 1, text: '2' },
+    ]);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(ipc.runs.map((r) => [r.spec.tab, r.spec.instrument])).toEqual([
+      ['t1', true],
+      ['t1#bench', false],
+      ['t1', true],
+    ]);
+    expect(ipc.runs[2].spec.code).toBe('2');
+  });
+
   it('runs outdated code at once when switching back to live mode', async () => {
     const { controller, ipc } = await ready();
     ipc.runs[0].emit(finished(ipc.runs[0].runId));
