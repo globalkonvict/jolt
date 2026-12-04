@@ -1,0 +1,19 @@
+import { jsxs as _jsxs, jsx as _jsx, Fragment as _Fragment } from "react/jsx-runtime";
+function Greeting({ name, count = 1 }) {
+	const label = __jolt.v(5, 3, `${name} x${count}`, true);
+	__jolt.log(6, 3, "debug", "render", label);
+	return /* @__PURE__ */ _jsxs("p", {
+		className: "greeting",
+		children: [
+			"Hello, ",
+			label,
+			"!"
+		]
+	});
+}
+const element = /* @__PURE__ */ _jsx(Greeting, {
+	name: "Ada",
+	count: 2
+});
+__jolt.v(15, 1, element.props, false);
+__jolt.v(16, 1, /* @__PURE__ */ _jsx(_Fragment, {}), false);

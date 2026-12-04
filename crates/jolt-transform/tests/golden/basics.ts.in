@@ -1,0 +1,24 @@
+// Values, magic comments and console calls in plain TypeScript.
+const n: number = 21;
+n * 2;
+console.log('n is', n);
+const items = [1, 2, 3].map((x) => x * n); //?
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+function distance(a: Point, b: Point): number {
+  const dx = a.x - b.x; //?
+  const dy = a.y - b.y;
+  return Math.hypot(dx, dy); // ?
+}
+
+distance({ x: 0, y: 0 }, { x: 3, y: 4 });
+let total = 0;
+for (const item of items) {
+  total += item; //?
+}
+total;
+let pending; //?

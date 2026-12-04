@@ -15,3 +15,12 @@ workspace = true
 
 [dev-dependencies]
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+
+# The unit tests' harness rejects Criterion flags, so `cargo bench -p jolt-transform
+# -- --quick` would fail if it also ran the library's tests.
+[lib]
+bench = false
+
+[[bench]]
+name = "transform"
+harness = false

@@ -1,0 +1,24 @@
+// Nested marked lines, shadowed console and modern syntax that must survive.
+class Counter {
+  #count = 0;
+  static zero = new Counter();
+  inc(by = 1) {
+    this.#count += by; //?
+    return this.#count;
+  }
+}
+
+const counter = new Counter();
+for (let i = 0; i < 3; i++) {
+  counter.inc(i); //?
+}
+
+function quiet() {
+  const console = { log: (...args) => args.length };
+  return console.log('not reported'); //?
+}
+
+quiet();
+counter?.inc() ?? 0;
+console.warn(...['spread', 'args']);
+console['log']('computed stays');

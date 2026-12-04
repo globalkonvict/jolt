@@ -1,0 +1,21 @@
+// Nested marked lines, shadowed console and modern syntax that must survive.
+class Counter {
+	#count = 0;
+	static zero = new Counter();
+	inc(by = 1) {
+		__jolt.v(6, 5, this.#count += by, true);
+		return this.#count;
+	}
+}
+const counter = new Counter();
+for (let i = 0; i < 3; i++) {
+	__jolt.v(13, 3, counter.inc(i), true);
+}
+function quiet() {
+	const console = { log: (...args) => args.length };
+	return __jolt.v(18, 3, console.log("not reported"), true);
+}
+__jolt.v(21, 1, quiet(), false);
+__jolt.v(22, 1, counter?.inc() ?? 0, false);
+__jolt.log(23, 1, "warn", ...["spread", "args"]);
+__jolt.v(24, 1, console["log"]("computed stays"), false);
