@@ -6,7 +6,7 @@
 //! Talks to: nothing; callers pass the transform's position lookup as `map`.
 //! Node.js and Deno write module positions as `file://` URLs, Bun as plain paths.
 
-use crate::protocol::{ErrorInfo, Preview};
+use crate::protocol::{ErrorInfo, Event, Preview};
 use std::path::Path;
 
 /// Looks up the original 1-based (line, column) for a 1-based position in the module.
@@ -80,6 +80,20 @@ pub fn map_preview(preview: &mut Preview, module: &Path, filename: &str, map: Po
         Preview::Promise {
             value: Some(value), ..
         } => walk(value),
+        _ => {}
+    }
+}
+
+/// Maps every position an event carries: errors, and errors inside values and console arguments.
+pub fn map_event(event: &mut Event, module: &Path, filename: &str, map: PositionMap) {
+    match event {
+        Event::Error { error, .. } => map_error(error, module, filename, map),
+        Event::Value { value, .. } | Event::Expanded { value, .. } => {
+            map_preview(value, module, filename, map)
+        }
+        Event::Console { args, .. } => args
+            .iter_mut()
+            .for_each(|arg| map_preview(arg, module, filename, map)),
         _ => {}
     }
 }

@@ -18,9 +18,11 @@ use serde::Serialize;
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use ts_rs::TS;
 
 /// A runtime version, such as `22.12.0`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, TS)]
+#[ts(export, export_to = "ipc.ts")]
 pub struct Version {
     /// Major version.
     pub major: u32,

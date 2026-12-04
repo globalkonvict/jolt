@@ -2,12 +2,13 @@
   "name": "@jolt/protocol",
   "version": "0.1.0",
   "private": true,
-  "description": "TypeScript types for Jolt's run protocol, generated from crates/jolt-core/src/protocol.rs. Do not edit by hand.",
+  "description": "TypeScript types for Jolt's run protocol and the desktop app's IPC, generated from crates/jolt-core by ts-rs. Do not edit by hand.",
   "license": "MIT",
   "type": "module",
   "types": "./src/protocol.ts",
   "exports": {
-    ".": "./src/protocol.ts"
+    ".": "./src/protocol.ts",
+    "./ipc": "./src/ipc.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

@@ -10,7 +10,7 @@
       "**",
       "!!**/.claude",
       "!BUILD_BRIEF.md",
-      "!packages/protocol/src/protocol.ts",
+      "!packages/protocol/src/*.ts",
       "!!**/target",
       "!!**/node_modules"
     ]

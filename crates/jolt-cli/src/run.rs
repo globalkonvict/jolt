@@ -9,7 +9,7 @@ use crate::{format, text};
 use jolt_core::harness::RunDir;
 use jolt_core::protocol::{Event, StopReason};
 use jolt_core::runtimes::{self, DetectOptions, Installed, detect, preferred};
-use jolt_core::stacks::{map_error, map_preview};
+use jolt_core::stacks::map_event;
 use jolt_core::supervisor::{DEFAULT_LOOP_CAP, Next, RunRequest, Runner, RunnerOptions};
 use jolt_transform::{TransformError, TransformOptions, TransformOutput, transform};
 use std::collections::BTreeMap;
@@ -197,15 +197,7 @@ impl Mapper<'_> {
                 .original_position(line, column)
                 .map(|p| (p.line, p.column))
         };
-        match event {
-            Event::Error { error, .. } => map_error(error, &self.module, &self.filename, &map),
-            Event::Value { value, .. } => map_preview(value, &self.module, &self.filename, &map),
-            Event::Console { args, .. } => {
-                args.iter_mut()
-                    .for_each(|arg| map_preview(arg, &self.module, &self.filename, &map));
-            }
-            _ => {}
-        }
+        map_event(event, &self.module, &self.filename, &map);
     }
 }
 

@@ -511,6 +511,7 @@ dependencies = [
 name = "jolt-core"
 version = "0.1.0"
 dependencies = [
+ "jolt-transform",
  "process-wrap",
  "serde",
  "serde_json",

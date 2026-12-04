@@ -14,10 +14,12 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
+use ts_rs::TS;
 
 /// Whether a found runtime may be used.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(tag = "status", rename_all = "camelCase")]
+#[ts(export, export_to = "ipc.ts")]
 pub enum Support {
     /// At or above the minimum version.
     Supported,
@@ -29,8 +31,9 @@ pub enum Support {
 }
 
 /// One validated runtime executable.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "ipc.ts")]
 pub struct Installed {
     /// Adapter id: `node`, `bun`, `deno`.
     pub id: &'static str,

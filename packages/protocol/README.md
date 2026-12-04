@@ -1,8 +1,8 @@
 # @jolt/protocol
 
-TypeScript types for the messages Jolt exchanges with the harness. The file `src/protocol.ts` is **generated** from `crates/jolt-core/src/protocol.rs` by [ts-rs](https://github.com/Aleph-Alpha/ts-rs) whenever `cargo test -p jolt-core` runs. Never edit it by hand: change the Rust types, run the tests, and commit both.
+TypeScript types for the messages Jolt exchanges with the harness (`src/protocol.ts`, from `crates/jolt-core/src/protocol.rs`) and with the desktop app's frontend (`src/ipc.ts`, from `crates/jolt-core/src/session.rs` and the runtime types). Both files are **generated** by [ts-rs](https://github.com/Aleph-Alpha/ts-rs) whenever `cargo test -p jolt-core` runs. Never edit them by hand: change the Rust types, run the tests, and commit both.
 
-`pnpm verify` fails (row `contracts: generated types up to date`) if the committed file differs from what the Rust types produce.
+`pnpm verify` fails (row `contracts: generated types up to date`) if a committed file differs from what the Rust types produce.
 
 Protocol reference: [docs/reference/protocol.md](../../docs/reference/protocol.md).
 
