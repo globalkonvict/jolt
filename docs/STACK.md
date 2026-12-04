@@ -1,0 +1,66 @@
+# Stack and toolchain
+
+Resolved versions, checked on the build machine. The brief says to verify fast-moving tools instead of trusting memory (BUILD_BRIEF section 0, rule 4); this file is the record. Update it whenever a version changes.
+
+## Build machine
+
+| Item           | Value                              |
+| -------------- | ---------------------------------- |
+| OS             | macOS 27.0.1 (build 26A434), arm64 |
+| CPU and memory | Apple M4, 16 GB                    |
+| Checked on     | 2026-12-04                         |
+
+## Toolchain preflight (milestone M0)
+
+| Tool                                | Version                                                                                                                                                                | Source                                                                                                                       | Status                                                                                                                                                                                                                          |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rust (`rustc`, `cargo`)             | 1.100.1                                                                                                                                                                | Official rustup, installed for this build into `~/.rustup` and `~/.cargo` with `--no-modify-path` (shell profiles untouched) | OK. Pinned in `rust-toolchain.toml`. Add `~/.cargo/bin` to `PATH` to use it from a new shell.                                                                                                                                   |
+| rustfmt, clippy, llvm-tools-preview | from the pinned toolchain                                                                                                                                              | rustup components                                                                                                            | OK                                                                                                                                                                                                                              |
+| Node.js                             | 26.9.0                                                                                                                                                                 | already installed                                                                                                            | OK. `.node-version` pins major 26 for CI; minimum for development is 22.12 (`package.json` engines).                                                                                                                            |
+| npm                                 | 11.19.1                                                                                                                                                                | ships with Node                                                                                                              | OK                                                                                                                                                                                                                              |
+| pnpm                                | 12.25.1                                                                                                                                                                | already installed                                                                                                            | OK. Pinned by `packageManager` in `package.json`.                                                                                                                                                                               |
+| Bun                                 | 1.4.2                                                                                                                                                                  | already installed (`~/.bun/bin`)                                                                                             | OK                                                                                                                                                                                                                              |
+| Deno                                | 2.9.8                                                                                                                                                                  | Homebrew, installed for this build so the harness can be tested on all three runtimes                                        | OK. Remove with `brew uninstall deno` if unwanted.                                                                                                                                                                              |
+| Tauri prerequisites (macOS)         | Xcode Command Line Tools at `/Library/Developer/CommandLineTools` (xcode-select 2418); system WKWebView                                                                | already installed                                                                                                            | OK. No administrator step needed on this host. Linux needs WebKitGTK packages (listed in `docs/HANDOFF.md` when the app lands).                                                                                                 |
+| Playwright browsers                 | chromium 1255, chromium headless shell 1255, firefox 1572, webkit 2388 in `~/Library/Caches/ms-playwright`                                                             | already installed                                                                                                            | Present. `@playwright/test` (1.65.2 on npm) is added with the web UI in M2; its expected browser revisions are confirmed then.                                                                                                  |
+| cargo-deny                          | 0.22.3                                                                                                                                                                 | Homebrew bottle                                                                                                              | OK                                                                                                                                                                                                                              |
+| cargo-llvm-cov                      | 0.9.2                                                                                                                                                                  | Homebrew bottle                                                                                                              | OK                                                                                                                                                                                                                              |
+| actionlint                          | 1.7.12                                                                                                                                                                 | Homebrew bottle                                                                                                              | OK                                                                                                                                                                                                                              |
+| git                                 | 2.55.0                                                                                                                                                                 | system                                                                                                                       | OK. Hooks path set to `.githooks` by `pnpm install`.                                                                                                                                                                            |
+| `agy`                               | 1.5.24                                                                                                                                                                 | already installed and authenticated                                                                                          | OK. Smoke test passed; see `docs/ai/MODELS.md`.                                                                                                                                                                                 |
+| Impeccable                          | 4.13.2 skills in `.claude/skills/impeccable` (project install, `npx impeccable install --project --providers=claude --no-hooks`); engine 0.1.36 in `~/.impeccable/bin` | npm package `impeccable`                                                                                                     | OK. A user-level 4.12.0 also exists; the project copy is the one used. Run with `IMPECCABLE_NO_TELEMETRY=1` because the CLI sends anonymous usage data by default.                                                              |
+| Ponytail                            | 5.1.0 (Claude Code plugin, user scope)                                                                                                                                 | already installed                                                                                                            | OK. Commands: `/ponytail lite\|full\|ultra`, plus skills `ponytail-review`, `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`. There is no `off` level; saying "stop ponytail" or "normal mode" turns it off. |
+
+## Repository dependencies
+
+### npm (development only)
+
+| Package             | Version                      | Purpose                                                                                                          |
+| ------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `@biomejs/biome`    | 2.6.10                       | Format and lint JS, TS, JSON, Markdown (ADR 0010)                                                                |
+| `markdownlint-cli2` | 0.24.2 (markdownlint 0.42.2) | Markdown structure rules                                                                                         |
+| `typescript`        | 6.0.3                        | Type-check scripts and packages. 7.0.2 is current, but TypeDoc 0.28.20 supports TypeScript up to 6.0 (ADR 0010). |
+| `@types/node`       | 24.x                         | Node types for scripts                                                                                           |
+
+### Rust crates
+
+| Crate                 | Version | Purpose                                   |
+| --------------------- | ------- | ----------------------------------------- |
+| `serde`, `serde_json` | 1.x     | `product.json` and, from M1, the protocol |
+
+### Versions checked for upcoming milestones (2026-12-04, crates.io and npm)
+
+| Package                    | Latest  | Planned use                       |
+| -------------------------- | ------- | --------------------------------- |
+| `oxc`                      | 0.161.0 | Transform (ADR 0003)              |
+| `swc_core`                 | 85.2.1  | Compared in ADR 0003              |
+| `dprint-plugin-typescript` | 0.103.1 | Formatter (ADR 0008, M3)          |
+| `ts-rs`                    | 12.0.1  | Generating TS protocol types (M1) |
+| `tauri`                    | 2.13.0  | Desktop shell (M2)                |
+| `typedoc`                  | 0.28.20 | TS API reference (M1)             |
+| `vitest`                   | 5.1.2   | Frontend unit tests (M2)          |
+| `@playwright/test`         | 1.65.2  | Web end-to-end tests (M2)         |
+
+### GitHub Actions (checked 2026-12-04)
+
+`actions/checkout@v7`, `actions/setup-node@v7`, `pnpm/action-setup@v6`, `Swatinem/rust-cache@v2`, `taiki-e/install-action@v2`, `denoland/setup-deno@v2`, `oven-sh/setup-bun@v2`, `actions/upload-artifact@v7`. See `docs/reference/ci.md`.
