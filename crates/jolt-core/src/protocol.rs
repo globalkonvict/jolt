@@ -11,6 +11,9 @@
 //! characters) and another `0x1E`. Anything else on stdout is user output.
 //! Commands go the other way on stdin as plain JSON lines.
 //! Reference with examples: `docs/reference/protocol.md`.
+//!
+//! Over 300 lines on purpose: it is the whole contract in one place, mostly
+//! doc comments that become the TypeScript documentation.
 
 use serde::{Deserialize, Serialize};
 use std::collections::hash_map::RandomState;
