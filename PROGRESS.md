@@ -5,8 +5,8 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 ## Current state
 
 - **Run scope:** this run covers milestones M2, M3 and M4, in order (ADR 0017). Earlier run: M0 and M1 (ADR 0002). M5 and later are not started.
-- **Active milestone:** M3, on branch `milestone/m3` (M2 is done and merged).
-- **Next action:** M3: contracts merged (ADRs 0020 to 0023); delegate packages (T-007), the managed Node.js install (T-008) and formatting (T-009); meanwhile build files, settings, themes, tabs, commands.
+- **Active milestone:** M4, to start on branch `milestone/m4` once the M3 gate is printed and `milestone/m3` is merged.
+- **Next action:** M4: contracts first (compare-run result shape, viewer previews, console API events, Deno permissions in `RunSpec`), then runtime compare, rich viewers, the full console API and Deno permission toggles; then the SHOULD items of section 3.3 in order.
 
 ## Milestones
 
@@ -15,7 +15,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | M0 — Foundations                   | done        | `831cf12`   |
 | M1 — Engine without UI             | done        | `0aeff2a`   |
 | M2 — App shell and live loop       | done        | `1c26a69`   |
-| M3 — Everyday features             | in progress |             |
+| M3 — Everyday features             | done        | `4cb9ed7`   |
 | M4 — Differentiators               | not started |             |
 | M5 — Design and accessibility pass | not started |             |
 | M6 — Documentation                 | not started |             |
@@ -81,20 +81,24 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 ## M3 checklist (BUILD_BRIEF section 15)
 
 - [x] Contracts: package folder (ADR 0020), app files and settings (ADR 0021), managed Node.js (ADR 0022), commands (ADR 0023), environment variables in `RunSpec`
-- [ ] App files: atomic `load_file` and `save_file`, user themes, snippets folder
-- [ ] Settings registry, settings page and generated reference (Impeccable shape first)
-- [ ] Themes: dark, light, follow-system, user theme folder
-- [ ] Tabs with the full session restored on restart
-- [ ] Command registry: palette, shortcuts, native menu, shortcuts reference
-- [ ] Packages: missing-import detection, install, packages panel (T-007; Impeccable shape first)
-- [ ] Project mode: open a folder; relative imports and its `node_modules` resolve; the version it asks for (section 5.1)
-- [ ] Environment variables: global, per tab, `.env` file
-- [ ] Snippets: save, search, insert, import, export
-- [ ] Formatting: embedded dprint, project tool when configured, format on demand and on save (T-009, ADR 0008 size rule)
-- [ ] Onboarding with the managed Node.js install (T-008; Impeccable shape first)
-- [ ] Impeccable critique and audit of onboarding, settings and the packages panel, findings fixed
-- [ ] Ponytail review of the M3 diff, findings acted on
-- [ ] Gate: `pnpm verify` PASS after the last M3 commit, merged to `main`
+- [x] App files: atomic `load_file` and `save_file`, user themes, snippets folder
+- [x] Settings registry, settings page and generated reference (Impeccable shape first)
+- [x] Themes: dark, light, follow-system, user theme folder
+- [x] Tabs with the full session restored on restart
+- [x] Command registry: palette, shortcuts, native menu, shortcuts reference
+- [x] Packages: missing-import detection, install, packages panel (T-007; Impeccable shape first)
+- [x] Project mode: open a folder; relative imports and its `node_modules` resolve; the version it asks for (section 5.1)
+- [x] Environment variables: global, per tab, `.env` file
+- [x] Snippets: save, search, insert, import, export
+- [x] Formatting: embedded dprint, project tool when configured, format on demand and on save (T-009, ADR 0008 size rule)
+- [x] Onboarding with the managed Node.js install (T-008; Impeccable shape first)
+- [x] Impeccable critique and audit of onboarding, settings and the packages panel, findings fixed
+  - Critique: 24/40 (dual assessment, T-011 and T-012); found a P0 crash (new tab with the console open), fixed in the shared `useStore`.
+  - Audit: 16/20; all P0 to P2 fixed. Four P3s go to the M5 design pass (ROADMAP), as does a test of the native menu.
+  - Then polish; `DESIGN.md`, `.impeccable/design.json` and the shape brief record the as-built decisions (page-title step, unnumbered onboarding).
+- [x] Ponytail review of the M3 diff, findings acted on
+  - 13 findings (T-013), all fixed with tests. The two Windows-only fixes (junction quoting, removal while running) compile only on CI.
+- [x] Gate: `pnpm verify` PASS after the last M3 commit, merged to `main` (last M3 work commit `4cb9ed7`)
 
 ## Decisions and assumptions
 
