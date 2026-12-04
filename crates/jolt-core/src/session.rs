@@ -59,6 +59,23 @@ pub struct RunSpec {
     pub timeout_ms: u32,
     /// Values one line may report per run before the rest are only counted.
     pub loop_cap: u32,
+    /// Environment variables for the run, on top of Jolt's own environment:
+    /// global ones, then the tab's, then a loaded `.env` file (ADR 0021).
+    pub env: EnvVars,
+}
+
+/// Environment variables as `(name, value)` pairs. Debug output lists the
+/// names only, so a value can never reach a log or an error message (ADR 0021).
+#[derive(Clone, Default, PartialEq, Eq, Deserialize, TS)]
+#[ts(export, export_to = "ipc.ts", type = "Array<[string, string]>")]
+pub struct EnvVars(pub Vec<(String, String)>);
+
+impl fmt::Debug for EnvVars {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_map()
+            .entries(self.0.iter().map(|(name, _)| (name, "<hidden>")))
+            .finish()
+    }
 }
 
 /// What happened when a run was asked for.
@@ -73,6 +90,9 @@ pub enum RunStart {
         run_id: u32,
         /// Problems that do not stop the code, such as a `//?` line with nothing to report.
         warnings: Vec<Problem>,
+        /// Packages the code imports that are not installed, so the app can
+        /// offer to install them (ADR 0020). The run still starts.
+        missing_packages: Vec<String>,
     },
     /// The code does not parse, so nothing ran.
     SyntaxError {
@@ -136,6 +156,7 @@ impl std::error::Error for SessionError {}
 struct Launch {
     runtime: Installed,
     cwd: PathBuf,
+    env: EnvVars,
 }
 
 /// What the session can ask of a run's pump.
@@ -232,7 +253,11 @@ impl Session {
             control,
             pump,
         });
-        Ok(RunStart::Started { run_id, warnings })
+        Ok(RunStart::Started {
+            run_id,
+            warnings,
+            missing_packages: Vec::new(),
+        })
     }
 
     /// Stops the tab's run, if any, and everything it started. The run's sink
@@ -289,7 +314,11 @@ impl Session {
             Some(folder) => PathBuf::from(folder),
             None => std::env::home_dir().unwrap_or_else(std::env::temp_dir),
         };
-        Ok(Launch { runtime, cwd })
+        Ok(Launch {
+            runtime,
+            cwd,
+            env: spec.env.clone(),
+        })
     }
 
     /// The tab, with a warm runner for `launch`; a new launch replaces the old runner.
@@ -302,7 +331,8 @@ impl Session {
         self.tabs.entry(id.to_string()).or_insert_with(|| {
             let adapter =
                 runtimes::adapter(launch.runtime.id).expect("detected runtimes have adapters");
-            let command = adapter.run_command(&launch.runtime.path, &dir.harness());
+            let mut command = adapter.run_command(&launch.runtime.path, &dir.harness());
+            command.envs(launch.env.0.iter().map(|(name, value)| (name, value)));
             let spare = Spare::new(command, RunnerOptions::new(&launch.cwd));
             Tab {
                 launch,
@@ -436,6 +466,7 @@ mod tests {
             logpoints: vec![],
             timeout_ms: 1000,
             loop_cap: 10,
+            env: EnvVars::default(),
         }
     }
 
@@ -458,6 +489,19 @@ mod tests {
         for (id, path) in [("node", "/tmp/evil"), ("deno", "/bin/node")] {
             let error = session.launch(&spec(id, path)).unwrap_err();
             assert!(error.to_string().contains("Scan for runtimes again"));
+        }
+    }
+
+    #[test]
+    fn environment_values_never_show_in_debug_output() {
+        let env = EnvVars(vec![("API_KEY".into(), "s3cret".into())]);
+        let mut with_env = spec("node", "/bin/node");
+        with_env.env = env.clone();
+        for text in [format!("{env:?}"), format!("{with_env:?}")] {
+            assert!(
+                text.contains("API_KEY") && !text.contains("s3cret"),
+                "{text}"
+            );
         }
     }
 

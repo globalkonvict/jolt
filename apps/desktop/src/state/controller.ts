@@ -179,6 +179,7 @@ export function createController(
       logpoints: current.logpoints,
       timeoutMs: state.timeoutMs,
       loopCap: state.loopCap,
+      env: [],
     };
     ipc.run(spec, onEvent).then(
       (start) => {

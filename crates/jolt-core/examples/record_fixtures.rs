@@ -57,6 +57,7 @@ fn main() {
                 logpoints: vec![],
                 timeout_ms: TIMEOUT_MS,
                 loop_cap: 100,
+                env: Default::default(),
             };
             let (sink, events) = collector();
             let start = session.run(&spec, sink).expect("the run starts");

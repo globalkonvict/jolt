@@ -16,7 +16,12 @@ import {
   type TabRun,
 } from './run';
 
-const ok = (runId: number) => ({ status: 'started' as const, runId, warnings: [] });
+const ok = (runId: number) => ({
+  status: 'started' as const,
+  runId,
+  warnings: [],
+  missingPackages: [],
+});
 
 /** A tab whose run `token` (run id `runId`) has started. */
 function startedTab(token = 1, runId = 10, tab: TabRun = emptyTab()): TabRun {

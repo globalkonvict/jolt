@@ -6,7 +6,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 
 - **Run scope:** this run covers milestones M2, M3 and M4, in order (ADR 0017). Earlier run: M0 and M1 (ADR 0002). M5 and later are not started.
 - **Active milestone:** M3, on branch `milestone/m3` (M2 is done and merged).
-- **Next action:** M3: tabs and session restore first, then the rest of the M3 checklist; run Impeccable shape before onboarding, settings and the packages panel.
+- **Next action:** M3: contracts merged (ADRs 0020 to 0023); delegate packages (T-007), the managed Node.js install (T-008) and formatting (T-009); meanwhile build files, settings, themes, tabs, commands.
 
 ## Milestones
 
@@ -15,7 +15,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | M0 — Foundations                   | done        | `831cf12`   |
 | M1 — Engine without UI             | done        | `0aeff2a`   |
 | M2 — App shell and live loop       | done        | `1c26a69`   |
-| M3 — Everyday features             | not started |             |
+| M3 — Everyday features             | in progress |             |
 | M4 — Differentiators               | not started |             |
 | M5 — Design and accessibility pass | not started |             |
 | M6 — Documentation                 | not started |             |
@@ -77,6 +77,24 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
   - 1 recorded as a shortcut in ADR 0016 and the ROADMAP.
   - The Impeccable passes also found and fixed a real-path stack-mapping bug in `jolt-core`.
 - [x] Gate: `pnpm verify` PASS after the last M2 commit, merged to `main` (last M2 work commit `1c26a69`)
+
+## M3 checklist (BUILD_BRIEF section 15)
+
+- [x] Contracts: package folder (ADR 0020), app files and settings (ADR 0021), managed Node.js (ADR 0022), commands (ADR 0023), environment variables in `RunSpec`
+- [ ] App files: atomic `load_file` and `save_file`, user themes, snippets folder
+- [ ] Settings registry, settings page and generated reference (Impeccable shape first)
+- [ ] Themes: dark, light, follow-system, user theme folder
+- [ ] Tabs with the full session restored on restart
+- [ ] Command registry: palette, shortcuts, native menu, shortcuts reference
+- [ ] Packages: missing-import detection, install, packages panel (T-007; Impeccable shape first)
+- [ ] Project mode: open a folder; relative imports and its `node_modules` resolve; the version it asks for (section 5.1)
+- [ ] Environment variables: global, per tab, `.env` file
+- [ ] Snippets: save, search, insert, import, export
+- [ ] Formatting: embedded dprint, project tool when configured, format on demand and on save (T-009, ADR 0008 size rule)
+- [ ] Onboarding with the managed Node.js install (T-008; Impeccable shape first)
+- [ ] Impeccable critique and audit of onboarding, settings and the packages panel, findings fixed
+- [ ] Ponytail review of the M3 diff, findings acted on
+- [ ] Gate: `pnpm verify` PASS after the last M3 commit, merged to `main`
 
 ## Decisions and assumptions
 

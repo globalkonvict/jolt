@@ -48,7 +48,12 @@ export function fakeIpc(
     async run(spec, onEvent) {
       const runId = nextRun++;
       runs.push({ spec, runId, emit: (...events) => events.forEach(onEvent) });
-      const answer = options.answer?.(spec, runId) ?? { status: 'started', runId, warnings: [] };
+      const answer = options.answer?.(spec, runId) ?? {
+        status: 'started',
+        runId,
+        warnings: [],
+        missingPackages: [],
+      };
       if (answer instanceof Error) throw answer;
       return answer;
     },
