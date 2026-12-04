@@ -11,8 +11,10 @@ mod bun;
 mod deno;
 mod detect;
 mod node;
+mod project;
 
 pub use detect::{DetectOptions, Installed, Support, detect, location_env, preferred};
+pub use project::{ProjectRuntime, choose, project_runtime, satisfies};
 
 use serde::{Deserialize, Serialize};
 use std::fmt;

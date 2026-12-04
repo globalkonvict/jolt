@@ -130,6 +130,23 @@ received: number,
 total: number | null, } | { "phase": "verifying" } | { "phase": "unpacking" };
 
 /**
+ * What a project asks for: which runtime, which versions, and the file that said so.
+ */
+export type ProjectRuntime = { 
+/**
+ * `node`, `bun` or `deno`.
+ */
+runtime: string, 
+/**
+ * The version or range, as written in the file.
+ */
+range: string, 
+/**
+ * The file that asked, such as `.nvmrc`.
+ */
+source: string, };
+
+/**
  * What the app asks to run.
  */
 export type RunSpec = { 
