@@ -19,7 +19,10 @@ if (!RUNTIMES.includes(id)) {
 }
 
 /** The suites that run real code on a runtime: [package, test target]. */
-const SUITES = [['jolt-core', 'conformance']];
+const SUITES = [
+  ['jolt-core', 'conformance'],
+  ['jolt-cli', 'cli'],
+];
 
 let skipped = false;
 for (const [pkg, target] of SUITES) {
