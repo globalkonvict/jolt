@@ -51,6 +51,7 @@ const spec = (code: string) => ({
     ffi: true,
     import: true,
   },
+  instrument: true,
 });
 
 beforeEach(() => vi.useFakeTimers());
