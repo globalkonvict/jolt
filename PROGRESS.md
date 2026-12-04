@@ -5,8 +5,8 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 ## Current state
 
 - **Run scope:** this run covers milestones M2, M3 and M4, in order (ADR 0017). Earlier run: M0 and M1 (ADR 0002). M5 and later are not started.
-- **Active milestone:** M4, to start on branch `milestone/m4` once the M3 gate is printed and `milestone/m3` is merged.
-- **Next action:** M4: contracts first (compare-run result shape, viewer previews, console API events, Deno permissions in `RunSpec`), then runtime compare, rich viewers, the full console API and Deno permission toggles; then the SHOULD items of section 3.3 in order.
+- **Active milestone:** M4, on branch `milestone/m4`. Its MUST and SHOULD work is built (ADR 0024, ADR 0025).
+- **Next action:** finish the M4 review: Impeccable critique (T-016 and T-017) and audit, the Ponytail review (T-018), fixes and polish. Then `pnpm verify`, merge into `main`, and print the M4 gate. M5 is not started in this run.
 
 ## Milestones
 
@@ -16,7 +16,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | M1 — Engine without UI             | done        | `0aeff2a`   |
 | M2 — App shell and live loop       | done        | `1c26a69`   |
 | M3 — Everyday features             | done        | `4cb9ed7`   |
-| M4 — Differentiators               | not started |             |
+| M4 — Differentiators               | in progress |             |
 | M5 — Design and accessibility pass | not started |             |
 | M6 — Documentation                 | not started |             |
 | M7 — Website                       | not started |             |
@@ -97,8 +97,25 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
   - Audit: 16/20; all P0 to P2 fixed. Four P3s go to the M5 design pass (ROADMAP), as does a test of the native menu.
   - Then polish; `DESIGN.md`, `.impeccable/design.json` and the shape brief record the as-built decisions (page-title step, unnumbered onboarding).
 - [x] Ponytail review of the M3 diff, findings acted on
-  - 13 findings (T-013), all fixed with tests. The two Windows-only fixes (junction quoting, removal while running) compile only on CI.
+  - 13 findings (T-013), all fixed with tests, except two Windows-only fixes (junction quoting, removal while running). Those have no test on this machine (macOS); they compile and run only in CI's Windows job.
 - [x] Gate: `pnpm verify` PASS after the last M3 commit, merged to `main` (last M3 work commit `4cb9ed7`)
+
+## M4 checklist (BUILD_BRIEF section 15)
+
+- [x] Contracts first (ADR 0024): `Permissions` and `Grant` for the runtime adapter, `Preview::Response` and `ResponseBody` (protocol version 2), the viewer registry, compare keys, and the M4 shape brief
+- [x] Runtime compare: two or three runtimes side by side, with differing lines marked and counted
+- [x] Hard isolation with Deno's permission flags as toggles, and a "Limited permissions" status item
+- [x] Rich viewers: table, JSON tree, HTTP response (T-014)
+- [x] Full console API: `table` and groups in the panel; `time`, `count` and `assert` from M1
+- [x] SHOULD items in order (ADR 0025):
+  - benchmark mode: built;
+  - value history: built (scrubber);
+  - type checking: moved to the roadmap;
+  - browser pane: moved to the roadmap;
+  - VS Code theme import: built (T-015).
+- [ ] Impeccable critique and audit of the M4 surfaces, findings fixed
+- [ ] Ponytail review of the M4 diff, findings acted on (T-018)
+- [ ] Gate: `pnpm verify` PASS after the last M4 commit, merged to `main`
 
 ## Decisions and assumptions
 
