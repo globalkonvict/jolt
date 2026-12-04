@@ -8,6 +8,7 @@
 
 pub mod appdata;
 pub mod harness;
+pub mod packages;
 pub mod product;
 pub mod protocol;
 pub mod runtimes;

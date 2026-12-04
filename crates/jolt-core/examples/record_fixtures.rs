@@ -10,6 +10,7 @@
 //! folders replaced so no personal path is committed.
 //! Run: `cargo run -p jolt-core --example record_fixtures`.
 
+use jolt_core::packages::PackageFolder;
 use jolt_core::protocol::{Event, Preview};
 use jolt_core::runtimes::{DetectOptions, Support, detect};
 use jolt_core::session::{RunSpec, RunStart, Session, Sink};
@@ -33,7 +34,12 @@ fn main() {
         .into_iter()
         .filter(|r| r.support == Support::Supported)
         .collect();
-    let mut session = Session::new(found.clone()).expect("a run folder");
+    let mut session = Session::new(
+        found.clone(),
+        PackageFolder::open(&std::env::temp_dir().join("jolt-record-fixtures"))
+            .expect("a package folder"),
+    )
+    .expect("a run folder");
     let mut files: Vec<PathBuf> = std::fs::read_dir(&snippets)
         .expect("apps/desktop/fixtures/snippets")
         .map(|entry| entry.expect("a snippet").path())

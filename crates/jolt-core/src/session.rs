@@ -14,12 +14,13 @@
 //! waits on a runner that is busy.
 
 use crate::harness::RunDir;
+use crate::packages::{PackageFolder, link_project};
 use crate::protocol::{ErrorInfo, Event, Preview, StopReason};
 use crate::runtimes::{self, Installed};
 use crate::spare::Spare;
 use crate::stacks::map_event;
 use crate::supervisor::{Next, RunRequest, Runner, RunnerOptions, SuperviseError};
-use jolt_transform::{TransformError, TransformOptions, TransformOutput, transform};
+use jolt_transform::{ImportKind, TransformError, TransformOptions, TransformOutput, transform};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt;
@@ -181,16 +182,18 @@ struct Tab {
 /// All tabs' runners. Dropping it kills every runner it started.
 pub struct Session {
     dir: RunDir,
+    packages: PackageFolder,
     runtimes: Vec<Installed>,
     tabs: HashMap<String, Tab>,
     next_run: u32,
 }
 
 impl Session {
-    /// Creates the private run folder. `runtimes` is what detection found.
-    pub fn new(runtimes: Vec<Installed>) -> Result<Session, SessionError> {
+    /// Creates the private run folder inside `packages` (ADR 0020). `runtimes` is what detection found.
+    pub fn new(runtimes: Vec<Installed>, packages: PackageFolder) -> Result<Session, SessionError> {
         Ok(Session {
-            dir: RunDir::create().map_err(SessionError::Files)?,
+            dir: RunDir::create_in(&packages.path().join(".runs")).map_err(SessionError::Files)?,
+            packages,
             runtimes,
             tabs: HashMap::new(),
             next_run: 1,
@@ -221,10 +224,28 @@ impl Session {
         };
         let run_id = self.next_run;
         self.next_run += 1;
-        let module = self
-            .dir
-            .write_module(run_id, &output.code)
-            .map_err(SessionError::Files)?;
+        let project = spec
+            .folder
+            .as_ref()
+            .map(PathBuf::from)
+            .filter(|folder| folder.join("node_modules").is_dir());
+        let module = match &project {
+            Some(project) => link_project(self.dir.path(), project)
+                .and_then(|folder| self.dir.write_module_in(&folder, run_id, &output.code)),
+            None => self.dir.write_module(run_id, &output.code),
+        }
+        .map_err(SessionError::Files)?;
+        let names: Vec<String> = output
+            .imports
+            .iter()
+            .filter_map(|import| match &import.kind {
+                ImportKind::Package { name } => Some(name.clone()),
+                _ => None,
+            })
+            .collect();
+        let mut missing_packages = self.packages.missing(&names, project.as_deref());
+        missing_packages.sort();
+        missing_packages.dedup();
         let tab = self.tab(&spec.tab, launch);
         let mut runner = tab.spare.take().map_err(SessionError::Start)?;
         let request = RunRequest {
@@ -256,7 +277,7 @@ impl Session {
         Ok(RunStart::Started {
             run_id,
             warnings,
-            missing_packages: Vec::new(),
+            missing_packages,
         })
     }
 
@@ -470,6 +491,10 @@ mod tests {
         }
     }
 
+    fn test_packages() -> PackageFolder {
+        PackageFolder::open(&std::env::temp_dir().join("jolt-session-unit")).unwrap()
+    }
+
     fn fake_node() -> Installed {
         Installed {
             id: "node",
@@ -483,7 +508,7 @@ mod tests {
 
     #[test]
     fn only_detected_runtimes_may_run() {
-        let session = Session::new(vec![fake_node()]).unwrap();
+        let session = Session::new(vec![fake_node()], test_packages()).unwrap();
         let launch = session.launch(&spec("node", "/bin/node")).unwrap();
         assert_eq!(launch.cwd, PathBuf::from("/x"));
         for (id, path) in [("node", "/tmp/evil"), ("deno", "/bin/node")] {
@@ -507,7 +532,7 @@ mod tests {
 
     #[test]
     fn syntax_errors_are_reported_without_starting_anything() {
-        let mut session = Session::new(vec![fake_node()]).unwrap();
+        let mut session = Session::new(vec![fake_node()], test_packages()).unwrap();
         let mut bad = spec("node", "/bin/node");
         bad.code = "let = ;".into();
         let start = session.run(&bad, Arc::new(|_| {})).unwrap();
@@ -520,7 +545,7 @@ mod tests {
 
     #[test]
     fn expanding_without_a_run_says_the_run_is_over() {
-        let mut session = Session::new(vec![]).unwrap();
+        let mut session = Session::new(vec![], test_packages()).unwrap();
         let error = session.expand("t", 1, 1).unwrap_err();
         assert!(matches!(error, SessionError::RunOver));
         assert!(error.to_string().contains("Run the code again"));

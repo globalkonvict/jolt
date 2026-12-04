@@ -13,6 +13,7 @@
 mod files;
 
 use jolt_core::appdata::AppData;
+use jolt_core::packages::PackageFolder;
 use jolt_core::product::product;
 use jolt_core::protocol::Event;
 use jolt_core::runtimes::{DetectOptions, Installed, detect};
@@ -73,20 +74,15 @@ fn close_tab(tab: String, app: State<'_, App>) {
 }
 
 fn main() {
-    let session = match Session::new(Vec::new()) {
-        Ok(session) => session,
-        Err(error) => {
-            eprintln!("Jolt could not start: {error}");
-            std::process::exit(1);
-        }
-    };
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .manage(App {
-            session: Mutex::new(session),
-        })
         .setup(|app| {
             let data = app.path().app_data_dir()?;
+            // Runs live inside the package folder, so imports find its packages (ADR 0020).
+            let session = Session::new(Vec::new(), PackageFolder::open(&data)?)?;
+            app.manage(App {
+                session: Mutex::new(session),
+            });
             let documents = app.path().document_dir().unwrap_or_else(|_| data.clone());
             app.manage(files::Folders {
                 snippets: documents.join(format!("{} Snippets", product().name)),
@@ -120,8 +116,10 @@ fn main() {
         });
     app.run(|handle, event| {
         // Tauri may exit without running destructors, so stop every runner here.
-        if let RunEvent::Exit = event {
-            handle.state::<App>().session().shutdown();
+        if let RunEvent::Exit = event
+            && let Some(app) = handle.try_state::<App>()
+        {
+            app.session().shutdown();
         }
     });
 }
