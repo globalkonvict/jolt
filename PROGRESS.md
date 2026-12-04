@@ -5,8 +5,8 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 ## Current state
 
 - **Run scope:** this run covers milestones M2, M3 and M4, in order (ADR 0017). Earlier run: M0 and M1 (ADR 0002). M5 and later are not started.
-- **Active milestone:** M4, on branch `milestone/m4`. Its MUST and SHOULD work is built (ADR 0024, ADR 0025).
-- **Next action:** M4 gate: `pnpm verify` after the last M4 commit, merge into `main`, verify on `main`, print the gate report. M5 is not started in this run.
+- **Active milestone:** none. M2, M3 and M4 are done and merged into `main`, which completes this run's scope (ADR 0017).
+- **Next action:** M5, the design and accessibility pass, in a later run. Its first inputs are the "Left for M5" items in the surface brief's after-critique sections (`apps/desktop/.impeccable/surfaces/src-app-tsx.md`) and `docs/ROADMAP.md`.
 
 ## Milestones
 
@@ -16,7 +16,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | M1 — Engine without UI             | done        | `0aeff2a`   |
 | M2 — App shell and live loop       | done        | `1c26a69`   |
 | M3 — Everyday features             | done        | `4cb9ed7`   |
-| M4 — Differentiators               | in progress |             |
+| M4 — Differentiators               | done        | `6714aee`   |
 | M5 — Design and accessibility pass | not started |             |
 | M6 — Documentation                 | not started |             |
 | M7 — Website                       | not started |             |
@@ -118,7 +118,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
   - audit: compare colours added to the contrast test, a tab panel for the viewer tabs, a racy alignment e2e fixed;
   - screenshots in both schemes at 1440×900, 1200×760 and 800×600.
 - [x] Ponytail review of the M4 diff (T-018): 9 findings, all fixed with tests that fail without the fix
-- [ ] Gate: `pnpm verify` PASS after the last M4 commit, merged to `main`
+- [x] Gate: `pnpm verify` PASS after the last M4 commit, merged to `main` (last M4 work commit `6714aee`)
 
 ## Decisions and assumptions
 
