@@ -1,0 +1,27 @@
+// Values, magic comments and console calls in plain TypeScript.
+const n = 21;
+__jolt.v(3, 1, n * 2, false);
+__jolt.log(4, 1, "log", "n is", n);
+const items = __jolt.v(5, 1, [
+	1,
+	2,
+	3
+].map((x) => x * n), true);
+function distance(a, b) {
+	const dx = __jolt.v(13, 3, a.x - b.x, true);
+	const dy = a.y - b.y;
+	return __jolt.v(15, 3, Math.hypot(dx, dy), true);
+}
+__jolt.v(18, 1, distance({
+	x: 0,
+	y: 0
+}, {
+	x: 3,
+	y: 4
+}), false);
+let total = 0;
+for (const item of items) {
+	__jolt.v(21, 3, total += item, true);
+}
+__jolt.v(23, 1, total, false);
+let pending;
