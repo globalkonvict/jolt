@@ -7,6 +7,7 @@
 #![deny(missing_docs)]
 
 pub mod harness;
+pub mod managed;
 pub mod product;
 pub mod protocol;
 pub mod runtimes;
