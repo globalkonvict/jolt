@@ -10,6 +10,7 @@
 // Without this, release builds on Windows open a console window next to the app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use jolt_core::packages::PackageFolder;
 use jolt_core::protocol::Event;
 use jolt_core::runtimes::{DetectOptions, Installed, detect};
 use jolt_core::session::{RunSpec, RunStart, Session};
@@ -69,7 +70,10 @@ fn close_tab(tab: String, app: State<'_, App>) {
 }
 
 fn main() {
-    let session = match Session::new(Vec::new()) {
+    // Until the app data folder is wired in, packages live in a temporary folder.
+    let packages =
+        PackageFolder::open(&std::env::temp_dir().join("jolt-app")).expect("a package folder");
+    let session = match Session::new(Vec::new(), packages) {
         Ok(session) => session,
         Err(error) => {
             eprintln!("Jolt could not start: {error}");

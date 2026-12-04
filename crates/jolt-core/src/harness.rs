@@ -25,7 +25,14 @@ impl RunDir {
     /// Creates a new folder under the system temporary folder, readable only by
     /// the user on Linux and macOS, and writes the harness into it.
     pub fn create() -> io::Result<RunDir> {
-        let path = std::env::temp_dir().join(format!(
+        RunDir::create_in(&std::env::temp_dir())
+    }
+
+    /// Like [`RunDir::create`], inside `parent` (made if missing). The app uses
+    /// `<package folder>/.runs` so runs find packages by walking up (ADR 0020).
+    pub fn create_in(parent: &Path) -> io::Result<RunDir> {
+        std::fs::create_dir_all(parent)?;
+        let path = parent.join(format!(
             "jolt-{}-{}",
             std::process::id(),
             &new_nonce()[..12]
@@ -52,7 +59,12 @@ impl RunDir {
 
     /// Writes one run's instrumented module and returns its path.
     pub fn write_module(&self, run_id: u32, code: &str) -> io::Result<PathBuf> {
-        let path = self.path.join(format!("run-{run_id}.mjs"));
+        self.write_module_in(&self.path, run_id, code)
+    }
+
+    /// Like [`RunDir::write_module`], into `folder` (a project's link folder).
+    pub fn write_module_in(&self, folder: &Path, run_id: u32, code: &str) -> io::Result<PathBuf> {
+        let path = folder.join(format!("run-{run_id}.mjs"));
         std::fs::write(&path, code)?;
         Ok(path)
     }

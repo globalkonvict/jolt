@@ -36,6 +36,23 @@ foundBy: string,
 support: Support, };
 
 /**
+ * One installed package.
+ */
+export type InstalledPackage = { 
+/**
+ * The package name, such as `lodash`.
+ */
+name: string, 
+/**
+ * The range `package.json` asks for.
+ */
+wanted: string, 
+/**
+ * The version found in `node_modules`, `None` if the folder is missing.
+ */
+version: string | null, };
+
+/**
  * What to do to the app's package folder (ADR 0020).
  */
 export type PackageAction = "install" | "update" | "remove";

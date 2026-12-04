@@ -9,6 +9,7 @@
 mod common;
 
 use common::{UserDir, is_alive, node};
+use jolt_core::packages::PackageFolder;
 use jolt_core::protocol::{Event, Preview, StopReason};
 use jolt_core::session::{EnvVars, RunSpec, RunStart, Session, Sink};
 use std::sync::Arc;
@@ -16,7 +17,8 @@ use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
 fn session() -> Session {
-    Session::new(vec![node().clone()]).unwrap()
+    let data = std::env::temp_dir().join("jolt-session-test");
+    Session::new(vec![node().clone()], PackageFolder::open(&data).unwrap()).unwrap()
 }
 
 fn spec(tab: &str, code: &str, folder: &UserDir) -> RunSpec {

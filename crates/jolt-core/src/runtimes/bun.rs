@@ -5,7 +5,10 @@
 //! (run command).
 
 use super::detect::{asdf_and_mise, homebrew, scoop_shims};
-use super::{Capabilities, KnownLocation, LocationEnv, RuntimeAdapter, Version};
+use super::{
+    Capabilities, KnownLocation, LocationEnv, PackageAction, PackageRequest, RuntimeAdapter,
+    Version,
+};
 use std::path::Path;
 use std::process::Command;
 
@@ -54,6 +57,26 @@ impl RuntimeAdapter for Bun {
 
     fn capabilities(&self) -> Capabilities {
         Capabilities { permissions: false }
+    }
+
+    fn package_command(
+        &self,
+        executable: &Path,
+        folder: &Path,
+        request: &PackageRequest,
+    ) -> Option<Command> {
+        let verb = match request.action {
+            PackageAction::Install => "add",
+            PackageAction::Update => "update",
+            PackageAction::Remove => "remove",
+        };
+        let mut cmd = Command::new(executable);
+        cmd.arg(verb).arg("--cwd").arg(folder);
+        if !request.run_scripts {
+            cmd.arg("--ignore-scripts");
+        }
+        cmd.args(&request.names);
+        Some(cmd)
     }
 }
 
