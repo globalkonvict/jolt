@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { App } from './App';
 import { ControllerContext } from './state/context';
 import { createController } from './state/controller';
+import { newTab } from './state/session';
 import { strings } from './strings';
 import { error, finished, log, num, runtime, str, value } from './test/build';
 import { fakeIpc } from './test/fakeIpc';
@@ -24,16 +25,7 @@ const obj: Preview = {
 async function renderApp() {
   const ipc = fakeIpc({ runtimes: [runtime(), runtime('deno', 'Deno')] });
   const controller = createController(ipc, {
-    tabs: [
-      {
-        id: 't1',
-        title: 'scratch.ts',
-        code,
-        filename: 'scratch.ts',
-        runtimeId: null,
-        logpoints: [],
-      },
-    ],
+    tabs: [newTab('t1', 'scratch.ts', code)],
     activeId: 't1',
   });
   render(
@@ -134,7 +126,7 @@ describe('App', () => {
     );
     expect(ipc.runs.at(-1)?.spec.runtime).toBe('deno');
     await user.click(screen.getByRole('radio', { name: strings.strip.manual }));
-    expect(controller.app.get().mode).toBe('manual');
+    expect(controller.settings.get()['run.mode']).toBe('manual');
   });
 
   it('shows errors in the column, in the console bar, and dims results on a syntax error', async () => {

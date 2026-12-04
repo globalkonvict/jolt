@@ -6,8 +6,9 @@
 // words, and announced to screen readers through a polite live region.
 // Talks to: the controller.
 
+import type { Settings } from '../settings/registry';
 import { useController } from '../state/context';
-import type { AppState, Tab } from '../state/controller';
+import type { Tab } from '../state/controller';
 import type { TabRun } from '../state/run';
 import { useStore } from '../state/store';
 import { MOD_KEY, strings } from '../strings';
@@ -22,7 +23,7 @@ export interface StatusLineProps {
 /** The status text for a tab's runs, and whether it reports a failure. */
 function statusOf(
   run: TabRun | undefined,
-  mode: AppState['mode'],
+  mode: Settings['run.mode'],
 ): { text: string; error: boolean } {
   // A syntax error has no run behind it, so it is checked before the run is.
   if (run && run.problems.length > 0) return { text: strings.status.syntaxError, error: true };
@@ -48,7 +49,7 @@ export function StatusLine({ tab }: StatusLineProps) {
   const controller = useController();
   const notice = useStore(controller.app, (s) => s.notice);
   const kind = useStore(controller.app, (s) => s.ipcKind);
-  const mode = useStore(controller.app, (s) => s.mode);
+  const mode = useStore(controller.settings, (s) => s['run.mode']);
   const runtime = useStore(controller.app, (s) => s.runtimes?.find((r) => r.id === tab.runtimeId));
   const run = useStore(controller.runs, (all) => all[tab.id]);
   const status = statusOf(run, mode);

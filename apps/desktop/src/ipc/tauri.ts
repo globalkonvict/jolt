@@ -6,7 +6,7 @@
 // Talks to: Tauri's `invoke` and `Channel`.
 
 import type { Event } from '@jolt/protocol';
-import type { Installed, RunStart } from '@jolt/protocol/ipc';
+import type { AppPaths, Installed, RunStart, Snippet, UserTheme } from '@jolt/protocol/ipc';
 import { Channel, invoke } from '@tauri-apps/api/core';
 import type { Ipc } from './types';
 
@@ -22,4 +22,16 @@ export const tauriIpc: Ipc = {
   stop: (tab) => invoke('stop', { tab }),
   expand: (tab, runId, handle) => invoke('expand', { tab, runId, handle }),
   closeTab: (tab) => invoke('close_tab', { tab }),
+  appPaths: () => invoke<AppPaths>('app_paths'),
+  loadFile: (name) => invoke<string | null>('load_file', { name }),
+  saveFile: (name, text) => invoke('save_file', { name, text }),
+  userThemes: () => invoke<UserTheme[]>('user_themes'),
+  snippets: (folder) => invoke<Snippet[]>('snippets', { folder }),
+  saveSnippet: (folder, name, text) => invoke('save_snippet', { folder, name, text }),
+  removeSnippet: (folder, name) => invoke('remove_snippet', { folder, name }),
+  importSnippet: (folder) => invoke<string | null>('import_snippet', { folder }),
+  exportSnippet: (folder, name) => invoke<boolean>('export_snippet', { folder, name }),
+  pickFolder: () => invoke<string | null>('pick_folder'),
+  pickEnvFile: () => invoke<string | null>('pick_env_file'),
+  readEnvFile: (path) => invoke<string>('read_env_file', { path }),
 };

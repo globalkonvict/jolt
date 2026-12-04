@@ -7,7 +7,17 @@
 // `tauri.ts` and `preview.ts`; `index.ts` picks one.
 
 import type { Event } from '@jolt/protocol';
-import type { Installed, RunSpec, RunStart } from '@jolt/protocol/ipc';
+import type {
+  AppPaths,
+  Installed,
+  RunSpec,
+  RunStart,
+  Snippet,
+  UserTheme,
+} from '@jolt/protocol/ipc';
+
+/** The app files the frontend may load and save (ADR 0021). */
+export type AppFile = 'settings.json' | 'session.json' | 'env.json';
 
 /** Everything the frontend can ask of the backend. Command reference: docs/reference/ipc.md. */
 export interface Ipc {
@@ -26,4 +36,28 @@ export interface Ipc {
   expand(tab: string, runId: number, handle: number): Promise<void>;
   /** Stops the tab's run and its warm runner. */
   closeTab(tab: string): Promise<void>;
+  /** Where the app keeps its data, user themes and (by default) snippets. */
+  appPaths(): Promise<AppPaths>;
+  /** Reads an app file; null if it was never saved. */
+  loadFile(name: AppFile): Promise<string | null>;
+  /** Replaces an app file, atomically. */
+  saveFile(name: AppFile, text: string): Promise<void>;
+  /** The theme files in the user's themes folder, unchecked. */
+  userThemes(): Promise<UserTheme[]>;
+  /** The snippets in `folder`, with their text. */
+  snippets(folder: string): Promise<Snippet[]>;
+  /** Saves a snippet; `name` is a plain file name such as `fetch.ts`. */
+  saveSnippet(folder: string, name: string, text: string): Promise<void>;
+  /** Deletes a snippet. */
+  removeSnippet(folder: string, name: string): Promise<void>;
+  /** Asks for a code file and copies it in; resolves to its name, or null when cancelled. */
+  importSnippet(folder: string): Promise<string | null>;
+  /** Asks where to save a copy of a snippet; resolves to false when cancelled. */
+  exportSnippet(folder: string, name: string): Promise<boolean>;
+  /** Asks for a folder, such as a project; null when cancelled. */
+  pickFolder(): Promise<string | null>;
+  /** Asks for a `.env` file; resolves to its path, or null when cancelled. */
+  pickEnvFile(): Promise<string | null>;
+  /** Reads a `.env` file chosen earlier. */
+  readEnvFile(path: string): Promise<string>;
 }

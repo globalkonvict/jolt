@@ -2,19 +2,14 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotRecorded } from '../ipc/errors';
+import { defaults } from '../settings/registry';
 import { strings } from '../strings';
 import { finished, num, runtime, value } from '../test/build';
 import { fakeIpc } from '../test/fakeIpc';
 import { createController, REVEAL_AFTER_MS } from './controller';
+import { newTab } from './session';
 
-const tab = {
-  id: 't1',
-  title: 'scratch.ts',
-  code: '1',
-  filename: 'scratch.ts',
-  runtimeId: null,
-  logpoints: [],
-};
+const tab = newTab('t1', 'scratch.ts', '1');
 
 async function ready(ipc = fakeIpc()) {
   const controller = createController(ipc, { tabs: [tab], activeId: 't1' });
@@ -151,6 +146,101 @@ describe('controller', () => {
     expect(controller.app.get().selection).toEqual({ tab: 't1', line: 4 });
     controller.remapLines('t1', () => null);
     expect(controller.app.get().selection).toBeNull();
+  });
+
+  it('opens, cycles, renames and closes tabs, always leaving one', async () => {
+    const { controller, ipc } = await ready();
+    const second = controller.newTab('2', 'two.js');
+    expect(controller.app.get().activeId).toBe(second);
+    expect(ipc.runs.at(-1)?.spec).toMatchObject({ tab: second, filename: 'two.js' });
+    const blank = controller.newTab();
+    const names = () => controller.app.get().tabs.map((t) => t.filename);
+    expect(names()).toEqual(['scratch.ts', 'two.js', 'scratch-2.ts']);
+    controller.cycleTab(1);
+    expect(controller.app.get().activeId).toBe('t1');
+    expect(controller.renameTab(second, 'scratch.ts')).toBe(strings.tabs.nameTaken('scratch.ts'));
+    expect(controller.renameTab(second, 'a/b.ts')).toBe(strings.tabs.badName);
+    expect(controller.renameTab(second, 'notes.txt')).toBe(strings.tabs.badName);
+    expect(controller.renameTab(second, ' renamed.tsx ')).toBeNull();
+    controller.closeTab('t1');
+    expect(ipc.calls).toContain('close t1');
+    expect(controller.app.get().activeId).toBe(second);
+    controller.closeTab(second);
+    controller.closeTab(blank);
+    expect(controller.app.get().tabs).toHaveLength(1);
+    expect(controller.app.get().tabs[0].code).toBe('');
+  });
+
+  it('runs a tab when it is first shown, and not again', async () => {
+    const ipc = fakeIpc();
+    const controller = createController(ipc, {
+      tabs: [newTab('a', 'a.ts', '1'), newTab('b', 'b.ts', '2')],
+      activeId: 'a',
+    });
+    await controller.init();
+    controller.activate('b');
+    controller.activate('a');
+    controller.activate('b');
+    expect(ipc.runs.map((r) => r.spec.tab)).toEqual(['a', 'b']);
+  });
+
+  it('runs in the project folder with global, file and tab variables, the tab winning', async () => {
+    const { controller, ipc } = await ready();
+    ipc.readEnvFile = async () => 'FROM_FILE=1\nSHARED=file';
+    controller.setGlobalEnv([
+      ['GLOBAL', '1'],
+      ['SHARED', 'global'],
+    ]);
+    controller.setFolder('t1', '/work/project');
+    controller.setTabEnv('t1', [['SHARED', 'tab']], '/work/project/.env');
+    await settle();
+    expect(ipc.runs.at(-1)?.spec).toMatchObject({
+      folder: '/work/project',
+      env: [
+        ['GLOBAL', '1'],
+        ['SHARED', 'tab'],
+        ['FROM_FILE', '1'],
+      ],
+    });
+  });
+
+  it('never sends a run that a newer one overtook while its .env file was read', async () => {
+    const { controller, ipc } = await ready();
+    let release: (text: string) => void = () => {};
+    ipc.readEnvFile = () => new Promise((resolve) => (release = resolve));
+    controller.setTabEnv('t1', [], '/p/.env');
+    const slow = release;
+    ipc.readEnvFile = async () => 'A=new';
+    controller.run('t1');
+    await settle();
+    slow('A=old');
+    await settle();
+    const sent = ipc.runs.slice(1).map((r) => r.spec.env);
+    expect(sent).toEqual([[['A', 'new']]]);
+  });
+
+  it('says what to do when a .env file cannot be read', async () => {
+    const { controller, ipc } = await ready();
+    ipc.readEnvFile = () => Promise.reject('gone');
+    controller.setTabEnv('t1', [], '/p/.env');
+    await settle();
+    expect(controller.app.get().notice).toBe(
+      strings.status.runFailed(strings.env.fileFailed('/p/.env', 'gone')),
+    );
+  });
+
+  it('picks the preferred runtime for new tabs and replaces a runtime that is gone', async () => {
+    const ipc = fakeIpc({ runtimes: [runtime(), runtime('deno', 'Deno')] });
+    const stored = { ...newTab('a', 'a.ts', '1'), runtimeId: 'bun' };
+    const controller = createController(
+      ipc,
+      { tabs: [stored], activeId: 'a' },
+      { settings: { ...defaults(), 'runtimes.preferred': 'deno' } },
+    );
+    await controller.init();
+    expect(controller.app.get().tabs[0].runtimeId).toBe('deno');
+    controller.newTab();
+    expect(controller.app.get().tabs[1].runtimeId).toBe('deno');
   });
 
   it('shows and toggles the bottom panel', async () => {

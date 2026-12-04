@@ -23,7 +23,7 @@ export interface TopStripProps {
 export function TopStrip({ tab }: TopStripProps) {
   const controller = useController();
   const runtimes = useStore(controller.app, (s) => s.runtimes);
-  const mode = useStore(controller.app, (s) => s.mode);
+  const mode = useStore(controller.settings, (s) => s['run.mode']);
   const running = useStore(controller.runs, (all) => {
     const run = all[tab.id];
     return run ? isRunning(run) : false;
@@ -32,10 +32,10 @@ export function TopStrip({ tab }: TopStripProps) {
   return (
     <header className={styles.strip}>
       {/* The window's one top-level heading, for screen readers that move by heading. */}
-      <h1 className="visually-hidden">{strings.strip.heading(tab.title)}</h1>
+      <h1 className="visually-hidden">{strings.strip.heading(tab.filename)}</h1>
       <div className={styles.tabs}>
         <span className={styles.tab} aria-current="page">
-          {tab.title}
+          {tab.filename}
         </span>
       </div>
       <div className={styles.controls}>

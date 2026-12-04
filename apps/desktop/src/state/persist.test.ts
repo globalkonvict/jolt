@@ -1,0 +1,66 @@
+// persist.test.ts: stored files load at start, and changes are saved after a pause.
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { memoryStorage } from '../ipc/storedFiles';
+import { strings } from '../strings';
+import { fakeIpc } from '../test/fakeIpc';
+import { createController } from './controller';
+import { autosave, loadStored, SAVE_AFTER_MS } from './persist';
+import { newTab } from './session';
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+describe('persist', () => {
+  it('loads what was saved, with a notice for bad settings', async () => {
+    const storage = memoryStorage();
+    storage.setItem('jolt-file:settings.json', '{"run.mode":"manual","editor.tabWidth":"x"}');
+    storage.setItem('jolt-file:env.json', 'API=1\n');
+    storage.setItem(
+      'jolt-file:session.json',
+      JSON.stringify({ activeId: 'a', tabs: [newTab('a', 'a.ts', '1')] }),
+    );
+    const stored = await loadStored(fakeIpc({ storage }));
+    expect(stored.settings['run.mode']).toBe('manual');
+    expect(stored.globalEnv).toEqual([['API', '1']]);
+    expect(stored.session?.activeId).toBe('a');
+    expect(stored.notice).toBe(strings.settings.invalid(['editor.tabWidth']));
+  });
+
+  it('saves each file once after a pause, and only when its state changed', async () => {
+    const storage = memoryStorage();
+    const ipc = fakeIpc({ storage });
+    const saves = vi.spyOn(ipc, 'saveFile');
+    const controller = createController(ipc, { tabs: [newTab('a', 'a.ts', '1')], activeId: 'a' });
+    const stop = autosave(ipc, controller, { keep: 1 });
+    controller.app.update((s) => ({ ...s, notice: 'unrelated' }));
+    controller.edit('a', '12');
+    controller.edit('a', '123');
+    controller.setSetting('editor.fontSize', 16);
+    await vi.advanceTimersByTimeAsync(SAVE_AFTER_MS - 1);
+    expect(saves).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(saves.mock.calls.map(([name]) => name).sort()).toEqual([
+      'session.json',
+      'settings.json',
+    ]);
+    expect(JSON.parse(storage.getItem('jolt-file:settings.json') ?? '')).toEqual({
+      'editor.fontSize': 16,
+      keep: 1,
+    });
+    expect(storage.getItem('jolt-file:session.json')).toContain('"code": "123"');
+    controller.setGlobalEnv([['A', 'b c']]);
+    stop(); // writes at once, without waiting
+    expect(storage.getItem('jolt-file:env.json')).toBe('A="b c"\n');
+  });
+
+  it('shows a notice when a save fails', async () => {
+    const ipc = fakeIpc();
+    ipc.saveFile = () => Promise.reject(new Error('disk full'));
+    const controller = createController(ipc, { tabs: [newTab('a', 'a.ts')], activeId: 'a' });
+    autosave(ipc, controller, {});
+    controller.setSetting('editor.vim', true);
+    await vi.advanceTimersByTimeAsync(SAVE_AFTER_MS);
+    expect(controller.app.get().notice).toBe(strings.settings.saveFailed('Error: disk full'));
+  });
+});

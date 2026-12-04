@@ -6,6 +6,7 @@
 
 import type { Event } from '@jolt/protocol';
 import type { Installed, RunSpec, RunStart } from '@jolt/protocol/ipc';
+import { memoryStorage, storedFiles } from '../ipc/storedFiles';
 import type { Ipc } from '../ipc/types';
 import { runtime } from './build';
 
@@ -35,12 +36,14 @@ export function fakeIpc(
   options: {
     runtimes?: Installed[];
     answer?: (spec: RunSpec, runId: number) => RunStart | Error;
+    storage?: Storage;
   } = {},
 ): FakeIpc {
   let nextRun = 100;
   const runs: FakeRun[] = [];
   const calls: string[] = [];
   return {
+    ...storedFiles(options.storage ?? memoryStorage()),
     kind: 'desktop',
     runs,
     calls,

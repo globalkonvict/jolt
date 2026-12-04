@@ -8,9 +8,15 @@
 
 import type { StopReason } from '@jolt/protocol';
 import product from '../../../product.json';
+import type { SectionId, SettingId } from './settings/registry';
 
 /** The product name, from product.json (a rename is a one-file change). */
 export const PRODUCT_NAME = product.name;
+
+/** "Cmd" on macOS, "Ctrl" elsewhere, for shortcut hints. */
+export const MOD_KEY = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '')
+  ? 'Cmd'
+  : 'Ctrl';
 
 /** Text shown by the app, grouped by where it appears. */
 export const strings = {
@@ -109,6 +115,118 @@ export const strings = {
     /** Status after a run stops early, with the reason and what to do. */
     stopped: (reason: StopReason) => stopText(reason),
   },
+  tabs: {
+    label: 'Open tabs',
+    newTab: 'New tab',
+    /** Close button label for one tab. */
+    close: (name: string) => `Close ${name}`,
+    /** Hint for renaming a tab. */
+    renameHint: 'Double-click to rename',
+    renameLabel: 'Tab name',
+    badName: 'A tab name ends in .ts, .tsx, .js, .jsx, .mjs or .mts, and has no slashes.',
+    /** Error when another tab already has the name. */
+    nameTaken: (name: string) => `Another tab is already called ${name}.`,
+  },
+  env: {
+    /** Error when a tab's .env file could not be read before a run. */
+    fileFailed: (path: string, message: string) =>
+      `The .env file ${path} could not be read (${message}). Choose it again or remove it from the tab.`,
+  },
+  settings: {
+    title: 'Settings',
+    sections: {
+      editor: 'Editor',
+      run: 'Running code',
+      formatting: 'Formatting',
+      appearance: 'Appearance',
+      runtimes: 'Runtimes',
+      packages: 'Packages',
+      advanced: 'Advanced',
+    } satisfies Record<SectionId, string>,
+    /** Each setting's label, and help shown under it. */
+    items: {
+      'editor.fontFamily': {
+        label: 'Code font',
+        help: 'The name of a font installed on this computer. Leave empty for the bundled Atkinson Hyperlegible Mono.',
+      },
+      'editor.fontSize': {
+        label: 'Code font size',
+        help: 'In pixels. Lines grow with the text, so results stay beside their line.',
+      },
+      'editor.tabWidth': { label: 'Tab width', help: 'Spaces per indent level in the editor.' },
+      'editor.lineNumbers': { label: 'Show line numbers' },
+      'editor.wordWrap': { label: 'Wrap long lines' },
+      'editor.vim': {
+        label: 'Vim keys',
+        help: 'Edit with Vim keys. Run, Stop and the other shortcuts still work.',
+      },
+      'run.mode': {
+        label: 'When code runs',
+        help: 'Live runs shortly after you stop typing. Manual waits for Run.',
+      },
+      'run.debounceMs': {
+        label: 'Pause before a live run',
+        help: 'Milliseconds after the last keystroke.',
+      },
+      'run.timeoutMs': {
+        label: 'Time limit per run',
+        help: 'Milliseconds. A run still going after this is stopped.',
+      },
+      'run.loopCap': {
+        label: 'Values shown per line',
+        help: 'How many values one line may show in a run, such as inside a loop. The rest are counted.',
+      },
+      'format.onSave': {
+        label: 'Format on save',
+        help: `Format the tab each time you press ${MOD_KEY}+S.`,
+      },
+      'format.useProjectFormatter': {
+        label: "Use the project's formatter",
+        help: 'In project mode, use its Prettier or Biome when it has a config and the tool installed. These settings apply otherwise.',
+      },
+      'format.indentWidth': { label: 'Indent width', help: 'Spaces per indent level.' },
+      'format.useTabs': { label: 'Indent with tabs' },
+      'format.lineWidth': { label: 'Line width', help: 'Longer lines are wrapped where possible.' },
+      'format.semicolons': { label: 'Semicolons at line ends' },
+      'format.singleQuotes': { label: 'Single quotes for strings' },
+      'appearance.theme': {
+        label: 'Theme',
+        help: 'Add your own: drop a theme file into the themes folder, then reload themes.',
+      },
+      'runtimes.preferred': {
+        label: 'Runtime for new tabs',
+        help: 'Each tab can still use any runtime.',
+      },
+      'packages.autoInstall': {
+        label: 'Install missing packages automatically',
+        help: 'Otherwise you are asked first.',
+      },
+      'packages.runScripts': {
+        label: 'Let packages run install scripts',
+        help: 'Install scripts run with your permissions and can do anything you can. Leave this off unless a package needs it.',
+      },
+      'advanced.snippetsFolder': {
+        label: 'Snippets folder',
+        help: 'A folder you can see and keep in git. Leave empty for the default.',
+      },
+    } satisfies Record<SettingId, { label: string; help?: string }>,
+    /** Labels of choice values. */
+    options: {
+      live: 'Live',
+      manual: 'Manual',
+      auto: 'The first one found',
+      node: 'Node.js',
+      bun: 'Bun',
+      deno: 'Deno',
+    } as Record<string, string>,
+    unreadable:
+      'settings.json is not valid JSON, so the defaults are in use. Fix the file, or change any setting to replace it.',
+    /** Notice when some stored values were not valid. */
+    invalid: (ids: readonly string[]) =>
+      `Some values in settings.json are not valid, so their defaults are in use: ${ids.join(', ')}.`,
+    /** Notice when the settings file could not be saved. */
+    saveFailed: (message: string) => `Could not save settings: ${message}`,
+  },
 } as const;
 
 function stopText(reason: StopReason): string {
@@ -125,8 +243,3 @@ function stopText(reason: StopReason): string {
         : `The runtime exited unexpectedly with code ${reason.exitCode}.`;
   }
 }
-
-/** "Cmd" on macOS, "Ctrl" elsewhere, for shortcut hints. */
-export const MOD_KEY = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '')
-  ? 'Cmd'
-  : 'Ctrl';
