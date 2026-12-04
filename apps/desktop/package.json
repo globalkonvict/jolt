@@ -13,6 +13,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --coverage",
     "e2e": "playwright test",
+    "reference": "vitest run --mode reference src/commands src/settings",
     "docs": "typedoc --options typedoc.json",
     "tauri": "tauri",
     "smoke": "node ../../scripts/desktop-smoke.mjs"

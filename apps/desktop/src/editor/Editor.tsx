@@ -7,8 +7,7 @@
 // Talks to: `extensions.ts`, `lines.ts`, the controller, and the results
 // column through `onView` and `onGeometry`.
 
-import { Prec } from '@codemirror/state';
-import { EditorView, keymap } from '@codemirror/view';
+import { EditorView } from '@codemirror/view';
 import { useEffect, useRef } from 'react';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
@@ -43,25 +42,6 @@ export function Editor({ tab, errorLines, onView, onGeometry }: EditorProps) {
       parent: host.current as HTMLDivElement,
       doc: tab.code,
       extensions: [
-        Prec.highest(
-          keymap.of([
-            {
-              key: 'Mod-Enter',
-              run: () => {
-                controller.run(latest.current.tabId);
-                return true;
-              },
-            },
-            {
-              key: 'F9',
-              run: (v) => {
-                const line = v.state.doc.lineAt(v.state.selection.main.head).number;
-                controller.toggleLogpoint(latest.current.tabId, line);
-                return true;
-              },
-            },
-          ]),
-        ),
         editorExtensions(tab.filename, (line) =>
           controller.toggleLogpoint(latest.current.tabId, line),
         ),

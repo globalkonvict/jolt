@@ -8,14 +8,22 @@ const press = (key: string, code: string, mods: Partial<KeyboardEvent> = {}) =>
 
 describe('keys', () => {
   it('matches Mod as Cmd on macOS and Ctrl elsewhere, with exact modifiers', () => {
-    expect(matches(press('p', 'KeyP', { metaKey: true, shiftKey: true }), 'Mod-Shift-p', true)).toBe(true);
-    expect(matches(press('P', 'KeyP', { ctrlKey: true, shiftKey: true }), 'Mod-Shift-p', false)).toBe(true);
+    expect(
+      matches(press('p', 'KeyP', { metaKey: true, shiftKey: true }), 'Mod-Shift-p', true),
+    ).toBe(true);
+    expect(
+      matches(press('P', 'KeyP', { ctrlKey: true, shiftKey: true }), 'Mod-Shift-p', false),
+    ).toBe(true);
     expect(matches(press('p', 'KeyP', { metaKey: true }), 'Mod-Shift-p', true)).toBe(false);
-    expect(matches(press('p', 'KeyP', { ctrlKey: true, shiftKey: true }), 'Mod-Shift-p', true)).toBe(false);
+    expect(
+      matches(press('p', 'KeyP', { ctrlKey: true, shiftKey: true }), 'Mod-Shift-p', true),
+    ).toBe(false);
   });
 
   it('reads letters from the key position, so Alt and Shift do not change them', () => {
-    expect(matches(press('ƒ', 'KeyF', { altKey: true, shiftKey: true }), 'Shift-Alt-f', true)).toBe(true);
+    expect(matches(press('ƒ', 'KeyF', { altKey: true, shiftKey: true }), 'Shift-Alt-f', true)).toBe(
+      true,
+    );
     expect(matches(press('Enter', 'Enter', { metaKey: true }), 'Mod-Enter', true)).toBe(true);
     expect(matches(press('Tab', 'Tab', { ctrlKey: true }), 'Ctrl-Tab', true)).toBe(true);
     expect(matches(press(',', 'Comma', { ctrlKey: true }), 'Mod-,', false)).toBe(true);

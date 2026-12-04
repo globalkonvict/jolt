@@ -8,6 +8,7 @@
 
 import type { StopReason } from '@jolt/protocol';
 import product from '../../../product.json';
+import type { CommandId, MenuId } from './commands/registry';
 import type { SectionId, SettingId } from './settings/registry';
 
 /** The product name, from product.json (a rename is a one-file change). */
@@ -17,6 +18,9 @@ export const PRODUCT_NAME = product.name;
 export const MOD_KEY = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '')
   ? 'Cmd'
   : 'Ctrl';
+
+/** Display names of runtime ids, for text that names a runtime the app has not detected. */
+const RUNTIME_NAMES: Record<string, string> = { node: 'Node.js', bun: 'Bun', deno: 'Deno' };
 
 /** Text shown by the app, grouped by where it appears. */
 export const strings = {
@@ -126,6 +130,57 @@ export const strings = {
     badName: 'A tab name ends in .ts, .tsx, .js, .jsx, .mjs or .mts, and has no slashes.',
     /** Error when another tab already has the name. */
     nameTaken: (name: string) => `Another tab is already called ${name}.`,
+  },
+  commands: {
+    'tab.new': 'New tab',
+    'tab.close': 'Close tab',
+    'tab.rename': 'Rename tab',
+    'folder.open': 'Open folder…',
+    'folder.close': 'Close folder',
+    'file.save': 'Save',
+    'snippet.save': 'Save as snippet…',
+    'snippet.open': 'Snippets…',
+    'code.format': 'Format code',
+    'run.run': 'Run',
+    'run.stop': 'Stop',
+    'run.logpoint': 'Add or remove a logpoint on this line',
+    'run.toggleMode': 'Switch between live and manual',
+    'env.tab': 'Environment variables for this tab…',
+    'env.global': 'Environment variables for every tab…',
+    'packages.installMissing': 'Install missing packages',
+    'view.palette': 'Command palette',
+    'view.settings': 'Settings',
+    'view.panel': 'Show or hide the bottom panel',
+    'view.console': 'Show the console',
+    'view.inspector': 'Show the inspector',
+    'view.packages': 'Show packages',
+    'tab.next': 'Next tab',
+    'tab.previous': 'Previous tab',
+    'help.shortcuts': 'Keyboard shortcuts',
+  } satisfies Record<CommandId, string>,
+  menus: {
+    file: 'File',
+    edit: 'Edit',
+    run: 'Run',
+    view: 'View',
+    help: 'Help',
+    /** macOS only: the Window menu of the system's own window items. */
+    window: 'Window',
+  } satisfies Record<MenuId | 'window', string>,
+  packages: {
+    tab: 'Packages',
+    /** What the panel says while the package manager works. */
+    busy: (action: 'install' | 'update' | 'remove', names: readonly string[]) =>
+      `${{ install: 'Installing', update: 'Updating', remove: 'Removing' }[action]} ${names.join(', ')}…`,
+  },
+  project: {
+    /** Notice when the project asks for a runtime version that is not installed. */
+    notInstalled: (asked: { runtime: string; range: string; source: string }) =>
+      `This project asks for ${RUNTIME_NAMES[asked.runtime] ?? asked.runtime} ${asked.range} (in ${asked.source}), which is not installed. Install it with your version manager, then rescan runtimes in Settings.`,
+  },
+  format: {
+    /** Notice when formatting failed; the message says why and what to do. */
+    failed: (message: string) => `Could not format: ${message}`,
   },
   env: {
     /** Error when a tab's .env file could not be read before a run. */

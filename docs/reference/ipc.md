@@ -44,30 +44,32 @@ Dialogs open from the Rust side, so the window needs no dialog permission (`capa
 
 These are in [`tools.rs`](../../apps/desktop/src-tauri/src/tools.rs). Only one package change and only one install run at a time.
 
-| Command           | Arguments                                             | Returns              | What it does                                                                                                                                     |
-| ----------------- | ----------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `packages`        | none                                                  | `InstalledPackage[]` | The packages in the app's package folder, with the range asked for and the version installed (ADR 0020).                                         |
-| `change_packages` | `action`, `names`, `runScripts`, `runtime`            | nothing              | Installs, updates or removes packages with the package manager of `runtime`, or another one found. Names that are not package names are refused. |
-| `format_code`     | `code`, `filename`, `options`, `folder`, `useProject` | text                 | Formats with the project's Prettier or Biome when `folder` has one and `useProject` is on, else with the embedded dprint (ADR 0008).             |
-| `install_node`    | `progress: Channel<Progress>`                         | path                 | Downloads Node.js LTS from nodejs.org, checks it against `SHASUMS256.txt`, and unpacks it into the data folder (ADR 0022).                       |
-| `cancel_install`  | none                                                  | nothing              | Cancels the running install; the partial download is deleted.                                                                                    |
-| `remove_managed`  | `path`                                                | nothing              | Deletes a Node.js the app installed. Any path outside its runtimes folder is refused.                                                            |
+| Command           | Arguments                                             | Returns                                       | What it does                                                                                                                                                                                   |
+| ----------------- | ----------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages`        | none                                                  | `InstalledPackage[]`                          | The packages in the app's package folder, with the range asked for and the version installed (ADR 0020).                                                                                       |
+| `change_packages` | `action`, `names`, `runScripts`, `runtime`            | nothing                                       | Installs, updates or removes packages with the package manager of `runtime`, or another one found. Names that are not package names are refused.                                               |
+| `format_code`     | `code`, `filename`, `options`, `folder`, `useProject` | text                                          | Formats with the project's Prettier or Biome when `folder` has one and `useProject` is on, else with the embedded dprint (ADR 0008).                                                           |
+| `install_node`    | `progress: Channel<Progress>`                         | path                                          | Downloads Node.js LTS from nodejs.org, checks it against `SHASUMS256.txt`, and unpacks it into the data folder (ADR 0022).                                                                     |
+| `cancel_install`  | none                                                  | nothing                                       | Cancels the running install; the partial download is deleted.                                                                                                                                  |
+| `remove_managed`  | `path`                                                | nothing                                       | Deletes a Node.js the app installed. Any path outside its runtimes folder is refused.                                                                                                          |
+| `project_runtime` | `folder`                                              | `[ProjectRuntime, Installed \| null] \| null` | What the project asks for (`.nvmrc`, `.node-version`, `.tool-versions`, `package.json` `volta` or `engines`) and the newest detected runtime that satisfies it. Null when it asks for nothing. |
+| `open_link`       | `url`                                                 | nothing                                       | Opens a runtime's install page in the default browser. Only the three pages in `tools::INSTALL_PAGES` are accepted.                                                                            |
 
 Every command runs off the main thread (`#[tauri::command(async)]`), so a slow runtime scan never freezes the window.
 
 ### `RunSpec`
 
-| Field                    | Meaning                                                                             |
-| ------------------------ | ----------------------------------------------------------------------------------- |
-| `tab`                    | The tab's id. Each tab has its own runner.                                          |
-| `code`                   | The code exactly as typed.                                                          |
-| `filename`               | Name in stacks, such as `scratch.ts`. Its extension picks TypeScript or JavaScript. |
-| `folder`                 | Folder the code runs in; `null` means the home folder.                              |
-| `runtime`, `runtimePath` | Which detected runtime to use. Anything not in the `runtimes` list is refused.      |
-| `logpoints`              | Extra 1-based lines to report.                                                      |
-| `timeoutMs`              | Wall-clock limit; the run is stopped with reason `timeout` after it.                |
-| `loopCap`                | Values one line may report per run; the rest are counted.                           |
-| `env`                    | Environment variables as `[name, value]` pairs. Debug output shows names only.      |
+| Field                    | Meaning                                                                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tab`                    | The tab's id. Each tab has its own runner.                                                                                                                          |
+| `code`                   | The code exactly as typed.                                                                                                                                          |
+| `filename`               | Name in stacks, such as `scratch.ts`. Its extension picks TypeScript or JavaScript.                                                                                 |
+| `folder`                 | Folder the code runs in; `null` means the home folder.                                                                                                              |
+| `runtime`, `runtimePath` | Which detected runtime to use. Anything not in the `runtimes` list is refused.                                                                                      |
+| `logpoints`              | Extra 1-based lines to report.                                                                                                                                      |
+| `timeoutMs`              | Wall-clock limit; the run is stopped with reason `timeout` after it.                                                                                                |
+| `loopCap`                | Values one line may report per run; the rest are counted.                                                                                                           |
+| `env`                    | Environment variables as `[name, value]` pairs: the global ones, then the tab's `.env` file, then the tab's own, later ones winning. Debug output shows names only. |
 
 ### `RunStart`
 

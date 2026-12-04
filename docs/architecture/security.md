@@ -28,7 +28,7 @@ Set in [`tauri.conf.json`](../../apps/desktop/src-tauri/tauri.conf.json):
 
 ### Capabilities
 
-[`capabilities/main.json`](../../apps/desktop/src-tauri/capabilities/main.json) grants the `main` window **no** Tauri plugin permissions: no file system, shell, HTTP, dialog or clipboard API. The window can call only the app's own commands ([IPC reference](../reference/ipc.md)). The `tauri-plugin-dialog` plugin is installed, but only the Rust side calls it, so the window cannot open dialogs by itself.
+[`capabilities/main.json`](../../apps/desktop/src-tauri/capabilities/main.json) grants the `main` window one Tauri permission, `core:menu:default`, so it can build the native menu bar from its command list ([ADR 0023](../adr/0023-commands-and-menus.md)). It grants no plugin permissions: no file system, shell, HTTP, dialog or clipboard API. The window can call only the app's own commands ([IPC reference](../reference/ipc.md)). The `tauri-plugin-dialog` plugin is installed, but only the Rust side calls it, so the window cannot open dialogs by itself.
 
 | Command                                                            | Risk considered                                                                                                                                                                                                           |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -43,6 +43,8 @@ Set in [`tauri.conf.json`](../../apps/desktop/src-tauri/tauri.conf.json):
 | `packages`, `change_packages`                                      | Names are checked against npm's name rules first, so a flag (`--global`), a path or a URL never reaches npm or Bun. Install scripts are off unless the user turns them on (`--ignore-scripts`).                           |
 | `format_code`                                                      | Runs the project's own formatter from its `node_modules` only when the user opened that folder and left "Use the project's formatter" on.                                                                                 |
 | `install_node`, `cancel_install`, `remove_managed`                 | Downloads only from `https://nodejs.org/dist/`, with no redirects, checks SHA-256 before unpacking, and deletes only folders inside the app's runtimes folder (ADR 0022).                                                 |
+| `project_runtime`                                                  | Reads only `.nvmrc`, `.node-version`, `.tool-versions` and `package.json` in the folder the user opened. Runs nothing.                                                                                                    |
+| `open_link`                                                        | Opens only the three runtime install pages listed in `tools::INSTALL_PAGES`; any other URL is refused, so the window cannot open arbitrary links or programs.                                                             |
 
 ## Telemetry and network
 

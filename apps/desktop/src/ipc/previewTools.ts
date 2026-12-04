@@ -21,6 +21,8 @@ export type ToolIpc = Pick<
   | 'installNode'
   | 'cancelInstall'
   | 'removeManaged'
+  | 'projectRuntime'
+  | 'openLink'
 >;
 
 const PACKAGES = 'jolt-packages';
@@ -92,6 +94,10 @@ export function previewTools(
     },
     async removeManaged() {
       installed = false;
+    },
+    projectRuntime: async () => null,
+    async openLink(url) {
+      window.open(url, '_blank', 'noopener');
     },
   };
 }

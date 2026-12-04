@@ -139,6 +139,8 @@ fn main() {
             tools::install_node,
             tools::cancel_install,
             tools::remove_managed,
+            tools::project_runtime,
+            tools::open_link,
         ])
         .build(tauri::generate_context!())
         .unwrap_or_else(|error| {

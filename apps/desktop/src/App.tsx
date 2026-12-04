@@ -6,11 +6,12 @@
 // Talks to: the controller and every surface component.
 
 import type { EditorView } from '@codemirror/view';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import styles from './App.module.css';
 import { BottomPanel } from './chrome/BottomPanel';
 import { StatusLine } from './chrome/StatusLine';
 import { TopStrip } from './chrome/TopStrip';
+import { useCommands } from './commands/useCommands';
 import { Editor } from './editor/Editor';
 import { ResultsColumn } from './results/ResultsColumn';
 import { errorLines as errorLinesOf } from './results/rows';
@@ -21,24 +22,15 @@ import { useStore } from './state/store';
 export function App() {
   const controller = useController();
   const tab = useStore(controller.app, (s) => s.tabs.find((t) => t.id === s.activeId));
+  const kind = useStore(controller.app, (s) => s.ipcKind);
   const run = useStore(controller.runs, (all) => (tab ? all[tab.id] : undefined));
   const [view, setView] = useState<EditorView | null>(null);
   const [geometry, setGeometry] = useState(0);
   const onGeometry = useCallback(() => setGeometry((n) => n + 1), []);
   const errorLines = useMemo(() => errorLinesOf(run), [run]);
 
-  // Run and Stop work from anywhere in the window, not only inside the editor.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || !tab || !(event.metaKey || event.ctrlKey)) return;
-      if (event.key === 'Enter') controller.run(tab.id);
-      else if (event.key === '.') controller.stop(tab.id);
-      else return;
-      event.preventDefault();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [controller, tab]);
+  const context = useMemo(() => (tab ? { controller, tab, view } : null), [controller, tab, view]);
+  useCommands(context, kind === 'desktop');
 
   if (!tab) return null;
   return (

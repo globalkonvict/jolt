@@ -42,12 +42,14 @@ export interface RunLoop {
  * @param app window state: tabs, runtimes, global environment, notice
  * @param runs each tab's runs
  * @param settings run limits and the live-mode pause
+ * @param onMissing called when a run imports packages that are not installed
  */
 export function createRunLoop(
   ipc: Ipc,
   app: Store<AppState>,
   runs: Store<Record<string, TabRun>>,
   settings: Store<Settings>,
+  onMissing: (tabId: string, names: string[]) => void = () => {},
 ): RunLoop {
   const debounce = new Map<string, ReturnType<typeof setTimeout>>();
   const latest = new Map<string, number>();
@@ -94,6 +96,9 @@ export function createRunLoop(
       (start) => {
         updateRun(tab.id, (r) => started(r, token, start));
         notice(null);
+        if (start.status === 'started' && start.missingPackages.length > 0) {
+          onMissing(tab.id, start.missingPackages);
+        }
       },
       (error: unknown) => fail(tab.id, token, error),
     );

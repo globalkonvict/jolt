@@ -11,6 +11,7 @@ import type {
   Installed,
   InstalledPackage,
   Progress,
+  ProjectRuntime,
   RunStart,
   Snippet,
   UserTheme,
@@ -54,4 +55,7 @@ export const tauriIpc: Ipc = {
   },
   cancelInstall: () => invoke('cancel_install'),
   removeManaged: (path) => invoke('remove_managed', { path }),
+  projectRuntime: (folder) =>
+    invoke<[ProjectRuntime, Installed | null] | null>('project_runtime', { folder }),
+  openLink: (url) => invoke('open_link', { url }),
 };

@@ -188,7 +188,8 @@ timeoutMs: number,
 loopCap: number, 
 /**
  * Environment variables for the run, on top of Jolt's own environment:
- * global ones, then the tab's, then a loaded `.env` file (ADR 0021).
+ * the global ones, then the tab's `.env` file, then the tab's own, later ones
+ * winning (ADR 0021). The window merges them; this is the result.
  */
 env: EnvVars, };
 

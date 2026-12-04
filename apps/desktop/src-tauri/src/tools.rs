@@ -13,9 +13,13 @@ use crate::files::Folders;
 use jolt_core::format::{FormatOptions, format, format_with_project, project_formatter};
 use jolt_core::managed::{self, Progress};
 use jolt_core::packages::InstalledPackage;
-use jolt_core::runtimes::{PackageAction, PackageRequest, Support, preferred};
+use jolt_core::runtimes::{
+    Installed, PackageAction, PackageRequest, ProjectRuntime, Support, choose, preferred,
+    project_runtime as asked_for,
+};
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 use tauri::State;
@@ -121,6 +125,50 @@ pub fn cancel_install(app: State<'_, App>) {
 #[tauri::command(async)]
 pub fn remove_managed(path: String, folders: State<'_, Folders>) -> Result<(), String> {
     managed::remove(folders.data.root(), Path::new(&path)).map_err(|e| e.to_string())
+}
+
+/// What the project in `folder` asks for (`.nvmrc`, `engines`, …), and the newest
+/// detected runtime that satisfies it, if any (BUILD_BRIEF section 5.1).
+#[tauri::command(async)]
+pub fn project_runtime(
+    folder: String,
+    app: State<'_, App>,
+) -> Option<(ProjectRuntime, Option<Installed>)> {
+    let asked = asked_for(Path::new(&folder))?;
+    let chosen = choose(app.session().runtimes(), &asked).cloned();
+    Some((asked, chosen))
+}
+
+/// The only pages `open_link` opens: each runtime's own install instructions.
+/// The onboarding screen links to these (`apps/desktop/src/onboarding/links.ts`).
+pub const INSTALL_PAGES: [&str; 3] = [
+    "https://nodejs.org/en/download",
+    "https://bun.sh/docs/installation",
+    "https://docs.deno.com/runtime/getting_started/installation/",
+];
+
+/// Opens a runtime's install page in the default browser. Any other URL is refused,
+/// so the window cannot open arbitrary links or programs.
+#[tauri::command(async)]
+pub fn open_link(url: String) -> Result<(), String> {
+    if !INSTALL_PAGES.contains(&url.as_str()) {
+        return Err(format!("{url} is not a page this app opens."));
+    }
+    let mut command = if cfg!(target_os = "macos") {
+        Command::new("open")
+    } else if cfg!(windows) {
+        // `start` is built into cmd; the empty title keeps the URL from being read as one.
+        let mut cmd = Command::new("cmd");
+        cmd.args(["/C", "start", ""]);
+        cmd
+    } else {
+        Command::new("xdg-open")
+    };
+    command
+        .arg(&url)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("Could not open a browser: {e}. Visit {url} yourself."))
 }
 
 /// The `node` executables Jolt installed, for detection.

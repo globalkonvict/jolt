@@ -14,6 +14,7 @@ import type {
   InstalledPackage,
   PackageAction,
   Progress,
+  ProjectRuntime,
   RunSpec,
   RunStart,
   Snippet,
@@ -93,4 +94,11 @@ export interface Ipc {
   cancelInstall(): Promise<void>;
   /** Deletes a Node.js the app installed. */
   removeManaged(path: string): Promise<void>;
+  /**
+   * What the project in `folder` asks for (`.nvmrc`, `engines`, …) and the newest
+   * detected runtime that satisfies it; null when it asks for nothing.
+   */
+  projectRuntime(folder: string): Promise<[ProjectRuntime, Installed | null] | null>;
+  /** Opens a runtime's install page in the browser; only the pages in `onboarding/links.ts`. */
+  openLink(url: string): Promise<void>;
 }

@@ -11,6 +11,7 @@ import type { EnvVars } from '../env/dotenv';
 import type { Ipc } from '../ipc';
 import { defaults, type SettingId, type Settings } from '../settings/registry';
 import { strings } from '../strings';
+import { createPackageActions, type PackageActions } from './packages';
 import { markStale, remap, type TabRun } from './run';
 import { createRunLoop } from './runLoop';
 import { CODE_EXTENSION, freeName, newTab, type Session, type Tab } from './session';
@@ -19,8 +20,15 @@ import { createStore, type Store } from './store';
 export { REVEAL_AFTER_MS } from './runLoop';
 export type { Tab } from './session';
 
+/** A floating sheet: at most one is open. */
+export type SheetKind = 'palette' | 'shortcuts' | 'snippets' | 'saveSnippet' | 'env' | 'globalEnv';
+
 /** State shared across the window. */
 export interface AppState {
+  /** What fills the window below the strip: code, settings, or first-run onboarding. */
+  screen: 'workspace' | 'settings' | 'onboarding';
+  /** The open sheet, or null. */
+  sheet: SheetKind | null;
   /** Which backend is answering; null until loaded. */
   ipcKind: Ipc['kind'] | null;
   /** Detected runtimes; null while scanning. */
@@ -34,11 +42,13 @@ export interface AppState {
   /** The result open in the inspector. */
   selection: { tab: string; line: number } | null;
   /** Which bottom panel shows. */
-  panel: 'console' | 'inspector';
+  panel: 'console' | 'inspector' | 'packages';
   /** Whether the bottom panel is expanded. */
   panelOpen: boolean;
   /** A message for the status line, or null. */
   notice: string | null;
+  /** The tab whose name is being edited in the strip, or null. */
+  renaming: string | null;
 }
 
 /** The functions and stores components use. */
@@ -49,6 +59,8 @@ export interface Controller {
   runs: Store<Record<string, TabRun>>;
   /** Every setting's value. */
   settings: Store<Settings>;
+  /** The package list and its install and remove actions. */
+  packages: PackageActions;
   /** Loads runtimes and runs the active tab. */
   init(): Promise<void>;
   /** Records an edit; in live mode, schedules a run. */
@@ -73,6 +85,10 @@ export interface Controller {
   select(tabId: string, line: number | null): void;
   /** Shows a bottom panel, or toggles it when `panel` is omitted. */
   showPanel(panel?: AppState['panel']): void;
+  /** Opens a sheet, or closes the open one with null. */
+  openSheet(sheet: SheetKind | null): void;
+  /** Shows the settings page, or goes back to the code. */
+  showScreen(screen: AppState['screen']): void;
   /** Opens a new tab after the active one, shows it, and returns its id. */
   newTab(code?: string, filename?: string): string;
   /** Closes a tab; closing the last one leaves a fresh empty tab. */
@@ -89,6 +105,17 @@ export interface Controller {
   setTabEnv(tabId: string, env: EnvVars, envFile: string | null): void;
   /** Sets the variables every tab gets, then runs the active tab again. */
   setGlobalEnv(env: EnvVars): void;
+  /** Starts or ends editing a tab's name in the strip. */
+  startRename(tabId: string | null): void;
+  /** Installs the packages a tab's latest run is missing, then runs it again. */
+  installMissing(tabId: string): Promise<void>;
+  /**
+   * Asks for a project folder for a tab, then uses the runtime the project asks
+   * for when one is installed.
+   */
+  openFolder(tabId: string): Promise<void>;
+  /** The tab's code formatted per the settings, or null after showing why it could not be. */
+  formatCode(tabId: string): Promise<string | null>;
 }
 
 /**
@@ -103,6 +130,8 @@ export function createController(
   options: { settings?: Settings; globalEnv?: EnvVars } = {},
 ): Controller {
   const app = createStore<AppState>({
+    screen: 'workspace',
+    sheet: null,
     ipcKind: null,
     runtimes: null,
     globalEnv: options.globalEnv ?? [],
@@ -110,11 +139,15 @@ export function createController(
     panel: 'console',
     panelOpen: false,
     notice: null,
+    renaming: null,
     ...session,
   });
   const runs = createStore<Record<string, TabRun>>({});
   const settings = createStore<Settings>(options.settings ?? defaults());
-  const loop = createRunLoop(ipc, app, runs, settings);
+  const packages = createPackageActions(ipc, settings);
+  const loop = createRunLoop(ipc, app, runs, settings, (tabId) => {
+    if (settings.get()['packages.autoInstall']) void controller.installMissing(tabId);
+  });
   let nextTab = 1;
 
   const tab = (id: string) => app.get().tabs.find((t) => t.id === id);
@@ -137,6 +170,7 @@ export function createController(
     app,
     runs,
     settings,
+    packages,
     async init() {
       app.update((s) => ({ ...s, ipcKind: ipc.kind }));
       const values = settings.get();
@@ -216,6 +250,12 @@ export function createController(
         panel === undefined ? { ...s, panelOpen: !s.panelOpen } : { ...s, panel, panelOpen: true },
       );
     },
+    openSheet(sheet) {
+      app.update((s) => (s.sheet === sheet ? s : { ...s, sheet }));
+    },
+    showScreen(screen) {
+      app.update((s) => (s.screen === screen ? s : { ...s, screen, sheet: null }));
+    },
     newTab(code = '', filename) {
       const id = freshId();
       const name = filename ?? freeName(app.get().tabs.map((t) => t.filename));
@@ -276,6 +316,51 @@ export function createController(
     setGlobalEnv(env) {
       app.update((s) => ({ ...s, globalEnv: env }));
       loop.run(app.get().activeId);
+    },
+    startRename(tabId) {
+      app.update((s) => (s.renaming === tabId ? s : { ...s, renaming: tabId }));
+    },
+    async installMissing(tabId) {
+      const names = runs.get()[tabId]?.missing ?? [];
+      const runtime = tab(tabId)?.runtimeId ?? '';
+      await packages.change('install', names, runtime, () => loop.run(tabId));
+    },
+    async openFolder(tabId) {
+      const folder = await ipc.pickFolder();
+      if (folder === null) return;
+      updateTab(tabId, (t) => ({ ...t, folder }));
+      const project = await ipc.projectRuntime(folder).catch(() => null);
+      if (project) {
+        const [asked, chosen] = project;
+        if (chosen) updateTab(tabId, (t) => ({ ...t, runtimeId: chosen.id }));
+        else app.update((s) => ({ ...s, notice: strings.project.notInstalled(asked) }));
+      }
+      loop.run(tabId);
+    },
+    async formatCode(tabId) {
+      const current = tab(tabId);
+      if (!current) return null;
+      const values = settings.get();
+      const options = {
+        indentWidth: values['format.indentWidth'],
+        useTabs: values['format.useTabs'],
+        lineWidth: values['format.lineWidth'],
+        semicolons: values['format.semicolons'],
+        singleQuotes: values['format.singleQuotes'],
+      };
+      try {
+        return await ipc.formatCode(
+          current.code,
+          current.filename,
+          options,
+          current.folder,
+          values['format.useProjectFormatter'],
+        );
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        app.update((s) => ({ ...s, notice: strings.format.failed(message) }));
+        return null;
+      }
     },
   };
   return controller;

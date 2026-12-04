@@ -77,6 +77,11 @@ export function label(shortcut: string, mac = IS_MAC): string {
  */
 export function accelerator(shortcut: string): string {
   const s = parse(shortcut);
-  const mods = [s.mod ? 'CmdOrCtrl' : '', s.ctrl ? 'Ctrl' : '', s.alt ? 'Alt' : '', s.shift ? 'Shift' : ''];
+  const mods = [
+    s.mod ? 'CmdOrCtrl' : '',
+    s.ctrl ? 'Ctrl' : '',
+    s.alt ? 'Alt' : '',
+    s.shift ? 'Shift' : '',
+  ];
   return [...mods.filter(Boolean), s.key.length === 1 ? s.key.toUpperCase() : s.key].join('+');
 }
