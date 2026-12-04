@@ -5,7 +5,8 @@
 // shown. A run asked for while another is still being prepared (reading a
 // `.env` file) wins: the older one is never sent, so it cannot stop the newer
 // one in the backend. A tab comparing runtimes is sent once per runtime, each
-// under its own key, with one token (ADR 0024).
+// under its own key, with one token (ADR 0024). A job (a benchmark, ADR 0025)
+// runs other code, uninstrumented, under a key of its own.
 // Talks to: `ipc` (the backend), `run.ts` (result rules), the stores.
 
 import type { Event } from '@jolt/protocol';
@@ -25,10 +26,26 @@ export const REVEAL_AFTER_MS = 150;
 /** Events arriving within this window are applied in one update. */
 const BATCH_MS = 8;
 
+/**
+ * A run of a tab other than its own: other code, not instrumented, under its own
+ * key, on the tab's runtime, folder and environment (benchmarks, ADR 0025).
+ */
+export interface Job {
+  /** Where its events go, such as `<tab id>#bench`. */
+  key: string;
+  /** The code to run. */
+  code: string;
+  /** Its time limit. */
+  timeoutMs: number;
+}
+
 /** Starting, scheduling and stopping runs. */
 export interface RunLoop {
-  /** Runs a tab now; `note` is a notice to show once it starts, as a run clears older ones. */
-  run(tabId: string, note?: string | null): void;
+  /**
+   * Runs a tab now; `note` is a notice to show once it starts, as a run clears
+   * older ones. With a `job`, runs that instead of the tab's own code.
+   */
+  run(tabId: string, note?: string | null, job?: Job): void;
   /** Runs a tab after the live-mode pause, unless it is edited again first. */
   schedule(tabId: string): void;
   /** Drops a scheduled run. */
@@ -74,7 +91,8 @@ export function createRunLoop(
     token: number,
     runtime: { id: string; path: string },
     env: EnvVars,
-    warning: string | null = null,
+    warning: string | null,
+    job: Job | null,
   ) {
     const own = key === tab.id;
     const values = settings.get();
@@ -95,13 +113,13 @@ export function createRunLoop(
     };
     const spec: RunSpec = {
       tab: key,
-      code: tab.code,
+      code: job?.code ?? tab.code,
       filename: tab.filename,
       folder: tab.folder,
       runtime: runtime.id,
       runtimePath: runtime.path,
       logpoints: tab.logpoints,
-      timeoutMs: values['run.timeoutMs'],
+      timeoutMs: job?.timeoutMs ?? values['run.timeoutMs'],
       loopCap: values['run.loopCap'],
       env,
       // Only Deno has permission flags; other runtimes ignore these (ADR 0024).
@@ -115,7 +133,7 @@ export function createRunLoop(
         ffi: values['runtimes.denoFfi'],
         import: values['runtimes.denoImport'],
       },
-      instrument: true,
+      instrument: job === null,
     };
     ipc.run(spec, onEvent).then(
       (start) => {
@@ -139,7 +157,7 @@ export function createRunLoop(
     );
   }
 
-  function run(tabId: string, note: string | null = null) {
+  function run(tabId: string, note: string | null = null, job: Job | null = null) {
     clearTimeout(debounce.get(tabId));
     const state = app.get();
     const tab = state.tabs.find((t) => t.id === tabId);
@@ -149,17 +167,21 @@ export function createRunLoop(
       return;
     }
     const token = nextToken++;
-    latest.set(tabId, token);
-    const targets = runtimes.map((runtime, index) => ({
-      key: index === 0 ? tab.id : compareKey(tab.id, runtime.path),
-      runtime,
-    }));
+    const targets = job
+      ? [{ key: job.key, runtime: runtimes[0] }]
+      : runtimes.map((runtime, index) => ({
+          key: index === 0 ? tab.id : compareKey(tab.id, runtime.path),
+          runtime,
+        }));
+    // Keyed by the first target, so a job and the tab's own run never cancel each other.
+    const first = targets[0].key;
+    latest.set(first, token);
     for (const { key } of targets) {
       updateRun(key, (r) => begin(r, token));
       setTimeout(() => updateRun(key, (r) => reveal(r, token)), REVEAL_AFTER_MS);
     }
     const sendAll = (env: EnvVars, warning: string | null = null) => {
-      for (const { key, runtime } of targets) send(tab, key, token, runtime, env, warning);
+      for (const { key, runtime } of targets) send(tab, key, token, runtime, env, warning, job);
     };
     const envFile = tab.envFile;
     if (envFile === null) {
@@ -168,7 +190,7 @@ export function createRunLoop(
     }
     ipc.readEnvFile(envFile).then(
       (text) => {
-        if (latest.get(tabId) !== token) return;
+        if (latest.get(first) !== token) return;
         const file = parseDotenv(text);
         const skipped =
           file.badLines.length > 0 ? strings.env.fileBadLines(envFile, file.badLines) : null;
@@ -176,7 +198,7 @@ export function createRunLoop(
         sendAll(mergeEnv(state.globalEnv, file.vars, tab.env), notes.join(' ') || null);
       },
       (error: unknown) => {
-        if (latest.get(tabId) !== token) return;
+        if (latest.get(first) !== token) return;
         const failure = new Error(strings.env.fileFailed(envFile, String(error)));
         for (const { key } of targets) fail(key, token, failure);
       },

@@ -171,6 +171,52 @@ export const strings = {
     cell: (runtime: string, text: string | null) => `${runtime} ${text ?? 'nothing'}`,
     removed: 'A runtime this tab compared is no longer found, so the comparison now leaves it out.',
   },
+  bench: {
+    title: 'Benchmark selections',
+    /** Fewer than two pieces of code are selected. */
+    needTwo: (mod: string) =>
+      `Select two or more pieces of code to compare, then open this again. Hold ${mod} while you drag to add a selection.`,
+    /** One selection, as the table names it. */
+    selection: (index: number, line: number, endLine: number) =>
+      line === endLine
+        ? `Selection ${index}, line ${line}`
+        : `Selection ${index}, lines ${line}–${endLine}`,
+    /** What the sheet says under the table, in muted ink. */
+    caveat: (runtime: string) =>
+      `A micro-benchmark: each selection runs on its own in a loop in ${runtime}, after a warm-up. The tab’s code runs once first as setup, selections included. Numbers vary between runs and machines; differences inside the ± margin are noise.`,
+    start: 'Run benchmark',
+    again: 'Run again',
+    stop: 'Stop',
+    close: 'Close',
+    /** While it runs. */
+    running: (seconds: number) => `Measuring… about ${seconds} s`,
+    /** Column heads, in label caps. */
+    columns: {
+      selection: 'Selection',
+      rate: 'Ops/sec',
+      margin: 'Margin',
+      verdict: 'Compared',
+    },
+    /** A rate's title: the full number and how many batches were timed. */
+    rateTitle: (full: string, samples: number) =>
+      `${full} operations per second, from ${samples} timed batches`,
+    margin: (percent: string) => `±${percent}%`,
+    fastest: 'Fastest',
+    tie: 'Within the margin of the fastest',
+    slower: (times: string) => `${times}× slower`,
+    async: 'Returns a promise; only synchronous code is timed.',
+    threw: (text: string) => `Threw ${text}`,
+    /** Why there are no results. */
+    syntax: (line: number, message: string) =>
+      `The code does not parse at line ${line}: ${message}`,
+    selectionSyntax: (index: number, message: string) =>
+      `Selection ${index} is not complete code on its own: ${message}`,
+    setupThrew: (text: string) => `The tab’s code threw before any selection was timed: ${text}`,
+    timeout: (seconds: number) =>
+      `Stopped after ${seconds} s. A selection may be too slow to time, or may never end.`,
+    stopped: 'Stopped before the results were in.',
+    failed: 'The benchmark could not run; the status line says why.',
+  },
   editor: {
     label: 'Code editor',
     leaveHint: 'Tab indents. To leave the editor, press Escape, then Tab.',
@@ -219,6 +265,7 @@ export const strings = {
     'run.toggleMode': 'Switch between live and manual',
     'run.compare': 'Compare runtimes…',
     'run.stopCompare': 'Stop comparing runtimes',
+    'run.benchmark': 'Benchmark selections',
     'env.tab': 'Environment variables for this tab…',
     'env.global': 'Environment variables for every tab…',
     'packages.installMissing': 'Install missing packages',

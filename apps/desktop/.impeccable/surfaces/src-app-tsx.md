@@ -252,3 +252,20 @@ As before, nobody was interviewed. The answers come from Appendix C, ADR 0024 an
      - a JSON tree separate from the value tree;
      - icons beyond the existing chevron and ×;
      - runtime colours.
+
+### Benchmark sheet (M4 SHOULD, ADR 0025)
+
+Shaped and built by the orchestrator after the MUST surfaces.
+
+1. **Job.** Answer "which of these is faster, and is the difference real?" without leaving the code.
+2. **Entry.** Multiple selections (Mod-drag adds one), then "Benchmark selections" from the palette or the Run menu. The sheet starts at once, because the selections are the input. With fewer than two selections it says how to make them and runs nothing.
+3. **Layout.** A wide sheet holding the one table style (`viewers/Table.module.css`) with four columns:
+   - Selection: name, line range, and the first line of code in muted mono;
+   - Ops/sec: compact, right-aligned, tabular figures, with the full number and sample count in the title;
+   - Margin: ±%, muted;
+   - Compared: "Fastest" in bold, "Within the margin of the fastest" in muted ink, or "2.78× slower".
+
+   The outer columns align with the title. Under the table sit a status line (measuring, or the reason there are no results, in error ink) and the micro-benchmark caveat in small muted text.
+4. **Honesty.** A tie is said when the margins overlap, never "slower". The caveat names the runtime, the warm-up, and the setup run.
+5. **Actions.** Close, and Run again; Stop replaces Run again while measuring. Closing ends the benchmark and its runner.
+6. **Constraints.** No new tokens, no new icons, no chart: two to a handful of numbers read better as a table than as bars.

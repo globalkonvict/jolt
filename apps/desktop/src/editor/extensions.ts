@@ -16,7 +16,7 @@ import {
   syntaxHighlighting,
 } from '@codemirror/language';
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
-import { type Extension, RangeSet, StateEffect, StateField } from '@codemirror/state';
+import { EditorState, type Extension, RangeSet, StateEffect, StateField } from '@codemirror/state';
 import {
   Decoration,
   type DecorationSet,
@@ -176,6 +176,8 @@ export function editorExtensions(
     highlightActiveLineGutter(),
     highlightSpecialChars(),
     history(),
+    // Several selections at once (Mod-drag adds one), which benchmark mode compares.
+    EditorState.allowMultipleSelections.of(true),
     drawSelection(),
     indentOnInput(),
     bracketMatching(),

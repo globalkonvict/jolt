@@ -165,6 +165,14 @@ export function compareKey(tabId: string, runtimePath: string): string {
 }
 
 /**
+ * The backend key of a tab's benchmark run (ADR 0025), apart from its own run.
+ * @param tabId the tab
+ */
+export function benchKey(tabId: string): string {
+  return `${tabId}#bench`;
+}
+
+/**
  * The runtimes a comparing tab runs on, its own first; only its own when it is
  * not comparing. Compared runtimes that are no longer supported are left out.
  * @param runtimes what detection found, or null while scanning

@@ -7,6 +7,7 @@
 // Talks to: `ipc` (the backend), `runLoop.ts`, `run.ts`, `session.ts`, the stores.
 
 import type { Installed } from '@jolt/protocol/ipc';
+import { BENCH_MS_PER_CASE, type BenchCase, benchProgram } from '../bench/program';
 import type { EnvVars } from '../env/dotenv';
 import type { Ipc } from '../ipc';
 import { defaults, type SettingId, type Settings } from '../settings/registry';
@@ -15,6 +16,7 @@ import { createPackageActions, type PackageActions } from './packages';
 import { markStale, remap, type TabRun } from './run';
 import { createRunLoop } from './runLoop';
 import {
+  benchKey,
   CODE_EXTENSION,
   compareKey,
   freeName,
@@ -37,7 +39,8 @@ export type SheetKind =
   | 'saveSnippet'
   | 'env'
   | 'globalEnv'
-  | 'compare';
+  | 'compare'
+  | 'benchmark';
 
 /** An automatic package install waits this long after the code last changed. */
 export const AUTO_INSTALL_AFTER_MS = 2000;
@@ -107,6 +110,15 @@ export interface Controller {
   setRuntime(tabId: string, path: string): void;
   /** Runs the tab on these other runtimes too, side by side (ADR 0024); empty stops comparing. */
   setCompare(tabId: string, paths: string[]): void;
+  /**
+   * Times pieces of the tab's code against each other on its runtime (ADR 0025).
+   * Returns the line whose value holds the results.
+   */
+  benchmark(tabId: string, cases: readonly BenchCase[]): number;
+  /** Stops a tab's benchmark. */
+  stopBenchmark(tabId: string): void;
+  /** Stops a tab's benchmark, closes its runner and forgets its results. */
+  endBenchmark(tabId: string): void;
   /** Switches between live and manual mode; switching to live runs code edited since the last run. */
   setMode(mode: 'live' | 'manual'): void;
   /** Changes one setting. */
@@ -315,6 +327,19 @@ export function createController(
       }
       updateTab(tabId, (t) => ({ ...t, compare: next }));
       if (next.length > 0) loop.run(tabId);
+    },
+    benchmark(tabId, cases) {
+      const program = benchProgram(tab(tabId)?.code ?? '', cases);
+      const timeoutMs = settings.get()['run.timeoutMs'] + cases.length * BENCH_MS_PER_CASE;
+      loop.run(tabId, null, { key: benchKey(tabId), code: program.code, timeoutMs });
+      return program.line;
+    },
+    stopBenchmark(tabId) {
+      void ipc.stop(benchKey(tabId));
+    },
+    endBenchmark(tabId) {
+      void ipc.closeTab(benchKey(tabId));
+      dropRun(benchKey(tabId));
     },
     setMode(mode) {
       controller.setSetting('run.mode', mode);

@@ -130,6 +130,8 @@ const DEFINITIONS = {
     enabled: ({ tab }) => tab.compare.length > 0,
     run: ({ controller, tab }) => controller.setCompare(tab.id, []),
   },
+  // The sheet reads the editor's selections when it opens (ADR 0025).
+  'run.benchmark': { menu: 'run', run: ({ controller }) => controller.openSheet('benchmark') },
   'env.tab': {
     menu: 'run',
     keys: ['Mod-Shift-e'],
