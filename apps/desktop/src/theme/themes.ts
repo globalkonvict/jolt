@@ -13,6 +13,7 @@ import type { Settings } from '../settings/registry';
 import { createStore, type Store } from '../state/store';
 import { strings } from '../strings';
 import { applyTheme, followSystem, THEMES, type Theme } from './theme';
+import { convertVscodeTheme, isVscodeTheme, parseTolerantJson } from './vscode';
 
 /** A theme that can be chosen in settings. */
 export interface ThemeOption {
@@ -62,15 +63,21 @@ function colours(value: unknown): Record<string, string> | null {
  * Reads a user theme file and lays it over the built-in theme of its kind.
  * Returns the theme, or why it cannot be used.
  * @param text the file's text
+ * @param fileName the file's name, the fallback name of a VS Code theme
  */
-export function parseUserTheme(text: string): Theme | string {
+export function parseUserTheme(text: string, fileName?: string): Theme | string {
   let file: unknown;
   try {
-    file = JSON.parse(text);
+    file = parseTolerantJson(text);
   } catch {
     return strings.themes.notJson;
   }
-  const data = (typeof file === 'object' && file !== null ? file : {}) as Record<string, unknown>;
+  let data = (typeof file === 'object' && file !== null ? file : {}) as Record<string, unknown>;
+  if (isVscodeTheme(data)) {
+    const converted = convertVscodeTheme(data, fileName);
+    if (typeof converted === 'string') return converted;
+    data = { ...converted };
+  }
   if (typeof data.name !== 'string' || data.name.trim() === '') return strings.themes.noName;
   if (data.kind !== 'dark' && data.kind !== 'light') return strings.themes.badKind;
   const colors = colours(data.colors);
@@ -130,7 +137,7 @@ export function startThemes(ipc: Ipc, settings: Store<Settings>): Themes {
     const user: ThemeOption[] = [];
     const problems: ThemeProblem[] = [];
     for (const { file, text } of files) {
-      const parsed = parseUserTheme(text);
+      const parsed = parseUserTheme(text, file);
       if (typeof parsed === 'string') problems.push({ file, message: parsed });
       else user.push({ id: `user:${file}`, name: parsed.name, theme: parsed });
     }
