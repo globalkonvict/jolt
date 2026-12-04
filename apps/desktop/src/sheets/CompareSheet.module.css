@@ -29,6 +29,11 @@
   background: var(--color-active-line);
 }
 
+/* As in Settings: a ticked box is a selection, so plum, not the browser's blue. */
+.choice input {
+  accent-color: var(--color-accent);
+}
+
 .choice:has(input:disabled) {
   cursor: default;
 }
