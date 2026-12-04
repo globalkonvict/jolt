@@ -44,3 +44,101 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 5. **States and ranges.** Code from 1 to a few thousand lines; values from `1` to 10,000-item arrays (previews are capped by the harness); console from none to thousands of entries (render the latest and keep it scrollable). States: idle with no run yet; running (Stop enabled, status line says running); finished (duration in the status line); stopped by the user, by timeout, by output flood or by a crash (said plainly in the status line and the console); syntax error (shown at its line; previous results stay dimmed and marked outdated, never shown as current); no runtime found (inline message with what to do; full onboarding in M3); browser preview with no recording for the current code (said plainly).
 6. **Interaction and layout.** Editor about 60%, results about 40%, both on the code's line grid. The results column shows one line per source line: the latest value, a count when a loop produced several, and an error in red at its line. Clicking a value, or pressing Enter on it, opens it in the Inspector, an expandable tree that fetches more of a truncated value on demand. The console collapses to a one-line bar showing the latest entry and its line, and expands to a panel. Results of a new run replace the previous run's in one swap, so values never flicker while typing. Every control is a standard button, select or tab, reachable by keyboard with a visible plum focus ring.
 7. **Constraints and open decisions.** Tokens as custom properties; dark and light designed together and measured for WCAG 2.2 AA; bundled Atkinson Hyperlegible Mono and Next; Lucide icons (ISC) for the few icons needed; no layout shift when results arrive; WebKit and Chromium webviews. A builder must not invent: extra panes, new navigation, decorative motion.
+
+## Shape brief (M3 surfaces)
+
+`/impeccable shape` for the M3 surfaces (settings, packages panel, onboarding), plus the smaller surfaces that share their language: the tab strip, command palette and shortcuts reference, snippets, the environment editor, the project folder, and the missing-package prompt. It ran on 2026-12-04, before any of them was built. As in M2, nobody was interviewed: BUILD_BRIEF section 8.2 and the goal say to answer from Appendix C and decide. Everything here is an assumption on that basis, to be corrected in the M5 design pass.
+
+1. **Job and audience.** Operate mode throughout. The same developer as the main window, now doing the jobs around the code:
+   - opening a second tab;
+   - adding a package;
+   - pointing a tab at a project;
+   - setting an API key;
+   - changing the font size;
+   - installing a runtime the first time.
+
+   Each is visited for seconds, then they go back to code. Success is getting back to the editor without having read more than one line of instructions.
+2. **Outcome and proof.** Product truths these surfaces show and no neighbour claims:
+   - settings are a readable file, so the settings page shows each setting's key in the mono, as a manual lists an option's flag;
+   - packages install into Jolt's own folder with the user's own npm or Bun, never globally, with install scripts off;
+   - the Node.js Jolt installs comes from nodejs.org, is checked against its published SHA-256, and goes into Jolt's own folder with no admin rights and no `PATH` change.
+
+   Each surface states its truth in one plain sentence, at the place it matters.
+3. **Selected direction.** The established world, unchanged: margin notes on a technical listing, the troff-era report, plum spot ink, the 24px line. Each new surface borrows one part of the printed manual it belongs to:
+   - **Settings** is a manual's OPTIONS section, not a form:
+     - a section index on the left, like a report's contents;
+     - on the right, each setting is a row on the grid, with its label in the sans, its key (`editor.fontSize`) in muted mono under it, its help in body-small, and the control at the right edge;
+     - section heads are bold tracked capitals;
+     - no boxes, no cards, no field borders heavier than a hairline;
+     - changes apply at once, and a closing line names the settings.json path.
+   - **Onboarding** is a report's title page: the product name, one sentence on what is missing, then a numbered procedure with three steps (install Node.js for Jolt only; install one yourself; scan again). It is the only screen without Run, so its install button may take the solid fill; one solid control per screen still holds.
+   - **Floating sheets** share one frame: the palette, the shortcuts reference, snippets and the environment editor. A sheet is the raised ground with a hairline, anchored under the strip and never shadowed (the Paper Rule). Escape closes it and focus returns to where it was. There is one sheet primitive, not four designs.
+   - **The packages panel** is a third bottom-panel tab beside Console and Inspector:
+     - an add line at the top;
+     - one 24px row per package: name in the mono, the range asked for, the installed version in tabular figures, then Update and Remove as quiet text buttons;
+     - a footnote naming the folder and the package manager, and saying that install scripts are off.
+
+   Focal moments:
+   - **Settings:** typing in its search narrows the rows in place.
+   - **Onboarding:** the install's progress line counts megabytes in tabular figures and ticks off checking, downloading, verifying and unpacking like a procedure.
+4. **Scope and boundaries.** Production-ready and keyboard-complete:
+   - **Tab strip:** tabs, new tab, close, inline rename, overflow by scrolling.
+   - **Command palette** with every command, and the **shortcuts reference** generated from the same registry.
+   - **Settings page** for every registry entry, including the theme list with user themes and the themes-folder path.
+   - **Packages panel.**
+   - **Missing-package prompt:** in the console bar and at the top of the console, in amber, with an Install button. With auto-install on, it says what it is installing instead.
+   - **Snippets sheet:** search, a preview, insert, open in a new tab, save the current tab, import, export, delete.
+   - **Environment sheet:** per tab, written as `.env` text, with a `.env` file row and a list of the global names it inherits. Global variables have their own sheet, reached from settings and the palette.
+   - **Project folder:** shown in the status line as the folder's base name, with the full path in its title. Opened with "Open folder…" (Cmd/Ctrl+O).
+   - **Onboarding:** its states, progress, cancel, error and retry.
+
+   Anti-goals:
+   - a settings form of stacked boxed inputs;
+   - modal confirmations for reversible actions (Remove asks nothing, because a package can be installed again);
+   - a sidebar;
+   - a file tree;
+   - a welcome tour;
+   - icons as decoration;
+   - a second floating style.
+5. **States and ranges.**
+   - **Tabs:** 1 to 30, with names from `a.ts` to 60 characters, cut with an ellipsis and full in the title.
+   - **Settings:** 26 today and growing, in 7 sections. Search matching nothing says so.
+   - **Packages:** none (an empty line saying how to add one), up to about 100. Busy states read "Installing zod…" and "Removing lodash…". A failure shows the package manager's last lines in the mono, in error tone. No package manager is explained in one line.
+   - **Onboarding:**
+     - nothing found;
+     - only too-old runtimes found, listed with the minimum each needs;
+     - scanning;
+     - installing, through checking, downloading, verifying and unpacking, with cancel;
+     - cancelled, which says nothing was kept;
+     - failed, which shows the message and Try again;
+     - done, which goes straight to the editor with the welcome tab.
+   - **Snippets:** none (says where the folder is) up to a few hundred.
+   - **Environment:** empty up to about 50 variables. Lines it cannot read are marked at their line.
+   - **The browser preview** shows all of these from stand-ins. `?runtimes=none` opens onboarding.
+6. **Interaction and layout.**
+   - **Settings** replaces the workspace (editor and results) and keeps the strip and status line. It opens with Cmd/Ctrl+, the palette or the menu, and closes with Escape or the strip's back control.
+   - **Sheets** open under the strip, about 640px wide, at most 60% of the window high, and their lists scroll.
+   - **The palette** opens with Cmd/Ctrl+Shift+P or Cmd/Ctrl+K. It filters by words and initials. Up and Down move, Enter runs. Each row shows the title, then its section muted, then the shortcut at the right in the mono.
+   - **Tabs** form a WAI-ARIA tablist in the strip:
+     - the selected tab borrows the mode switch's selected style (strip-hover fill, strip-ink underline, bold);
+     - the close button shows on the active tab and on hover or focus;
+     - double-click or F2 renames in place;
+     - Cmd/Ctrl+T opens a tab, Cmd/Ctrl+W closes one, Ctrl+Tab and Ctrl+Shift+Tab cycle, and Cmd/Ctrl+1 to 9 jump.
+   - **The packages panel's** add line takes `name` or `name@version`, and several separated by spaces. Enter installs.
+   - **Onboarding** replaces the workspace. The strip shows the product and no Run. The procedure's steps are a numbered list, and each step has one action.
+   - **Motion:** none beyond the existing quick colour change. Sheets appear at once and respect reduced motion.
+7. **Constraints and open decisions.** These are fixed:
+   - The tokens and type stay as they are. New colour pairs go into the contrast test in both themes.
+   - Lucide icons at one stroke weight, only where a word will not fit: close ×, new tab +, back.
+   - Every string goes in `strings.ts`.
+   - Every surface is keyboard-complete and named for screen readers.
+   - Sheets are dialogs with a focus trap and return focus when closed.
+   - The settings page and the shortcuts reference are generated from their registries.
+   - External links (runtime install instructions) open through a Rust command that accepts only the listed URLs.
+
+   A builder must not invent:
+   - a second floating style;
+   - new colours;
+   - decorative empty-state art;
+   - a confirmation dialog;
+   - a sidebar.
