@@ -79,6 +79,8 @@ pub enum Event {
         run_id: u32,
     },
     /// A reported value: a top-level expression, a magic-comment line or a logpoint.
+    /// A later value with the same `line`, `column` and `iteration` replaces an
+    /// earlier one: a reported promise is sent as pending, then again when it settles.
     #[serde(rename_all = "camelCase")]
     Value {
         /// The run.
@@ -124,7 +126,8 @@ pub enum Event {
         /// One more level of the value.
         value: Preview,
     },
-    /// The module finished evaluating (including top-level `await` and reported promises).
+    /// The module finished evaluating, including top-level `await`. Settled
+    /// promises, timers and late console output can still send events after it.
     #[serde(rename_all = "camelCase")]
     Finished {
         /// The run.
