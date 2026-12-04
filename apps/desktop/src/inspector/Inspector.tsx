@@ -75,6 +75,17 @@ export function Inspector() {
         {subject.kind === 'one' && <span className={styles.source}>{subject.source}</span>}
         {values.length > 1 && (
           <div className={styles.stepper}>
+            {/* Value history (ADR 0025): drag or use the arrow keys to scrub through every recorded value. */}
+            <input
+              type="range"
+              className={styles.scrubber}
+              min={1}
+              max={values.length}
+              value={index + 1}
+              aria-label={strings.inspector.scrub}
+              aria-valuetext={strings.inspector.iteration(index + 1, values.length)}
+              onChange={(event) => setPicked(Number(event.target.value) - 1)}
+            />
             <button
               type="button"
               className={styles.step}

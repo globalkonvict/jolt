@@ -1,7 +1,7 @@
 // App.test.tsx: the main window, driven by keyboard on a hand-driven backend.
 
 import type { Preview } from '@jolt/protocol';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
@@ -90,6 +90,11 @@ describe('App', () => {
     expect(screen.getByText(strings.inspector.iteration(2, 2))).toBeTruthy();
     await user.click(screen.getByRole('button', { name: strings.inspector.previous }));
     expect(screen.getByText(strings.inspector.iteration(1, 2))).toBeTruthy();
+    // The value-history scrubber follows the same position and moves it too.
+    const scrubber = screen.getByRole('slider', { name: strings.inspector.scrub });
+    expect(scrubber.getAttribute('aria-valuetext')).toBe(strings.inspector.iteration(1, 2));
+    fireEvent.change(scrubber, { target: { value: '2' } });
+    expect(screen.getByText(strings.inspector.iteration(2, 2))).toBeTruthy();
   });
 
   it('shows the console with line links, and switches panels with the arrow keys', async () => {

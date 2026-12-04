@@ -74,6 +74,8 @@ export const strings = {
     tree: (line: number) => `Value from line ${line}`,
     /** Which of a loop line's values the inspector shows. */
     iteration: (n: number, total: number) => `Value ${n} of ${total}`,
+    /** The value-history scrubber's accessible name (ADR 0025). */
+    scrub: 'Value history',
     /** The inspector's label: which line it shows. */
     heading: (line: number) => `Line ${line}`,
     /** What wrote the inspected value, for console output. */

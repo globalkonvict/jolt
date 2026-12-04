@@ -52,6 +52,14 @@
   cursor: pointer;
 }
 
+.scrubber {
+  width: clamp(80px, 14vw, 200px);
+  height: 24px;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
 .step:disabled {
   opacity: 0.4;
   cursor: default;
