@@ -1,4 +1,4 @@
 #!/bin/sh
 # Rejects commit messages that are not Conventional Commits (BUILD_BRIEF 9.4).
-# Installed by `pnpm install`, which sets git's core.hooksPath to .githooks.
+# Installed by `pnpm install` (scripts/install-hooks.mjs sets core.hooksPath).
 exec node "$(git rev-parse --show-toplevel)/scripts/lint-commits.mjs" "$1"

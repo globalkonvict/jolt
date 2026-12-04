@@ -9,7 +9,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "prepare": "git config core.hooksPath .githooks",
+    "prepare": "node scripts/install-hooks.mjs",
     "verify": "node scripts/verify.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test scripts/test/",
