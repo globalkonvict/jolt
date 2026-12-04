@@ -4,7 +4,7 @@ The [CI workflow](../../.github/workflows/ci.yml) runs on every push to `main` a
 
 ## Jobs
 
-- **`verify`**: Runs `pnpm verify` on `ubuntu-latest`, `macos-latest`, and `windows-latest` (`fail-fast: false`). It installs the pinned Rust, Node, pnpm, Deno, and Bun toolchains, plus `cargo-deny`, `cargo-llvm-cov`, and `actionlint`.
+- **`verify`**: Runs `pnpm verify` on `ubuntu-latest`, `macos-latest`, and `windows-latest` (`fail-fast: false`). It installs the pinned Rust (`rustup toolchain install` reads `rust-toolchain.toml`), Node, pnpm, Deno, and Bun toolchains, plus `cargo-deny`, `cargo-llvm-cov`, and `actionlint`.
 - **`advisories`**: Runs `cargo deny check advisories` on `ubuntu-latest`. This is a separate job because it downloads the RustSec advisory database, whereas `pnpm verify` stays offline-friendly.
 
 ## Failure logs

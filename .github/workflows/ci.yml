@@ -37,7 +37,7 @@ jobs:
           cache: pnpm
 
       - name: Install Rust toolchain
-        run: rustup show
+        run: rustup toolchain install
 
       - name: Rust cache
         uses: Swatinem/rust-cache@v2
@@ -84,7 +84,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install Rust toolchain
-        run: rustup show
+        run: rustup toolchain install
 
       - name: Install cargo-deny
         uses: taiki-e/install-action@v2

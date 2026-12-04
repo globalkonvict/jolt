@@ -23,13 +23,13 @@ product.json           product name, identifier and URLs (rename = edit this fil
 
 ## Commands
 
-| Task | Command |
-|---|---|
-| Install everything | `pnpm install` |
-| Check everything | `pnpm verify` (prints a table and `VERIFY: PASS` or `VERIFY: FAIL`) |
-| Release-level checks | `pnpm verify --full` |
-| Format | `pnpm format` |
-| Rust only | `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings` |
+| Task                 | Command                                                                           |
+| -------------------- | --------------------------------------------------------------------------------- |
+| Install everything   | `pnpm install`                                                                    |
+| Check everything     | `pnpm verify` (prints a table and `VERIFY: PASS` or `VERIFY: FAIL`)               |
+| Release-level checks | `pnpm verify --full`                                                              |
+| Format               | `pnpm format`                                                                     |
+| Rust only            | `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings` |
 
 Every check writes its full log to `target/verify/<check>.log`.
 
