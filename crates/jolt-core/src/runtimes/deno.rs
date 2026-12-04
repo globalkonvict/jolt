@@ -204,7 +204,11 @@ mod tests {
         assert!(args.get_args().any(|a| a == "--allow-read"));
         assert!(args.get_args().any(|a| a == "--allow-env"));
         assert!(!args.get_args().any(|a| a == "--allow-ffi"));
-        assert!(!args.get_args().any(|a| a.to_string_lossy().contains("deny-import")));
+        assert!(
+            !args
+                .get_args()
+                .any(|a| a.to_string_lossy().contains("deny-import"))
+        );
         // Without the import permission, Deno's default hosts are refused too.
         let no_import = Grant {
             permissions: Permissions {
