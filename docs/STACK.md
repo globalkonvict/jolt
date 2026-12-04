@@ -53,6 +53,29 @@ Resolved versions, checked on the build machine. The brief says to verify fast-m
 | `ts-rs`                | 12.0.1   | Generates `packages/protocol` from the Rust types (ADR 0015)        |
 | `criterion` (dev only) | 0.8.2    | Transform benchmark (`cargo bench -p jolt-transform`)               |
 
+### Desktop app (milestone M2)
+
+Rust, in `apps/desktop/src-tauri`:
+
+| Crate         | Version | Purpose                                    |
+| ------------- | ------- | ------------------------------------------ |
+| `tauri`       | 2.13.0  | Window, webview and IPC                    |
+| `tauri-build` | 2.8.0   | Build script that embeds `tauri.conf.json` |
+
+npm, shipped in the app (`apps/desktop/package.json`):
+
+| Package                                              | Version | Purpose                           |
+| ---------------------------------------------------- | ------- | --------------------------------- |
+| `react`, `react-dom`                                 | 19.3.1  | UI                                |
+| `@codemirror/*`, `@lezer/highlight`                  | 6.x     | Editor (view 6.44.2, state 6.7.6) |
+| `@tauri-apps/api`                                    | 2.13.0  | IPC from the window               |
+| `lucide-react`                                       | 1.87.0  | Icons (ISC)                       |
+| `@fontsource/atkinson-hyperlegible-mono` and `-next` | 5.3.0   | Bundled fonts, OFL-1.1 (ADR 0018) |
+
+npm, development only: `vite` 8.4.1, `@vitejs/plugin-react` 6.3.1, `vitest` 5.1.2 with `@vitest/coverage-v8`, `jsdom` 31.0.1, `@testing-library/react` 16.3.3 and `user-event` 14.6.14, `@playwright/test` 1.65.2 (browsers chromium 1255 and webkit 2388, matching the installed ones), `@axe-core/playwright` 4.14.1 (MPL-2.0), `@tauri-apps/cli` 2.13.0.
+
+Linux builds need the WebKitGTK packages from <https://tauri.app/start/prerequisites/>; CI installs them (`.github/workflows/ci.yml`).
+
 ### Versions checked for upcoming milestones (2026-12-04, crates.io and npm)
 
 | Package                    | Latest  | Planned use                       |
