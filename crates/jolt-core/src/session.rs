@@ -439,6 +439,7 @@ mod tests {
     fn fake_node() -> Installed {
         Installed {
             id: "node",
+            name: "Node.js",
             version: Version::new(22, 12, 0),
             path: "/bin/node".into(),
             found_by: "PATH".into(),

@@ -9,6 +9,10 @@ export type Installed = {
  */
 id: string, 
 /**
+ * Name shown to people: `Node.js`, `Bun`, `Deno`.
+ */
+name: string, 
+/**
  * The version the executable reported.
  */
 version: Version, 
