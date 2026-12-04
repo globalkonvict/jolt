@@ -1,0 +1,23 @@
+# Build output
+target/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Dependencies
+node_modules/
+
+# Local AI worker logs and scratch (section 13.5)
+.ai-logs/
+
+# OS and editor noise
+.DS_Store
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local environment files never leave the machine
+.env
+.env.*
+!.env.example
