@@ -352,6 +352,9 @@ impl Pump {
             let event = match self.runner.next(Instant::now() + POLL) {
                 Ok(Next::Event(event)) => event,
                 Ok(Next::Exited { .. }) => break,
+                // shortcut: the timeout ends at `finished` (ADR 0016), so a timer that spins
+                // after it runs until the next run, a live edit or closing the tab; upgrade
+                // with a harness heartbeat after `finished` (docs/ROADMAP.md).
                 Ok(Next::Deadline) if !finished && !stopped && Instant::now() >= deadline => {
                     stopped = true;
                     let limit_ms = u32::try_from(self.timeout.as_millis()).unwrap_or(u32::MAX);

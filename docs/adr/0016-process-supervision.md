@@ -42,6 +42,7 @@ Supervision rules (`crates/jolt-core/src/supervisor.rs`):
 - Good, because Jolt stays responsive whatever the user's code does.
 - Bad, because two dependencies (`process-wrap`, and `ctrlc` in the CLI only) and their platform crates (`nix`, `windows-sys`) are added to the build.
 - Bad, because of the parent-death limit in rule 6. Recorded in `docs/HANDOFF.md`.
+- Bad, because the timeout ends at `finished`. A timer that spins after the run finished (`setTimeout(() => { while (true) {} })`) is not stopped by it. The next run, an edit in live mode, or closing the tab ends it. Recorded in `docs/ROADMAP.md` (found by the M2 Ponytail review).
 
 ### Confirmation
 

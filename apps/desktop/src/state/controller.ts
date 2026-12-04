@@ -93,7 +93,7 @@ export interface Controller {
   expand(tabId: string, handle: number): void;
   /** Picks a tab's runtime and runs it again. */
   setRuntime(tabId: string, runtimeId: string): void;
-  /** Switches between live and manual mode. */
+  /** Switches between live and manual mode; switching to live runs code edited since the last run. */
   setMode(mode: AppState['mode']): void;
   /** Adds or removes a logpoint and runs again in live mode. */
   toggleLogpoint(tabId: string, line: number): void;
@@ -251,6 +251,9 @@ export function createController(
     },
     setMode(mode) {
       app.update((s) => ({ ...s, mode }));
+      // Results from before a manual-mode edit must not sit on screen in live mode.
+      const active = app.get().activeId;
+      if (mode === 'live' && runs.get()[active]?.stale) run(active);
     },
     toggleLogpoint(tabId, line) {
       updateTab(tabId, (t) => ({

@@ -238,7 +238,8 @@ export function lineText(run: RunData, line: number): string | null {
 }
 
 /**
- * True while a run is going: requested, started, or finished with timers still reporting.
+ * True while a run is going: requested, or started and not yet finished or stopped.
+ * A finished run's runner stays alive for timers and expand (ADR 0013), but that does not count.
  * @param tab the tab's runs
  */
 export function isRunning(tab: TabRun): boolean {

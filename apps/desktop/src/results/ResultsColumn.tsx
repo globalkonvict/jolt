@@ -97,7 +97,6 @@ export function ResultsColumn({ tab, view, geometry }: ResultsColumnProps) {
       className={styles.column}
       aria-label={strings.results.label}
       aria-description={outdated ? strings.results.outdated : undefined}
-      data-outdated={outdated || undefined}
       onWheel={(event) => view?.scrollDOM.scrollBy({ top: event.deltaY, left: event.deltaX })}
     >
       <ul ref={inner} className={styles.inner} style={{ height: view ? view.contentHeight : 0 }}>

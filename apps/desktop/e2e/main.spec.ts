@@ -146,7 +146,7 @@ test('code with no recording is said plainly and old results dim', async ({ page
   await page.keyboard.press('End');
   await page.keyboard.type(' 1');
   await expect(page.getByRole('status')).toHaveText(/no recording/);
-  await expect(results(page)).toHaveAttribute('data-outdated', 'true');
+  await expect(results(page).locator('li[data-outdated]').first()).toBeVisible();
 });
 
 test('Stop is only enabled while a run is going, and live and manual switch', async ({ page }) => {

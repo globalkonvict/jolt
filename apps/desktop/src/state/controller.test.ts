@@ -77,6 +77,20 @@ describe('controller', () => {
     expect(ipc.runs).toHaveLength(3);
   });
 
+  it('runs outdated code at once when switching back to live mode', async () => {
+    const { controller, ipc } = await ready();
+    ipc.runs[0].emit(finished(ipc.runs[0].runId));
+    await settle();
+    controller.setMode('manual');
+    controller.setMode('live');
+    expect(ipc.runs).toHaveLength(1); // nothing changed, so nothing to run
+    controller.setMode('manual');
+    controller.edit('t1', '3');
+    controller.setMode('live');
+    expect(ipc.runs).toHaveLength(2);
+    expect(ipc.runs[1].spec.code).toBe('3');
+  });
+
   it('never shows a late result from an older run', async () => {
     const { controller, ipc } = await ready();
     controller.run('t1');

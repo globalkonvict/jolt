@@ -159,9 +159,10 @@ describe('App', () => {
         },
       }));
     });
-    expect(screen.getByRole('region', { name: strings.results.label }).dataset.outdated).toBe(
-      'true',
-    );
+    // The old run's row is outdated; the syntax error is current.
+    const row = (line: number) => document.querySelector(`[data-line="${line}"]`)?.parentElement;
+    expect(row(2)?.dataset.outdated).toBe('true');
+    expect(row(1)?.dataset.outdated).toBeUndefined();
     expect(screen.getByRole('status').textContent).toBe(strings.status.syntaxError);
   });
 });
