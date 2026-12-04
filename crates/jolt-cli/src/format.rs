@@ -131,7 +131,11 @@ fn inner(value: &Preview) -> String {
             status_text,
             url,
             ..
-        } => format!("Response {{ {status} {status_text} {url} }}").replace("  ", " "),
+        } => {
+            let parts = [status.to_string(), status_text.clone(), url.clone()];
+            let shown: Vec<_> = parts.into_iter().filter(|p| !p.is_empty()).collect();
+            format!("Response {{ {} }}", shown.join(" "))
+        }
     }
 }
 
@@ -236,6 +240,12 @@ mod tests {
             inner(&response("")),
             "Response { 200 https://example.com/ }"
         );
+        // `new Response('x')` has neither status text nor URL.
+        let bare = Preview::Response {
+            url: String::new(),
+            ..response("")
+        };
+        assert_eq!(inner(&bare), "Response { 200 }");
     }
 
     #[test]

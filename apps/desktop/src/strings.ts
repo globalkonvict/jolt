@@ -168,8 +168,6 @@ export const strings = {
     /** The compare bar while a runtime is still running. */
     waiting: 'Running…',
     stop: 'Stop comparing',
-    /** One runtime's column head. */
-    head: (name: string, version: string) => `${name} ${version}`,
     /** The tab's own result row's accessible name while comparing. */
     rowLabel: (line: number, cells: string[], differs: boolean) =>
       `Line ${line}: ${cells.join('; ')}${differs ? '. The runtimes differ' : ''}`,
@@ -190,7 +188,6 @@ export const strings = {
     /** What the sheet says under the table, in muted ink. */
     caveat: (runtime: string) =>
       `A micro-benchmark: each selection runs on its own in a loop in ${runtime}, after a warm-up. The tab’s code runs once first as setup, selections included. Numbers vary between runs and machines; differences inside the ± margin are noise.`,
-    start: 'Run benchmark',
     again: 'Run again',
     stop: 'Stop',
     close: 'Close',

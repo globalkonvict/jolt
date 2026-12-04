@@ -12,7 +12,7 @@ import { DENO_PERMISSIONS, type Settings } from '../settings/registry';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
 import type { TabRun } from '../state/run';
-import { comparedRuntimes, runtimeOf } from '../state/session';
+import { comparedRuntimes, runtimeName, runtimeOf } from '../state/session';
 import { useStore } from '../state/store';
 import { MOD_KEY, strings } from '../strings';
 import styles from './StatusLine.module.css';
@@ -92,9 +92,7 @@ export function StatusLine({ tab }: StatusLineProps) {
         </span>
       )}
       {runtime && (
-        <span className={styles.item}>
-          {runtime.name} {runtime.version.major}.{runtime.version.minor}.{runtime.version.patch}
-        </span>
+        <span className={styles.item}>{runtimeName(runtime)}</span>
       )}
       {off.length > 0 && (
         <span className={styles.item}>
