@@ -6,6 +6,7 @@
 //! and the file system. Used by `jolt-cli` and the Tauri shell.
 #![deny(missing_docs)]
 
+pub mod format;
 pub mod harness;
 pub mod product;
 pub mod protocol;
