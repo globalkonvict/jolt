@@ -8,7 +8,7 @@
 
 import type { EditorView } from '@codemirror/view';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { type KeyboardEvent, useRef } from 'react';
+import { type KeyboardEvent, memo, useRef } from 'react';
 import { ConsolePanel, goToLine } from '../console/ConsolePanel';
 import { describeEntry, type Tone } from '../console/entry';
 import { Inspector } from '../inspector/Inspector';
@@ -47,8 +47,12 @@ function latestOf(
   return { line: entry.line, ...describeEntry(entry, run), outdated: tabRun?.stale ?? false };
 }
 
-/** The bottom panel. */
-export function BottomPanel({ tab, view }: BottomPanelProps) {
+/**
+ * The bottom panel. Memoised: the window re-renders whenever the editor's line
+ * geometry changes (scrolling renders new lines), and a long console must not
+ * be formatted again each time.
+ */
+export const BottomPanel = memo(function BottomPanel({ tab, view }: BottomPanelProps) {
   const controller = useController();
   const panel = useStore(controller.app, (s) => s.panel);
   const open = useStore(controller.app, (s) => s.panelOpen);
@@ -134,4 +138,4 @@ export function BottomPanel({ tab, view }: BottomPanelProps) {
       )}
     </section>
   );
-}
+});

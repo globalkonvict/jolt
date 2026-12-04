@@ -163,3 +163,20 @@ test('Stop is only enabled while a run is going, and live and manual switch', as
   await expect(page.getByRole('status')).toHaveText(/Edited since the last run/);
   await expect(results(page).locator('li[data-outdated]').first()).toBeVisible();
 });
+
+test('targets stacked line by line are at least 24px tall (WCAG 2.5.8)', async ({ page }) => {
+  await open(page, 'inspect');
+  await results(page).locator('[data-line="9"]').click();
+  const heights = await page
+    .locator('[data-line], [role="treeitem"], .cm-logpoints .cm-gutterElement')
+    .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().height).filter((h) => h > 0));
+  expect(heights.length).toBeGreaterThan(10);
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(24);
+});
+
+test('headings start at one top-level heading naming the window', async ({ page }) => {
+  await open(page, 'inspect');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/: scratch\.ts$/);
+  await results(page).locator('[data-line="9"]').click();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Line 9');
+});

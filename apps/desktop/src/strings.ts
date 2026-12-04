@@ -18,6 +18,8 @@ export const strings = {
     run: 'Run',
     /** Run button tooltip, with the platform modifier key. */
     runShortcut: (mod: string) => `Run (${mod}+Enter)`,
+    /** The window's hidden top-level heading. */
+    heading: (title: string) => `${PRODUCT_NAME}: ${title}`,
     stop: 'Stop',
     /** Stop button tooltip, with the platform modifier key. */
     stopShortcut: (mod: string) => `Stop (${mod}+.)`,

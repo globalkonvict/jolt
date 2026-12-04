@@ -17,7 +17,9 @@
 
   /* The code grid: results share this line height, so they sit on their line's baseline. */
   --code-size: 14px;
-  --code-line: 22px;
+  /* 24px: results, tree rows and logpoint dots stack line by line, so each line must be a
+   * full WCAG 2.2 target (SC 2.5.8). Also the brief's "generous line height". */
+  --code-line: 24px;
 
   --ui-size: 13px;
   --ui-small: 12px;

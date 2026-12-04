@@ -31,6 +31,8 @@ export function TopStrip({ tab }: TopStripProps) {
 
   return (
     <header className={styles.strip}>
+      {/* The window's one top-level heading, for screen readers that move by heading. */}
+      <h1 className="visually-hidden">{strings.strip.heading(tab.title)}</h1>
       <div className={styles.tabs}>
         <span className={styles.tab} aria-current="page">
           {tab.title}
