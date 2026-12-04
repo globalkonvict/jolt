@@ -5,8 +5,8 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 ## Current state
 
 - **Run scope:** this run covers milestones M2, M3 and M4, in order (ADR 0017). Earlier run: M0 and M1 (ADR 0002). M5 and later are not started.
-- **Active milestone:** M2, on branch `milestone/m2`.
-- **Next action:** Impeccable critique and audit of the main window, fix the findings, then the Ponytail review of the M2 diff and the gate.
+- **Active milestone:** M3, on branch `milestone/m3` (M2 is done and merged).
+- **Next action:** M3: tabs and session restore first, then the rest of the M3 checklist; run Impeccable shape before onboarding, settings and the packages panel.
 
 ## Milestones
 
@@ -14,7 +14,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | ---------------------------------- | ----------- | ----------- |
 | M0 — Foundations                   | done        | `831cf12`   |
 | M1 — Engine without UI             | done        | `0aeff2a`   |
-| M2 — App shell and live loop       | in progress |             |
+| M2 — App shell and live loop       | done        | `1c26a69`   |
 | M3 — Everyday features             | not started |             |
 | M4 — Differentiators               | not started |             |
 | M5 — Design and accessibility pass | not started |             |
@@ -68,9 +68,15 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 - [x] Runtime picker with name and version; switching re-runs
 - [x] Browser-preview mode (`pnpm dev:web`) backed by recorded fixtures
 - [x] Frontend tests (Vitest), web end-to-end tests (Playwright) with accessibility checks, wired into `pnpm verify`
-- [ ] Impeccable critique and audit of the main window, findings fixed
-- [ ] Ponytail review of the M2 diff, findings acted on
-- [ ] Gate: `pnpm verify` PASS after the last M2 commit, merged to `main`
+- [x] Impeccable critique and audit of the main window, findings fixed
+  - Critique: 24/40, P0 to P2 all fixed (T-005, T-006).
+  - Audit: 16/20, all fixed except text scaling, which is deferred to the M3 editor font setting.
+  - Then polish, and `DESIGN.md` plus `.impeccable/design.json` recorded from the build.
+- [x] Ponytail review of the M2 diff, findings acted on
+  - 3 findings: 2 fixed with tests.
+  - 1 recorded as a shortcut in ADR 0016 and the ROADMAP.
+  - The Impeccable passes also found and fixed a real-path stack-mapping bug in `jolt-core`.
+- [x] Gate: `pnpm verify` PASS after the last M2 commit, merged to `main` (last M2 work commit `1c26a69`)
 
 ## Decisions and assumptions
 
