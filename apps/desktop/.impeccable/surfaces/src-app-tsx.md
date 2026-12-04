@@ -154,3 +154,143 @@ Critique 24/40 (dual-agent, T-011 and T-012) and audit 16/20; every P0 to P2 fin
 - Settings search also finds the rows that act (theme files, global variables, detected runtimes) and other words for a setting (dark finds Theme); the first Escape clears the search.
 - Page titles use one title step (20px, bold), recorded in DESIGN.md.
 - Left for M5: an overflow marker on the tab strip, a current-section marker in the settings index, Run staying live while Settings shows, and the missing-package prompt on the import line itself.
+
+## Shape brief (M4 surfaces)
+
+`/impeccable shape` for the M4 surfaces, run on 2026-12-04 before any was built:
+
+- runtime compare;
+- the output viewers (table, JSON, response) in the inspector;
+- `console.table` and console groups;
+- the Deno permission switches.
+
+As before, nobody was interviewed. The answers come from Appendix C, ADR 0024 and the M2 and M3 briefs, and are assumptions for the M5 design pass.
+
+1. **Job and audience.** Operate mode. The same developer, now asking questions the plain listing cannot answer:
+   - "does this behave the same on Bun?";
+   - "what is in this array of rows?";
+   - "what did that endpoint send back?";
+   - "why did Deno refuse that?".
+
+   Each answer is read in seconds, beside the code that asked.
+2. **Outcome and proof.**
+   - Compare: the lines where the runtimes disagree are found without reading the ones where they agree.
+   - Viewers: a structured value reads in its own shape (rows as a table, a response as status, headers and body) without leaving the inspector.
+   - Product truth: the response body is shown without taking it from the code (ADR 0024); the panel can say so.
+3. **Selected direction.** The established world, unchanged: a technical listing with margin notes, plum spot ink, the 24px line, hairlines and tone, no shadows.
+   - **Compare is a side-by-side listing, the way a report prints parallel columns.**
+     - A compare bar of one line height sits above both editor and results, like a table head:
+       - on the editor side, "COMPARE" in label caps, the number of lines that differ, and a Stop comparing button;
+       - over the results, one label-caps head per runtime (name and version), aligned to its column.
+     - Editor and results move down together, so the Shared Baseline Rule holds.
+     - The results column splits into two or three equal columns with hairline rules between.
+     - A line where the runtimes agree is printed once per column in muted ink. A line where they disagree gets the warning ground across all columns, and its values in full ink, so the eye lands only on differences. The tab's own runtime is the first column; its rows stay the focusable result rows of M2, and their accessible names carry every runtime's value and the word "differs".
+     - Focal moment: switching compare on, the lines that differ light up and the bar counts them.
+   - **Viewers are views of one value, chosen in the inspector head.**
+     - When more than the tree applies, a row of label-caps tabs sits in the inspector head after "LINE 9": TABLE · JSON · RESPONSE · TREE.
+     - The most specific viewer opens first, and the choice holds while the same line is inspected.
+     - The table is a listing like the packages panel: label-caps column heads, 24px rows, cells in the mono, a muted index column, hairlines between rows, sideways scroll for wide rows.
+     - JSON is the same value tree as everywhere, built from the parsed text: not a second tree design.
+     - The response reads like a report:
+       - the status in bold mono (2xx in ink, 4xx and 5xx in error tone, 3xx muted), then the URL in muted mono;
+       - a HEADERS section head over a two-column list (names muted);
+       - a BODY section head, then the body as a JSON tree when it is JSON, or wrapped mono text otherwise;
+       - one muted sentence for a body still reading, cut short, binary, or read by the code first.
+   - **Console methods print as a terminal would, set as a listing.**
+     - `console.table` prints the same table component inline in the console.
+     - A group is a header row with the tree's disclosure chevron, its entries indented one step per level with a hairline guide. `groupCollapsed` starts closed.
+     - `count`, `time` and `assert` already print as lines: assert in error tone, a missing timer as a warning.
+   - **Deno switches are settings rows** in Runtimes, generated from the registry like every setting. The status line adds "Limited permissions" after the runtime when a Deno tab has any switch off. Its title names what is off, and a click opens Settings on those rows.
+4. **Scope and boundaries.**
+   - **Compare:**
+     - "Compare runtimes…" in the palette and the Run menu opens a sheet. It lists the supported runtimes as checkboxes; the tab's own is checked and fixed, and at most two more can be added.
+     - "Stop comparing" is in the palette, the menu and the compare bar.
+     - Compare is saved with the tab, and Stop stops every runtime.
+   - **Viewers:**
+     - table for arrays of objects or arrays;
+     - JSON for strings holding a JSON object or array, and for JSON bodies;
+     - response for `fetch` responses;
+     - the tree for everything, always last.
+     - The viewer registry is the section 7 extension point, with its one-page guide written in M6.
+   - **Console:** tables and groups as above; tables in the console honour `console.table`'s column list.
+   - **Anti-goals:**
+     - a diff viewer with plus and minus lines;
+     - charts;
+     - a separate response window;
+     - colour-coded runtimes, since a runtime is not a category;
+     - shadows or cards around tables;
+     - a per-tab permission popover.
+5. **States and ranges.**
+   - **Compare:**
+     - two or three runtimes, from 1 to a few thousand lines;
+     - a runtime still running shows its column as the M2 pending state;
+     - a runtime that fails to start shows the reason in its column head's title and in the status line;
+     - all lines equal says "No differences";
+     - a removed runtime ends the comparison with a notice.
+   - **Table:**
+     - 1 to 100 rows (the preview cap), with "n more rows not shown";
+     - 1 to about 30 columns, from the union of keys in first-seen order;
+     - missing cells are empty;
+     - a cell holding a nested object prints its one-line preview.
+   - **JSON:** up to the 10,000-character string preview; text that does not parse is not offered as JSON.
+   - **Response:** the reading, text, cut, not-read and empty-body states, and 0 to about 40 headers.
+   - **Console groups:** nested to any depth, with the indent capped at 8 levels; a `groupEnd` without a group is ignored.
+6. **Interaction and layout.**
+   - **Compare bar:** 24px, the raised ground, hairline below. The runtime heads align with the result columns, and the Stop button is a quiet text button.
+   - **Narrow windows:** at 720px the results column may hold three columns of about 100px; values cut with an ellipsis, in full in the title, the row's accessible name and the inspector.
+   - **Viewer tabs:** a WAI-ARIA tablist with arrow keys, set like the panel tabs.
+   - **Tables:** scroll inside the inspector body. In the console, a table is as wide as its columns and scrolls sideways itself.
+   - **Group header:** a button with `aria-expanded`; Enter and Space toggle it.
+   - **Motion:** only the chevron turns, as in the tree, and nothing under reduced motion.
+7. **Constraints and open decisions.**
+   - No new colours: the warning ground and ink already pass AA in both themes (M3 contrast test). Muted ink for agreeing lines is the existing muted token.
+   - Every string goes in `strings.ts`.
+   - Viewers must stay small enough to load with the inspector; a heavy one would use `React.lazy` (ADR 0024).
+   - The browser preview replays the `compare` and `viewers` snippets recorded on all three runtimes.
+   - A builder must not invent:
+     - a second table style;
+     - a JSON tree separate from the value tree;
+     - icons beyond the existing chevron and ×;
+     - runtime colours.
+
+### Benchmark sheet (M4 SHOULD, ADR 0025)
+
+Shaped and built by the orchestrator after the MUST surfaces.
+
+1. **Job.** Answer "which of these is faster, and is the difference real?" without leaving the code.
+2. **Entry.** Multiple selections (Mod-drag adds one), then "Benchmark selections" from the palette or the Run menu. The sheet starts at once, because the selections are the input. With fewer than two selections it says how to make them and runs nothing.
+3. **Layout.** A wide sheet holding the one table style (`viewers/Table.module.css`) with four columns:
+   - Selection: name, line range, and the first line of code in muted mono;
+   - Ops/sec: compact, right-aligned, tabular figures, with the full number and sample count in the title;
+   - Margin: ±%, muted;
+   - Compared: "Fastest" in bold, "Within the margin of the fastest" in muted ink, or "2.78× slower".
+
+   The outer columns align with the title. Under the table sit a status line (measuring, or the reason there are no results, in error ink) and the micro-benchmark caveat in small muted text.
+4. **Honesty.** A tie is said when the margins overlap, never "slower". The caveat names the runtime, the warm-up, and the setup run.
+5. **Actions.** Close, and Run again; Stop replaces Run again while measuring. Closing ends the benchmark and its runner.
+6. **Constraints.** No new tokens, no new icons, no chart: two to a handful of numbers read better as a table than as bars.
+
+### After the M4 critique and audit (2026-12-05)
+
+The critique was dual-agent: T-016 (Assessment A, 28/40) and T-017 (Assessment B, three detector findings). Every P1 and P2 finding is fixed, and so are most minor points. These decisions change the plan above:
+
+- **The inspector is where a comparison is read.** While a tab compares runtimes, the inspector lists every runtime's result for the line, in full, under its label-caps name. Differing results sit on the warning ground with a sentence saying so. The results column still cuts values to fit, as section 6 allowed. The code therefore keeps its 60% of the window; the earlier wider results split is gone. Column rules run the full height of the results.
+- **Table heads follow the Constant Width Rule, not the packages panel.**
+  - A table of the user's data shows its keys exactly as written, in muted mono.
+  - Label capitals stay for heads that are Jolt's own words, such as the benchmark. That is a `labels` variant of the one table style, not a second style.
+  - Table cells are on the code size, matching the console lines around a `console.table`.
+- **The viewer choice sits on the LINE row** in the small sans, quieter than the panel tabs. It controls a named tab panel.
+- **The value-history scrubber** is a hairline with an ink cursor. Plum is kept for selection and focus.
+- **Jolt's own words are in the sans:**
+  - the response viewer's notes;
+  - "Limited permissions";
+  - the benchmark's verdicts and reasons.
+- **The Deno switches sit under a "Deno permissions" sub-head** that carries what they share.
+- **Focus and position:**
+  - After a sheet opened from the palette closes, or after Stop comparing, focus returns to the code.
+  - When the inspector opens over the inspected line, the editor scrolls that line back into view.
+- **Kept as they are:**
+  - "Stop comparing" and "Limited permissions" stay 20px tall inside their 24px bars. They meet WCAG 2.5.8 through its spacing exception, and the 24px Line Rule is about code lines.
+  - A runtime that fails to start in a comparison is reported in the status line, as any failed run is; its column head's title names the runtime's path.
+  - The inspected differing cell shows the plum selection rather than the warning ground; the inspector's sentence carries the difference.
+- **Left for M5:** a gesture to add a benchmark selection by keyboard, as CodeMirror's default keymap offers none that is taught.

@@ -7,7 +7,7 @@
 
 use jolt_core::harness::RunDir;
 use jolt_core::protocol::Event;
-use jolt_core::runtimes::{self, DetectOptions, Installed, detect, preferred};
+use jolt_core::runtimes::{self, DetectOptions, Grant, Installed, detect, preferred};
 use jolt_core::supervisor::{Next, RunRequest, Runner, RunnerOptions};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -51,7 +51,7 @@ pub fn node() -> &'static Installed {
 pub fn command(runtime: &Installed, dir: &RunDir) -> Command {
     runtimes::adapter(runtime.id)
         .expect("detected runtimes have adapters")
-        .run_command(&runtime.path, &dir.harness())
+        .run_command(&runtime.path, &dir.harness(), &Grant::all())
 }
 
 /// A started runner, its private folder, and the run it was given.

@@ -8,9 +8,10 @@
 
 mod common;
 
-use common::{UserDir, is_alive, node};
+use common::{UserDir, installed, is_alive, node};
 use jolt_core::packages::PackageFolder;
 use jolt_core::protocol::{Event, Preview, StopReason};
+use jolt_core::runtimes::{Permissions, preferred};
 use jolt_core::session::{EnvVars, RunSpec, RunStart, Session, Sink};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
@@ -33,6 +34,8 @@ fn spec(tab: &str, code: &str, folder: &UserDir) -> RunSpec {
         timeout_ms: 5_000,
         loop_cap: 10,
         env: EnvVars::default(),
+        permissions: Permissions::ALL,
+        instrument: true,
     }
 }
 
@@ -102,6 +105,33 @@ fn values_console_and_errors_point_at_the_users_lines() {
         !stack.contains("harness.mjs") && !stack.contains("jolt-"),
         "{stack}"
     );
+}
+
+#[test]
+fn an_uninstrumented_run_reports_only_what_it_reports_itself() {
+    let user = UserDir::new("session-plain");
+    let mut session = session();
+    let (sink, events) = sink();
+    let mut run = spec(
+        "t",
+        "const a: number = 20\na + 1\n__jolt.v(3, 1, a + 2, true)\n",
+        &user,
+    );
+    run.instrument = false;
+    started(session.run(&run, sink).unwrap());
+    let seen = until(&events, is_finished);
+    let lines: Vec<(u32, String)> = seen
+        .iter()
+        .filter_map(|e| match e {
+            Event::Value {
+                line,
+                value: Preview::Number { value },
+                ..
+            } => Some((*line, value.clone())),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(lines, vec![(3, "22".to_string())]);
 }
 
 #[test]
@@ -246,6 +276,69 @@ fn closing_a_tab_or_the_session_leaves_no_runner_behind() {
         }
         assert!(!is_alive(pid), "runner {pid} outlived its tab");
     }
+}
+
+#[test]
+fn deno_runs_with_permissions_taken_away_and_its_runner_survives() {
+    let Some(deno) = preferred(installed(), "deno") else {
+        eprintln!("Deno is not installed; skipping the permission test");
+        return;
+    };
+    let user = UserDir::new("session-deno");
+    let data = std::env::temp_dir().join("jolt-session-deno");
+    let mut session =
+        Session::new(vec![deno.clone()], PackageFolder::open(&data).unwrap()).unwrap();
+    let (sink, events) = sink();
+    let mut run = spec("t", "", &user);
+    run.runtime = "deno".into();
+    run.runtime_path = deno.path.to_string_lossy().into_owned();
+    // A dead proxy, so a remote import that Deno did allow fails without reaching the network.
+    run.env = EnvVars(vec![
+        ("SECRET_NAME".into(), "x".into()),
+        ("HTTPS_PROXY".into(), "http://127.0.0.1:9".into()),
+    ]);
+    run.permissions = Permissions {
+        read: false,
+        env: false,
+        net: false,
+        run: false,
+        import: false,
+        ..Permissions::ALL
+    };
+    // Each line reports the name of what it threw. The wait outlasts the
+    // harness's 250 ms parent check, which must not mistake "may not ask" for "gone".
+    run.code = [
+        "const tryIt = (f: () => unknown) => { try { f(); return 'allowed'; } catch (e) { return (e as Error).name; } }",
+        "tryIt(() => Deno.readTextFileSync('/etc/hosts'))",
+        "tryIt(() => Deno.env.get('SECRET_NAME'))",
+        "tryIt(() => new Deno.Command('true').outputSync())",
+        "await new Promise((r) => setTimeout(r, 600))",
+        "'still here'",
+        // esm.sh is one of the hosts Deno allows by default.
+        "await import('https://esm.sh/is-number@7').then(() => 'allowed', (e) => /Requires import access/.test(String(e)) ? 'refused' : String(e))",
+    ]
+    .join("\n");
+    started(session.run(&run, sink).unwrap());
+    let seen = until(&events, is_finished);
+    let text = |line: u32| {
+        seen.iter().find_map(|e| match e {
+            Event::Value {
+                line: l,
+                value: Preview::String { value, .. },
+                ..
+            } if *l == line => Some(value.clone()),
+            _ => None,
+        })
+    };
+    for line in [2, 3, 4] {
+        assert_eq!(
+            text(line).as_deref(),
+            Some("NotCapable"),
+            "line {line}: {seen:?}"
+        );
+    }
+    assert_eq!(text(6).as_deref(), Some("still here"), "{seen:?}");
+    assert_eq!(text(7).as_deref(), Some("refused"), "{seen:?}");
 }
 
 fn run_id_of(event: &Event) -> Option<u32> {

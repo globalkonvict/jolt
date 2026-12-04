@@ -12,8 +12,9 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  column-gap: var(--space-3);
   min-height: 24px;
   margin-bottom: var(--space-2);
 }
@@ -37,6 +38,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  margin-left: auto;
 }
 
 .step {
@@ -50,6 +52,33 @@
   border-radius: var(--radius-control);
   background: transparent;
   cursor: pointer;
+}
+
+/* A hairline rule with an ink cursor, like a ruler: plum is kept for
+ * selection and focus (DESIGN.md). The pseudo-elements are WebKit's and
+ * Chromium's, the engines of every Tauri window. */
+.scrubber {
+  width: clamp(80px, 14vw, 200px);
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.scrubber::-webkit-slider-runnable-track {
+  height: var(--hairline);
+  background: var(--color-rule-strong);
+}
+
+.scrubber::-webkit-slider-thumb {
+  width: 6px;
+  height: 16px;
+  margin-top: -8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  appearance: none;
+  background: var(--color-ink);
 }
 
 .step:disabled {
@@ -69,4 +98,81 @@
   font-size: var(--code-size);
   line-height: var(--code-line);
   white-space: pre-wrap;
+}
+
+/* On the LINE row and quieter than the panel tabs above it: Jolt's words in
+ * the small sans, the chosen view in ink with the plum selection underline. */
+.viewerTabs {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.viewerTab {
+  height: 24px;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-size: var(--ui-small);
+  cursor: pointer;
+}
+
+.viewerTab[aria-selected="true"] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.viewerTab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Runtime compare (ADR 0024): every runtime's result for the line, in full. */
+.differs {
+  margin: 0 0 var(--space-1);
+  color: var(--color-warning);
+  font-size: var(--ui-small);
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-2);
+  line-height: var(--code-line);
+}
+
+.compare[data-differs] {
+  background: var(--color-warning-ground);
+}
+
+.compare dt {
+  color: var(--color-ink-muted);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.compare dd {
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: var(--code-size);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.compare dd[data-kind="error"] {
+  color: var(--color-error);
+}
+
+.compare dd[data-kind="console"],
+.compare dd[data-kind="none"] {
+  color: var(--color-ink-muted);
+}
+
+.compare dd[data-kind="none"] {
+  font-family: var(--font-ui);
 }

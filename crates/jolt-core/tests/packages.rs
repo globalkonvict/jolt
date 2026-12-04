@@ -10,7 +10,7 @@ mod common;
 use common::{installed, runtimes_under_test};
 use jolt_core::packages::PackageFolder;
 use jolt_core::protocol::{Event, Preview};
-use jolt_core::runtimes::{Installed, PackageAction, PackageRequest, preferred};
+use jolt_core::runtimes::{Installed, PackageAction, PackageRequest, Permissions, preferred};
 use jolt_core::session::{EnvVars, RunSpec, RunStart, Session};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::channel;
@@ -83,6 +83,8 @@ fn import_fixture(
         timeout_ms: 10_000,
         loop_cap: 10,
         env: EnvVars::default(),
+        permissions: Permissions::ALL,
+        instrument: true,
     };
     let (sender, receiver) = channel();
     let sender = Mutex::new(sender);

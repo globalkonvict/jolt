@@ -50,3 +50,9 @@
 .itemButton:hover {
   background: var(--color-active-line);
 }
+
+/* "Limited permissions" is Jolt's own phrase, unlike a folder name. */
+.itemButton.words {
+  max-width: none;
+  font-family: var(--font-ui);
+}

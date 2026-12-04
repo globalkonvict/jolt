@@ -13,6 +13,7 @@
       "!packages/protocol/src/*.ts",
       "!apps/desktop/src/ipc/fixtures",
       "!apps/desktop/fixtures/snippets",
+      "!apps/desktop/fixtures/benchmarks",
       "!!**/target",
       "!!**/node_modules"
     ]

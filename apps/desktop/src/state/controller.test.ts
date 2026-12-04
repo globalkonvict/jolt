@@ -73,6 +73,22 @@ describe('controller', () => {
     expect(ipc.runs).toHaveLength(3);
   });
 
+  it('still runs an edit made just before a benchmark starts', async () => {
+    const { controller, ipc } = await ready();
+    controller.edit('t1', '2');
+    controller.benchmark('t1', [
+      { line: 1, endLine: 1, text: '1' },
+      { line: 1, endLine: 1, text: '2' },
+    ]);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(ipc.runs.map((r) => [r.spec.tab, r.spec.instrument])).toEqual([
+      ['t1', true],
+      ['t1#bench', false],
+      ['t1', true],
+    ]);
+    expect(ipc.runs[2].spec.code).toBe('2');
+  });
+
   it('runs outdated code at once when switching back to live mode', async () => {
     const { controller, ipc } = await ready();
     ipc.runs[0].emit(finished(ipc.runs[0].runId));
@@ -356,5 +372,52 @@ describe('controller', () => {
     });
     controller.setRuntime('t1', '/nvm/24/bin/node');
     expect(ipc.runs.at(-1)?.spec.runtimePath).toBe('/nvm/24/bin/node');
+  });
+
+  it('compares runtimes side by side: runs, stops and closes every one, and ends cleanly', async () => {
+    const runtimes = [runtime(), runtime('bun', 'Bun'), runtime('deno', 'Deno')];
+    const { controller, ipc } = await ready(fakeIpc({ runtimes }));
+    const before = ipc.runs.length;
+    // The tab's own runtime and duplicates are ignored; three runtimes at most.
+    controller.setCompare('t1', ['/usr/bin/node', '/usr/bin/bun', '/usr/bin/bun', '/usr/bin/deno']);
+    expect(controller.app.get().tabs[0].compare).toEqual(['/usr/bin/bun', '/usr/bin/deno']);
+    await settle();
+    expect(ipc.runs.slice(before).map((r) => [r.spec.tab, r.spec.runtime])).toEqual([
+      ['t1', 'node'],
+      ['t1@/usr/bin/bun', 'bun'],
+      ['t1@/usr/bin/deno', 'deno'],
+    ]);
+    // Each runtime's events land in its own run, under its own key.
+    const bun = ipc.runs[before + 1];
+    bun.emit(value(bun.runId, 1, num(2)), finished(bun.runId));
+    await settle();
+    expect(controller.runs.get()['t1@/usr/bin/bun']?.shown?.values.get(1)?.values).toEqual([
+      num(2),
+    ]);
+    expect(controller.runs.get().t1?.shown?.values.get(1)).toBeUndefined();
+
+    controller.stop('t1');
+    expect(ipc.calls.filter((c) => c.startsWith('stop'))).toEqual([
+      'stop t1',
+      'stop t1@/usr/bin/bun',
+      'stop t1@/usr/bin/deno',
+    ]);
+    controller.setCompare('t1', ['/usr/bin/bun']);
+    expect(ipc.calls).toContain('close t1@/usr/bin/deno');
+    expect(controller.runs.get()['t1@/usr/bin/deno']).toBeUndefined();
+    controller.closeTab('t1');
+    expect(ipc.calls).toContain('close t1@/usr/bin/bun');
+    expect(Object.keys(controller.runs.get()).some((k) => k.startsWith('t1@'))).toBe(false);
+  });
+
+  it('leaves a compared runtime that is no longer found out of the comparison, and says so', async () => {
+    const ipc = fakeIpc({ runtimes: [runtime()] });
+    const controller = createController(ipc, {
+      tabs: [{ ...tab, compare: ['/usr/bin/bun'] }],
+      activeId: 't1',
+    });
+    await controller.init();
+    expect(controller.app.get().tabs[0].compare).toEqual([]);
+    expect(controller.app.get().notice).toBe(strings.compare.removed);
   });
 });

@@ -226,3 +226,19 @@ fn computed_optional_and_other_console_uses_are_left_alone() {
     // Not a console call, so rule 1 wraps it like any other expression.
     assert!(code("console.log?.(1);").contains("__jolt.v(1, 1, console.log?.(1), false)"));
 }
+
+#[test]
+fn uninstrumented_code_is_only_stripped() {
+    let options = TransformOptions {
+        filename: "scratch.ts".into(),
+        instrument: false,
+        logpoints: vec![2],
+        ..Default::default()
+    };
+    let out = run_with(
+        "const n: number = 21;\nn * 2; //?\nconsole.log(n);\n",
+        options,
+    );
+    assert_eq!(out.code, "const n = 21;\nn * 2;\nconsole.log(n);\n");
+    assert!(out.warnings.is_empty());
+}

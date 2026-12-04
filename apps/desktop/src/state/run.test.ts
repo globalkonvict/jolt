@@ -154,6 +154,20 @@ describe('a run', () => {
     expect(run.stop).toEqual({ kind: 'user' });
   });
 
+  it('ignores a groupEnd with no open group', () => {
+    let tab = startedTab();
+    tab = apply(tab, 1, [
+      log(10, 1, [], 'groupEnd'),
+      log(10, 2, [str('a')], 'groupCollapsed'),
+      log(10, 3, [str('b')]),
+      log(10, 4, [], 'groupEnd'),
+      log(10, 5, [], 'groupEnd'),
+      log(10, 6, [str('c')]),
+      finished(10),
+    ]);
+    expect(tab.shown?.console.map((e) => e.depth)).toEqual([0, 1, 0]);
+  });
+
   it('keeps only the newest console rows', () => {
     let tab = startedTab();
     const events = Array.from({ length: CONSOLE_LIMIT + 5 }, (_, i) => log(10, 1, [num(i)]));

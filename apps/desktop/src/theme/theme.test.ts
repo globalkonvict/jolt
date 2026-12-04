@@ -28,6 +28,9 @@ describe('themes', () => {
       ...['ink', 'ink-muted'].map((t): [string, string] => [t, 'panel']),
       ['error', 'error-ground'],
       ['warning', 'warning-ground'],
+      // Runtime compare: values on a differing line, in the results and the inspector.
+      ...['ink', 'ink-muted', 'error'].map((t): [string, string] => [t, 'warning-ground']),
+      ['warning', 'panel'],
       ['strip-ink', 'strip'],
       ['strip-ink', 'strip-hover'],
       ['ink', 'selection'],

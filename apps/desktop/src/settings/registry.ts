@@ -120,10 +120,31 @@ export const SETTINGS = {
   'runtimes.nodePath': { section: 'runtimes', kind: 'text', default: '' },
   'runtimes.bunPath': { section: 'runtimes', kind: 'text', default: '' },
   'runtimes.denoPath': { section: 'runtimes', kind: 'text', default: '' },
+  // Deno's own permission flags (ADR 0024); every one is on, as ADR 0013 decided.
+  'runtimes.denoRead': { section: 'runtimes', kind: 'boolean', default: true },
+  'runtimes.denoWrite': { section: 'runtimes', kind: 'boolean', default: true },
+  'runtimes.denoNet': { section: 'runtimes', kind: 'boolean', default: true },
+  'runtimes.denoEnv': { section: 'runtimes', kind: 'boolean', default: true },
+  'runtimes.denoRun': { section: 'runtimes', kind: 'boolean', default: true },
+  'runtimes.denoSys': { section: 'runtimes', kind: 'boolean', default: true },
+  'runtimes.denoFfi': { section: 'runtimes', kind: 'boolean', default: true },
+  'runtimes.denoImport': { section: 'runtimes', kind: 'boolean', default: true },
   'packages.autoInstall': { section: 'packages', kind: 'boolean', default: false },
   'packages.runScripts': { section: 'packages', kind: 'boolean', default: false },
   'advanced.snippetsFolder': { section: 'advanced', kind: 'text', default: '' },
 } as const satisfies Record<string, SettingDef>;
+
+/** Deno's permission switches, in the order `RunSpec.permissions` lists them (ADR 0024). */
+export const DENO_PERMISSIONS = [
+  'runtimes.denoRead',
+  'runtimes.denoWrite',
+  'runtimes.denoNet',
+  'runtimes.denoEnv',
+  'runtimes.denoRun',
+  'runtimes.denoSys',
+  'runtimes.denoFfi',
+  'runtimes.denoImport',
+] as const satisfies readonly (keyof typeof SETTINGS)[];
 
 /** The id of a setting, such as `editor.fontSize`. */
 export type SettingId = keyof typeof SETTINGS;

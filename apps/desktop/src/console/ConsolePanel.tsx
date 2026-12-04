@@ -8,12 +8,18 @@
 
 import { EditorSelection } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
+import { ChevronRight } from 'lucide-react';
+import { useState } from 'react';
+import { formatArgs } from '../results/format';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
+import type { RunData } from '../state/run';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
+import { isConsoleTable, Table } from '../viewers/Table';
 import styles from './ConsolePanel.module.css';
 import { describeEntry } from './entry';
+import { isGroup, MAX_INDENT, visibleEntries } from './groups';
 
 /** Props for {@link ConsolePanel}. */
 export interface ConsolePanelProps {
@@ -66,39 +72,77 @@ export function ConsolePanel({ tab, view }: ConsolePanelProps) {
           <span className={styles.text}>SyntaxError: {problem.message}</span>
         </li>
       ))}
-      {run?.console.map((entry) => {
-        const { text, tone } = describeEntry(entry, run);
-        return (
-          <li
-            key={entry.id}
-            className={styles.entry}
-            data-tone={tone}
-            data-outdated={tabRun?.stale || undefined}
-            style={{ '--depth': entry.depth } as React.CSSProperties}
-          >
-            {entry.line === null ? (
-              <span className={styles.line} aria-hidden="true" />
-            ) : (
-              <button
-                type="button"
-                className={styles.line}
-                aria-label={strings.panel.lineLink(entry.line)}
-                onClick={() => goToLine(view, entry.line as number)}
-              >
-                {entry.line}
-              </button>
-            )}
-            {entry.error?.stack ? (
-              <details className={styles.details}>
-                <summary>{text}</summary>
-                <pre className={styles.stack}>{entry.error.stack}</pre>
-              </details>
-            ) : (
-              <span className={styles.text}>{text}</span>
-            )}
-          </li>
-        );
-      })}
+      {run && <Entries key={run.token} run={run} stale={tabRun?.stale ?? false} view={view} />}
     </ol>
   );
+}
+
+/** The run's entries, with groups that open and close. Keyed by run: entry ids restart each run. */
+function Entries({ run, stale, view }: { run: RunData; stale: boolean; view: EditorView | null }) {
+  const [flipped, setFlipped] = useState<ReadonlySet<number>>(new Set());
+  const flip = (id: number) =>
+    setFlipped((before) => {
+      const next = new Set(before);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  return visibleEntries(run.console, flipped).map(({ entry, open }) => {
+    const { text, tone } = describeEntry(entry, run);
+    const columns = entry.args[1];
+    const table = entry.method === 'table' && isConsoleTable(entry.args[0]);
+    const label = formatArgs(entry.args) || strings.console.unnamedGroup;
+    return (
+      <li
+        key={entry.id}
+        className={styles.entry}
+        data-tone={tone}
+        data-outdated={stale || undefined}
+        style={{ '--depth': Math.min(entry.depth, MAX_INDENT) } as React.CSSProperties}
+      >
+        {entry.line === null ? (
+          <span className={styles.line} aria-hidden="true" />
+        ) : (
+          <button
+            type="button"
+            className={styles.line}
+            aria-label={strings.panel.lineLink(entry.line)}
+            onClick={() => goToLine(view, entry.line as number)}
+          >
+            {entry.line}
+          </button>
+        )}
+        {isGroup(entry) ? (
+          <button
+            type="button"
+            className={styles.group}
+            aria-expanded={open}
+            aria-label={strings.console.group(label, open)}
+            onClick={() => flip(entry.id)}
+          >
+            <ChevronRight size={12} aria-hidden="true" data-open={open || undefined} />
+            <span>{label}</span>
+          </button>
+        ) : table ? (
+          <div className={styles.table}>
+            <Table
+              value={entry.args[0]}
+              label={strings.console.table}
+              columns={
+                columns?.kind === 'array'
+                  ? columns.items.flatMap((c) => (c.kind === 'string' ? [c.value] : []))
+                  : undefined
+              }
+            />
+          </div>
+        ) : entry.error?.stack ? (
+          <details className={styles.details}>
+            <summary>{text}</summary>
+            <pre className={styles.stack}>{entry.error.stack}</pre>
+          </details>
+        ) : (
+          <span className={styles.text}>{text}</span>
+        )}
+      </li>
+    );
+  });
 }

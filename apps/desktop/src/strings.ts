@@ -74,6 +74,8 @@ export const strings = {
     tree: (line: number) => `Value from line ${line}`,
     /** Which of a loop line's values the inspector shows. */
     iteration: (n: number, total: number) => `Value ${n} of ${total}`,
+    /** The value-history scrubber's accessible name (ADR 0025). */
+    scrub: 'Value history',
     /** The inspector's label: which line it shows. */
     heading: (line: number) => `Line ${line}`,
     /** What wrote the inspected value, for console output. */
@@ -85,6 +87,35 @@ export const strings = {
     /** Last row of a container the runner cut short. */
     itemsLeftOut: (count: number) => `… ${count} more not shown`,
   },
+  viewers: {
+    /** The viewer tabs' accessible name. */
+    label: 'Show as',
+    /** Each viewer's tab title. Adding a viewer without a title here does not compile. */
+    titles: { table: 'Table', json: 'JSON', response: 'Response', tree: 'Tree' },
+    /** The table's row-number column head, as `console.table` prints it. */
+    index: '(index)',
+    /** The table head of an array row's values, by position. */
+    column: (n: number) => String(n),
+    /** The table head of rows that are plain values, as `console.table` prints it. */
+    values: 'Values',
+    /** Under a table whose value the runner cut short. */
+    moreRows: (count: number) => `${count} more rows not shown`,
+    /** Under a table of an object's properties that the runner cut short. */
+    moreProperties: 'More properties not shown',
+    headers: 'Headers',
+    body: 'Body',
+    noHeaders: 'No headers.',
+    emptyBody: 'Empty body.',
+    reading: 'Reading the body…',
+    /** Under a body that was cut short. */
+    bodyCut: (shown: number, read: number, complete: boolean) =>
+      complete
+        ? `The first ${shown.toLocaleString('en')} of ${read.toLocaleString('en')} characters.`
+        : `The first ${shown.toLocaleString('en')} characters; the body is over 1 MiB.`,
+    /** Said once in the body section: why the code can still read the body. */
+    bodyCopy: 'Read from a copy, so your code can still read the body.',
+  },
+
   status: {
     idle: 'Ready',
     starting: 'Starting…',
@@ -113,6 +144,96 @@ export const strings = {
     runFailed: (message: string) => `Could not run: ${message}`,
     noRuntime:
       'No JavaScript runtime found. Install Node.js 22.12 or newer, Bun 1.2 or newer, or Deno 2.0 or newer, then restart.',
+    /** Status-line item when a Deno tab runs with some permissions turned off (ADR 0024). */
+    limited: 'Limited permissions',
+    /** Its title: what is off, and what a click does. */
+    limitedTitle: (off: string[]) =>
+      `Deno may not: ${off.join(', ')}. Click to change this in Settings.`,
+  },
+  compare: {
+    /** What the sheet says before the list. */
+    lead: 'Run this tab on up to three runtimes side by side. Lines where they disagree are marked, and the inspector shows each runtime’s result in full. Every run then starts one process per runtime.',
+    /** The tab's own runtime in the list; it cannot be unticked. */
+    own: (runtime: string) => `${runtime}, this tab’s runtime`,
+    onlyOne:
+      'Only one runtime is installed. Install Bun, Deno or another Node.js to compare, then scan again in Settings.',
+    /** Shown once two runtimes are ticked besides the tab's own. */
+    full: 'Three runtimes at most.',
+    start: 'Compare',
+    /** The compare bar's label, in label caps. */
+    bar: 'Compare',
+    /** The compare bar's count of lines that differ. */
+    differ: (count: number) =>
+      count === 0 ? 'No differences' : count === 1 ? '1 line differs' : `${count} lines differ`,
+    /** The compare bar while a runtime is still running. */
+    waiting: 'Running…',
+    stop: 'Stop comparing',
+    /** Above the inspector's list of runtimes when their results differ. */
+    differsHere: 'The runtimes differ on this line.',
+    /** The inspector's list of each runtime's result. */
+    runtimesLabel: 'Each runtime’s result',
+    /** A runtime that reported nothing on the line. */
+    nothing: 'Nothing',
+    /** The tab's own result row's accessible name while comparing. */
+    rowLabel: (line: number, cells: string[], differs: boolean) =>
+      `Line ${line}: ${cells.join('; ')}${differs ? '. The runtimes differ' : ''}`,
+    /** One runtime's value inside `rowLabel`. */
+    cell: (runtime: string, text: string | null) => `${runtime} ${text ?? 'nothing'}`,
+    removed: 'A runtime this tab compared is no longer found, so the comparison now leaves it out.',
+  },
+  bench: {
+    title: 'Benchmark selections',
+    /** Fewer than two pieces of code are selected. */
+    needTwo: (mod: string, command: string) =>
+      `Select two or more pieces of code to compare: hold ${mod} while you drag to add each one. Then choose ${command} again, from the Run menu or the command palette.`,
+    /** One selection, as the table names it. */
+    selection: (index: number, line: number, endLine: number) =>
+      line === endLine
+        ? `Selection ${index}, line ${line}`
+        : `Selection ${index}, lines ${line}–${endLine}`,
+    /** What the sheet says under the table, in muted ink. */
+    caveat: (runtime: string) =>
+      `A micro-benchmark: each selection runs on its own in a loop in ${runtime}, after a warm-up. The tab’s code runs once first as setup, selections included. Numbers vary between runs and machines; differences inside the ± margin are noise.`,
+    again: 'Run again',
+    stop: 'Stop',
+    close: 'Close',
+    /** While it runs. */
+    running: (seconds: number) => `Measuring… about ${seconds} s`,
+    /** Column heads, in label caps. */
+    columns: {
+      selection: 'Selection',
+      rate: 'Ops/sec',
+      margin: 'Margin',
+      verdict: 'Compared',
+    },
+    /** A rate's title: the full number and how many batches were timed. */
+    rateTitle: (full: string, samples: number) =>
+      `${full} operations per second, from ${samples} timed batches`,
+    /** A case's margin of error, in the Margin column. */
+    margin: (percent: string) => `±${percent}%`,
+    fastest: 'Fastest',
+    tie: 'Within the margin of the fastest',
+    /** How many times slower than the fastest a case is. */
+    slower: (times: string) => `${times}× slower`,
+    async: 'Returns a promise; only synchronous code is timed.',
+    /** A case that threw while being timed, with the error. */
+    threw: (text: string) => `Threw ${text}`,
+    /** Why there are no results. */
+    syntax: (line: number, message: string) =>
+      `The code does not parse at line ${line}: ${message}`,
+    /** A selection that does not parse on its own. */
+    selectionSyntax: (index: number, message: string) =>
+      `Selection ${index} is not complete code on its own: ${message}`,
+    /** The tab's own code threw during setup, before any timing. */
+    setupThrew: (text: string) => `The tab’s code threw before any selection was timed: ${text}`,
+    /** The benchmark ran past its time limit. */
+    timeout: (seconds: number) =>
+      `Stopped after ${seconds} s. A selection may be too slow to time, or may never end.`,
+    stopped: 'Stopped before the results were in.',
+    /** A selection printed so much that the run was stopped. */
+    flood:
+      'Stopped: a selection prints, and timing runs it many thousands of times. Take the console call out of the selection.',
+    failed: 'The benchmark could not run; the status line says why.',
   },
   editor: {
     label: 'Code editor',
@@ -122,6 +243,12 @@ export const strings = {
   console: {
     /** Status after a run stops early, with the reason and what to do. */
     stopped: (reason: StopReason) => stopText(reason),
+    /** A group header's accessible name, open or closed. */
+    group: (label: string, open: boolean) => `${label}, group, ${open ? 'open' : 'closed'}`,
+    /** A group started with no label, as runtimes print it. */
+    unnamedGroup: 'console.group',
+    /** The accessible name of a table printed by console.table. */
+    table: 'Table from console.table',
   },
   tabs: {
     label: 'Open tabs',
@@ -154,6 +281,9 @@ export const strings = {
     'run.stop': 'Stop',
     'run.logpoint': 'Add or remove a logpoint on this line',
     'run.toggleMode': 'Switch between live and manual',
+    'run.compare': 'Compare runtimes…',
+    'run.stopCompare': 'Stop comparing runtimes',
+    'run.benchmark': 'Benchmark selections',
     'env.tab': 'Environment variables for this tab…',
     'env.global': 'Environment variables for every tab…',
     'packages.installMissing': 'Install missing packages',
@@ -329,6 +459,11 @@ export const strings = {
     noName: 'It has no "name".',
     badKind: '"kind" must be "dark" or "light".',
     badColours: '"colors" and "syntax" must be objects whose values are colours.',
+    /** A VS Code theme that builds on another with `include`, which Jolt does not follow. */
+    vscodeInclude:
+      'It builds on another theme with "include", which Jolt does not follow. Copy that theme’s colours into this file.',
+    /** A VS Code theme whose colours could not be read. */
+    vscodeBadColours: 'Its "colors" or "tokenColors" are not in the form VS Code writes them.',
   },
   settings: {
     title: 'Settings',
@@ -349,6 +484,11 @@ export const strings = {
     edit: 'Edit…',
     detected: 'Detected runtimes',
     detectedHelp: 'Found when the app starts. Scan again after installing or updating one.',
+    /** The sub-head over the Deno switches, and what they all share. */
+    denoPermissions: {
+      title: 'Deno permissions',
+      help: 'Each switch turned off makes that action fail with a NotCapable error instead of asking. Node.js and Bun have no such switches.',
+    },
     scanAgain: 'Scan again',
     /** How a runtime was found, from its `foundBy`. */
     foundBy: (how: string) =>
@@ -418,7 +558,7 @@ export const strings = {
       'format.singleQuotes': { label: 'Single quotes for strings' },
       'appearance.theme': {
         label: 'Theme',
-        help: 'Add your own: drop a theme file into the themes folder, then reload themes.',
+        help: 'Add your own: drop a Jolt or VS Code colour theme (.json) into the themes folder, then reload themes.',
         keywords: 'colours colors dark light',
       },
       'runtimes.preferred': {
@@ -436,6 +576,29 @@ export const strings = {
       'runtimes.denoPath': {
         label: 'Deno executable',
         help: 'A full path to use before any other Deno. Leave empty to find it.',
+      },
+      'runtimes.denoRead': {
+        label: 'Deno may read files',
+        help: `${PRODUCT_NAME}’s own folders, and the project folder in project mode, stay readable so the code can run.`,
+        keywords: 'permissions sandbox allow NotCapable',
+      },
+      'runtimes.denoWrite': { label: 'Deno may write files', keywords: 'permissions' },
+      'runtimes.denoNet': { label: 'Deno may use the network', keywords: 'permissions fetch' },
+      'runtimes.denoEnv': {
+        label: 'Deno may read environment variables',
+        help: 'Including the ones you set in Jolt.',
+        keywords: 'permissions',
+      },
+      'runtimes.denoRun': { label: 'Deno may start other programs', keywords: 'permissions' },
+      'runtimes.denoSys': {
+        label: 'Deno may read system information',
+        help: 'Such as the host name and free memory.',
+        keywords: 'permissions',
+      },
+      'runtimes.denoFfi': { label: 'Deno may load native libraries', keywords: 'permissions ffi' },
+      'runtimes.denoImport': {
+        label: 'Deno may import modules from the web',
+        keywords: 'permissions',
       },
       'packages.autoInstall': {
         label: 'Install missing packages automatically',

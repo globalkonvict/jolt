@@ -98,6 +98,9 @@ function inner(value: Preview): string {
       return '[Getter]';
     case 'other':
       return `[${value.description}]`;
+    case 'response':
+      // The status line only, as the CLI prints it; the inspector shows the rest.
+      return `Response { ${[value.status, value.statusText, value.url].filter((p) => p !== '').join(' ')} }`;
   }
 }
 

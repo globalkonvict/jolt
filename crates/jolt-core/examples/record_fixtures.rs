@@ -5,6 +5,8 @@
 //! section 4.3). Each snippet in `apps/desktop/fixtures/snippets` runs through
 //! the same `Session` the app uses, on every installed runtime, and every
 //! truncated value it reports is expanded, so the inspector can open it too.
+//! Each program in `apps/desktop/fixtures/benchmarks` is run without
+//! instrumentation, as benchmark mode sends it (ADR 0025).
 //! Talks to: `jolt_core::session` and the installed runtimes. Writes
 //! `apps/desktop/src/ipc/fixtures/recordings.json`, with the home and temporary
 //! folders replaced so no personal path is committed.
@@ -12,7 +14,7 @@
 
 use jolt_core::packages::PackageFolder;
 use jolt_core::protocol::{Event, Preview};
-use jolt_core::runtimes::{DetectOptions, Support, detect};
+use jolt_core::runtimes::{DetectOptions, Permissions, Support, detect};
 use jolt_core::session::{RunSpec, RunStart, Session, Sink};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
@@ -22,6 +24,8 @@ use std::time::{Duration, Instant};
 
 /// Long enough for every snippet but the runaway one, which shows the timeout.
 const TIMEOUT_MS: u32 = 1_500;
+/// A benchmark times each case for about 0.7 s.
+const BENCH_TIMEOUT_MS: u32 = 15_000;
 /// Timers and promises that settle shortly after `finished` are recorded too.
 const LATE_EVENTS: Duration = Duration::from_millis(300);
 /// Most `expand` replies recorded per run.
@@ -40,16 +44,33 @@ fn main() {
             .expect("a package folder"),
     )
     .expect("a run folder");
-    let mut files: Vec<PathBuf> = std::fs::read_dir(&snippets)
-        .expect("apps/desktop/fixtures/snippets")
-        .map(|entry| entry.expect("a snippet").path())
+    // Snippets run as typed code; benchmarks as benchmark mode sends them, under
+    // a name of their own so `?snippet=` still finds the snippet.
+    let mut files: Vec<(PathBuf, bool)> = listed(&snippets)
+        .into_iter()
+        .map(|file| (file, true))
+        .chain(
+            listed(&root.join("apps/desktop/fixtures/benchmarks"))
+                .into_iter()
+                .map(|file| (file, false)),
+        )
         .collect();
     files.sort();
     let mut runs = Vec::new();
     for runtime in &found {
-        for file in &files {
+        for (file, instrument) in &files {
             let code = std::fs::read_to_string(file).expect("a readable snippet");
-            let name = file.file_stem().unwrap().to_string_lossy().into_owned();
+            let stem = file.file_stem().unwrap().to_string_lossy().into_owned();
+            let name = if *instrument {
+                stem
+            } else {
+                format!("{stem}.benchmark")
+            };
+            let timeout_ms = if *instrument {
+                TIMEOUT_MS
+            } else {
+                BENCH_TIMEOUT_MS
+            };
             let extension = file
                 .extension()
                 .map_or("ts".into(), |e| e.to_string_lossy());
@@ -61,14 +82,18 @@ fn main() {
                 runtime: runtime.id.into(),
                 runtime_path: runtime.path.to_string_lossy().into_owned(),
                 logpoints: vec![],
-                timeout_ms: TIMEOUT_MS,
+                timeout_ms,
                 loop_cap: 100,
                 env: Default::default(),
+                permissions: Permissions::ALL,
+                instrument: *instrument,
             };
             let (sink, events) = collector();
             let start = session.run(&spec, sink).expect("the run starts");
             let (recorded, expanded) = match &start {
-                RunStart::Started { run_id, .. } => record(&mut session, &name, *run_id, &events),
+                RunStart::Started { run_id, .. } => {
+                    record(&mut session, &name, *run_id, timeout_ms, &events)
+                }
                 RunStart::SyntaxError { .. } => (vec![], vec![]),
             };
             session.close_tab(&name);
@@ -92,6 +117,14 @@ fn main() {
     println!("wrote {}", out.display());
 }
 
+/// The files in a fixtures folder.
+fn listed(folder: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(folder)
+        .unwrap_or_else(|_| panic!("{} exists", folder.display()))
+        .map(|entry| entry.expect("a fixture").path())
+        .collect()
+}
+
 fn collector() -> (Sink, Receiver<Event>) {
     let (sender, receiver) = channel();
     let sender = Mutex::new(sender);
@@ -106,11 +139,12 @@ fn record(
     session: &mut Session,
     tab: &str,
     run_id: u32,
+    timeout_ms: u32,
     events: &Receiver<Event>,
 ) -> (Vec<Event>, Vec<Event>) {
     let mut recorded = Vec::new();
     let mut settled_at: Option<Instant> = None;
-    let give_up = Instant::now() + Duration::from_millis(u64::from(TIMEOUT_MS) + 3_000);
+    let give_up = Instant::now() + Duration::from_millis(u64::from(timeout_ms) + 3_000);
     while settled_at.is_none_or(|at| at.elapsed() < LATE_EVENTS) && Instant::now() < give_up {
         if let Ok(event) = events.recv_timeout(Duration::from_millis(20)) {
             if matches!(event, Event::Finished { .. } | Event::Stopped { .. }) {

@@ -41,6 +41,17 @@ const spec = (code: string) => ({
   timeoutMs: 1000,
   loopCap: 100,
   env: [],
+  permissions: {
+    read: true,
+    write: true,
+    net: true,
+    env: true,
+    run: true,
+    sys: true,
+    ffi: true,
+    import: true,
+  },
+  instrument: true,
 });
 
 beforeEach(() => vi.useFakeTimers());

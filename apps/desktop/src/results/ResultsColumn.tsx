@@ -6,17 +6,45 @@
 // shifts layout. Only rows in the editor's viewport are rendered.
 // Keyboard: one tab stop; Up and Down move between results (scrolling the
 // editor when needed); Enter opens the result in the inspector.
+// While the tab compares runtimes (ADR 0024) each line also shows the other
+// runtimes' results in their own columns; the tab's own stays the focusable one.
 // Talks to: the editor's view (geometry, scroll), the controller (selection),
-// `rows.ts`.
+// `rows.ts`, `useComparison`.
 
 import type { EditorView } from '@codemirror/view';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
+import { runtimeName } from '../state/session';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
 import styles from './ResultsColumn.module.css';
-import { rows as rowsOf } from './rows';
+import { type Row, rows as rowsOf } from './rows';
+import type { TabComparison } from './useComparison';
+
+/** One line of the column: the tab's own row, and the other runtimes' when comparing. */
+interface Line {
+  own: Row | null;
+  others: (Row | null)[];
+  /** Compared runtimes disagree on this line. */
+  differs: boolean;
+  /** Compared runtimes, all finished, agree on this line. */
+  agrees: boolean;
+}
+
+function linesOf(own: Map<number, Row>, compared: TabComparison | null): Map<number, Line> {
+  const out = new Map<number, Line>();
+  if (!compared) {
+    for (const [line, row] of own)
+      out.set(line, { own: row, others: [], differs: false, agrees: false });
+    return out;
+  }
+  const settled = compared.comparison.differing !== null;
+  for (const [line, { cells, differs }] of compared.comparison.lines) {
+    out.set(line, { own: cells[0], others: cells.slice(1), differs, agrees: settled && !differs });
+  }
+  return out;
+}
 
 /** Props for {@link ResultsColumn}. */
 export interface ResultsColumnProps {
@@ -26,17 +54,24 @@ export interface ResultsColumnProps {
   view: EditorView | null;
   /** Changes whenever line positions may have changed; triggers a re-layout. */
   geometry: number;
+  /** The tab's comparison across runtimes, or null when it runs on one. */
+  compared: TabComparison | null;
+}
+
+/** A line only other runtimes reported on: the own column is empty but still focusable. */
+function empty(line: number): Row {
+  return { line, kind: 'value', text: '', count: null, changed: false, outdated: false };
 }
 
 /** The results column beside the editor. */
-export function ResultsColumn({ tab, view, geometry }: ResultsColumnProps) {
+export function ResultsColumn({ tab, view, geometry, compared }: ResultsColumnProps) {
   const controller = useController();
   const run = useStore(controller.runs, (all) => all[tab.id]);
   const selection = useStore(controller.app, (s) => s.selection);
   const inner = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState<number | null>(null);
   const [focusLine, setFocusLine] = useState<number | null>(null);
-  const all = useMemo(() => rowsOf(run), [run]);
+  const all = useMemo(() => linesOf(rowsOf(run), compared), [run, compared]);
   const lines = useMemo(() => [...all.keys()].sort((a, b) => a - b), [all]);
   const outdated = run?.stale ?? false;
 
@@ -60,9 +95,9 @@ export function ResultsColumn({ tab, view, geometry }: ResultsColumnProps) {
     const last = doc.lineAt(view.viewport.to).number;
     const padding = view.documentPadding.top;
     return lines.flatMap((line) => {
-      const row = all.get(line);
-      if (!row || line < first || line > last || line > doc.lines) return [];
-      return [{ row, top: view.lineBlockAt(doc.line(line).from).top + padding }];
+      const entry = all.get(line);
+      if (!entry || line < first || line > last || line > doc.lines) return [];
+      return [{ line, entry, top: view.lineBlockAt(doc.line(line).from).top + padding }];
     });
   }, [view, geometry, lines, all]);
 
@@ -98,18 +133,34 @@ export function ResultsColumn({ tab, view, geometry }: ResultsColumnProps) {
       aria-label={strings.results.label}
       aria-description={outdated ? strings.results.outdated : undefined}
       onWheel={(event) => view?.scrollDOM.scrollBy({ top: event.deltaY, left: event.deltaX })}
+      // The column itself must never scroll, or results drift off their lines.
+      // The browser still scrolls it to show a focused row (Tab, a screen
+      // reader), so that scroll is handed to the editor, which the column follows.
+      onScroll={(event) => {
+        const column = event.currentTarget;
+        if (view) view.scrollDOM.scrollTop += column.scrollTop;
+        column.scrollTop = 0;
+      }}
     >
       <ul ref={inner} className={styles.inner} style={{ height: view ? view.contentHeight : 0 }}>
-        {placed.map(({ row, top }) => {
+        {placed.map(({ line, entry, top }) => {
+          const row = entry.own ?? empty(line);
           // The visible count (×3) is part of the name too, so speech matches the screen (WCAG 2.5.3).
           const count =
             row.count === null
               ? ''
               : ` ${strings.results.more(row.count)}, ${strings.results.moreLabel(row.count)}`;
-          const label =
-            (row.kind === 'error'
-              ? strings.results.errorLabel(row.line, row.text)
-              : strings.results.lineLabel(row.line, row.text)) + count;
+          const label = compared
+            ? strings.compare.rowLabel(
+                line,
+                [entry.own, ...entry.others].map((cell, i) =>
+                  strings.compare.cell(runtimeName(compared.runtimes[i]), cell?.text ?? null),
+                ),
+                entry.differs,
+              )
+            : (row.kind === 'error'
+                ? strings.results.errorLabel(row.line, row.text)
+                : strings.results.lineLabel(row.line, row.text)) + count;
           // The same notes for the tooltip (full text, as rows are cut to fit) and screen readers.
           const notes = [
             row.changed ? strings.results.changed : null,
@@ -117,10 +168,18 @@ export function ResultsColumn({ tab, view, geometry }: ResultsColumnProps) {
           ].filter((note) => note !== null);
           return (
             <li
-              key={row.line}
+              key={line}
               className={styles.item}
-              style={{ top }}
+              style={{
+                top,
+                gridTemplateColumns: compared
+                  ? `repeat(${compared.runtimes.length}, minmax(0, 1fr))`
+                  : undefined,
+              }}
               data-outdated={row.outdated || undefined}
+              data-compare={compared ? true : undefined}
+              data-differs={entry.differs || undefined}
+              data-agrees={entry.agrees || undefined}
             >
               {row.changed && <span className={styles.bar} aria-hidden="true" />}
               <button
@@ -150,10 +209,31 @@ export function ResultsColumn({ tab, view, geometry }: ResultsColumnProps) {
                   </span>
                 )}
               </button>
+              {/* The own row's name already carries these, so they are not read twice. */}
+              {entry.others.map((cell, i) => (
+                <span
+                  key={compared?.runtimes[i + 1].path ?? i}
+                  className={styles.cell}
+                  data-kind={cell?.kind}
+                  title={cell?.text}
+                  aria-hidden="true"
+                >
+                  {cell?.text}
+                </span>
+              ))}
             </li>
           );
         })}
       </ul>
+      {/* Rules between the runtimes' columns run the full height, empty lines included. */}
+      {compared?.runtimes.slice(1).map((runtime, i) => (
+        <span
+          key={runtime.path}
+          className={styles.rule}
+          style={{ left: `${((i + 1) * 100) / compared.runtimes.length}%` }}
+          aria-hidden="true"
+        />
+      ))}
     </section>
   );
 }

@@ -14,6 +14,10 @@ use std::path::{Path, PathBuf};
 pub const HARNESS_JS: &str = include_str!("../../../packages/harness/harness.mjs");
 /// `packages/harness/preview.mjs`, imported by the harness.
 pub const PREVIEW_JS: &str = include_str!("../../../packages/harness/preview.mjs");
+/// `packages/harness/response.mjs`, imported by the harness and `preview.mjs`.
+pub const RESPONSE_JS: &str = include_str!("../../../packages/harness/response.mjs");
+/// `packages/harness/bench.mjs`, benchmark mode's measuring loop, imported by the harness.
+pub const BENCH_JS: &str = include_str!("../../../packages/harness/bench.mjs");
 
 /// A private temporary folder holding the harness and run modules. Removed when dropped.
 #[derive(Debug)]
@@ -44,6 +48,8 @@ impl RunDir {
         let dir = RunDir { path };
         std::fs::write(dir.harness(), HARNESS_JS)?;
         std::fs::write(dir.path.join("preview.mjs"), PREVIEW_JS)?;
+        std::fs::write(dir.path.join("response.mjs"), RESPONSE_JS)?;
+        std::fs::write(dir.path.join("bench.mjs"), BENCH_JS)?;
         Ok(dir)
     }
 
@@ -91,6 +97,8 @@ mod tests {
                 .contains("JOLT_FRAME_NONCE")
         );
         assert!(path.join("preview.mjs").is_file());
+        assert!(path.join("response.mjs").is_file());
+        assert!(path.join("bench.mjs").is_file());
         let module = dir.write_module(3, "export {};").unwrap();
         assert_eq!(module.file_name().unwrap(), "run-3.mjs");
         assert_ne!(RunDir::create().unwrap().path(), path);

@@ -6,6 +6,8 @@
 
 import type { CommandContext, CommandId } from '../commands/registry';
 import { useStore } from '../state/store';
+import { BenchmarkSheet } from './BenchmarkSheet';
+import { CompareSheet } from './CompareSheet';
 import { EnvSheet } from './EnvSheet';
 import { Palette } from './Palette';
 import { SaveSnippet } from './SaveSnippet';
@@ -36,6 +38,10 @@ export function Sheets({ context, onRun }: SheetsProps) {
       return <EnvSheet key={context.tab.id} tab={context.tab} />;
     case 'globalEnv':
       return <EnvSheet tab={null} />;
+    case 'compare':
+      return <CompareSheet key={context.tab.id} tab={context.tab} />;
+    case 'benchmark':
+      return <BenchmarkSheet key={context.tab.id} context={context} />;
     case null:
       return null;
   }

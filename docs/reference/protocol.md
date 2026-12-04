@@ -1,6 +1,6 @@
 # Run protocol reference
 
-How Jolt talks to the harness running inside Node.js, Bun or Deno. Version **1**.
+How Jolt talks to the harness running inside Node.js, Bun or Deno. Version **2**.
 
 The types are defined once in Rust, in [`crates/jolt-core/src/protocol.rs`](../../crates/jolt-core/src/protocol.rs), and generated for TypeScript into [`packages/protocol/src/protocol.ts`](../../packages/protocol/src/protocol.ts). This page explains how they are used; the code is the authority on field names. Why it is framed this way: [ADR 0007](../adr/0007-protocol-framing.md).
 
@@ -46,6 +46,25 @@ User code that prints JSON shaped like an event, the `0x1E` byte, or a made-up n
 6. Jolt kills the process when a newer run starts, when the user presses Stop, on timeout, on output flood, or when the tab closes. It then sends `stopped` with the reason.
 
 Every event carries `runId`. The UI drops events whose `runId` is not the current run of that tab, so a late result from an old run never renders.
+
+### Benchmark runs
+
+A benchmark (ADR 0025) is a run whose module is not instrumented: types are stripped and imports resolved, but no `__jolt.v` or `__jolt.log` calls are added. The app appends one call to the tab's code:
+
+```js
+;__jolt.v(N, 1, __jolt.bench([() => {
+<selection>
+}, …]), true);
+```
+
+`__jolt.bench(cases)` (`packages/harness/bench.mjs`) times each case after a warm-up and returns JSON text. It holds one entry per case, in order: either `{ "hz", "rme", "samples" }` or `{ "error" }`.
+
+- `hz` is operations per second.
+- `rme` is the relative margin of error in percent, at 95% confidence.
+- `samples` is how many batches were timed.
+- `error` is `"async"` for a case that returns a promise; otherwise it is the error's name and message.
+
+The text arrives as an ordinary `value` event for line `N`.
 
 ## Commands
 
@@ -108,6 +127,7 @@ Values are serialized in the harness as a `Preview`, tagged by `kind`. Serializa
 - A value that refers back to one being printed becomes `{"kind":"circular"}`.
 - Getters are not called; they show as `{"kind":"getter"}`.
 - A reported promise is sent as `pending` at once, then sent again with the same `line`, `column` and `iteration` when it settles; the later value replaces the earlier one. A promise nested inside another value shows as `pending`, because JavaScript cannot read a promise's state synchronously.
+- A `fetch` response is `{"kind":"response"}` with `status`, `statusText`, `url`, `headers` (name and value pairs) and a `body` (ADR 0024). A response a line reports is sent with `{"state":"reading"}` at once, then again, under the same line and iteration, once a copy of its body has been read. The second send carries `{"state":"text","value":…,"length":…,"complete":…}`, or `{"state":"notRead","reason":…}` for binary content or a body the code read first. At most 1 MiB is read, and `complete` is false when there was more. The code can still read the original body. A response inside another value is not read.
 
 ```json
 {
@@ -121,6 +141,17 @@ Values are serialized in the harness as a `Preview`, tagged by `kind`. Serializa
 }
 ```
 
+```json
+{
+  "kind": "response",
+  "status": 200,
+  "statusText": "OK",
+  "url": "https://example.com/todos/1",
+  "headers": [["content-type", "application/json"]],
+  "body": { "state": "text", "value": "{\"id\":1}", "length": 8, "complete": true }
+}
+```
+
 ## Versioning
 
-`ready.protocol` must equal Jolt's `PROTOCOL_VERSION`. Adding an optional field or a new event type that old readers can ignore is not a version change; renaming or removing a field, or changing a meaning, bumps the version and is noted in `CHANGELOG.md`. Package-install and type-diagnostics messages (BUILD_BRIEF section 6.3) are added with those features in later milestones.
+`ready.protocol` must equal Jolt's `PROTOCOL_VERSION`. Version 2 (M4) added the `response` preview. Adding an optional field or a new event type that old readers can ignore is not a version change; renaming or removing a field, or changing a meaning, bumps the version and is noted in `CHANGELOG.md`. Package-install and type-diagnostics messages (BUILD_BRIEF section 6.3) are added with those features in later milestones.

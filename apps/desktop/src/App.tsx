@@ -5,7 +5,7 @@
 // view to the results column and console, which need its line geometry.
 // Talks to: the controller and every surface component.
 
-import type { EditorView } from '@codemirror/view';
+import { EditorView } from '@codemirror/view';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import styles from './App.module.css';
 import { BottomPanel } from './chrome/BottomPanel';
@@ -14,8 +14,10 @@ import { TopStrip } from './chrome/TopStrip';
 import { useCommands } from './commands/useCommands';
 import { Editor } from './editor/Editor';
 import { Onboarding } from './onboarding/Onboarding';
+import { CompareBar } from './results/CompareBar';
 import { ResultsColumn } from './results/ResultsColumn';
 import { errorLines as errorLinesOf } from './results/rows';
+import { useComparison } from './results/useComparison';
 import { SettingsPage } from './settings/SettingsPage';
 import { Sheets } from './sheets/Sheets';
 import { useController } from './state/context';
@@ -34,20 +36,33 @@ export function App({ themes }: AppProps) {
   const tab = useStore(controller.app, (s) => s.tabs.find((t) => t.id === s.activeId));
   const kind = useStore(controller.app, (s) => s.ipcKind);
   const screen = useStore(controller.app, (s) => s.screen);
+  const sheet = useStore(controller.app, (s) => s.sheet);
+  const selection = useStore(controller.app, (s) => s.selection);
   const run = useStore(controller.runs, (all) => (tab ? all[tab.id] : undefined));
   const [view, setView] = useState<EditorView | null>(null);
   const [geometry, setGeometry] = useState(0);
   const onGeometry = useCallback(() => setGeometry((n) => n + 1), []);
+  const compared = useComparison(tab);
   const errorLines = useMemo(() => errorLinesOf(run), [run]);
 
   const context = useMemo(() => (tab ? { controller, tab, view } : null), [controller, tab, view]);
   const runCommand = useCommands(context, kind === 'desktop');
 
-  // Leaving settings removes the element that had focus; give the keyboard back to the code.
+  // Leaving settings, closing a sheet opened from the palette, or Stop comparing
+  // removes the element that had focus; give the keyboard back to the code.
+  const comparing = compared !== null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `comparing` is the trigger, not an input: Stop comparing removes the focused button.
   useEffect(() => {
     const lost = document.activeElement === null || document.activeElement === document.body;
-    if (screen === 'workspace' && lost) view?.focus();
-  }, [screen, view]);
+    if (screen === 'workspace' && sheet === null && lost) view?.focus();
+  }, [screen, view, sheet, comparing]);
+
+  // Opening the inspector can cover the inspected line on a short window; bring it back into view.
+  useEffect(() => {
+    if (!view || selection === null || selection.tab !== tab?.id) return;
+    const line = view.state.doc.line(Math.min(selection.line, view.state.doc.lines));
+    view.dispatch({ effects: EditorView.scrollIntoView(line.from, { y: 'nearest' }) });
+  }, [view, selection, tab?.id]);
 
   if (!tab) return null;
   if (screen === 'onboarding') return <Onboarding />;
@@ -57,7 +72,8 @@ export function App({ themes }: AppProps) {
       {screen === 'settings' && <SettingsPage themes={themes} />}
       {/* Hidden, not removed, under settings: the editor keeps its undo history. */}
       <div className={styles.code} hidden={screen !== 'workspace'}>
-        <main className={styles.workspace}>
+        <main className={styles.workspace} data-columns={compared?.runtimes.length}>
+          {compared && <CompareBar tab={tab} compared={compared} />}
           <Editor
             // A new name can switch between TypeScript and JavaScript, so the editor starts again.
             key={`${tab.id}\n${tab.filename}`}
@@ -66,7 +82,7 @@ export function App({ themes }: AppProps) {
             onView={setView}
             onGeometry={onGeometry}
           />
-          <ResultsColumn tab={tab} view={view} geometry={geometry} />
+          <ResultsColumn tab={tab} view={view} geometry={geometry} compared={compared} />
         </main>
         <BottomPanel tab={tab} view={view} />
       </div>

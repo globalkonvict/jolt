@@ -1,0 +1,75 @@
+/* CompareBar.module.css: one 24px line over the editor and the results, set
+ * like a table head: label capitals on the raised ground, a hairline below. */
+
+.lead,
+.heads {
+  height: var(--code-line);
+  border-bottom: var(--hairline) solid var(--color-rule);
+  background: var(--color-raised);
+}
+
+.lead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 0 var(--space-2) 0 var(--space-3);
+}
+
+.label,
+.head {
+  color: var(--color-ink-muted);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.count {
+  overflow: hidden;
+  color: var(--color-ink-muted);
+  font-size: var(--ui-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count[data-differs] {
+  color: var(--color-warning);
+}
+
+.stop {
+  flex: none;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-size: var(--ui-small);
+  cursor: pointer;
+}
+
+.stop:hover {
+  background: var(--color-active-line);
+  color: var(--color-ink);
+}
+
+.heads {
+  display: grid;
+  border-left: var(--hairline) solid var(--color-rule);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 var(--space-3);
+  text-overflow: ellipsis;
+}
+
+.head + .head {
+  border-left: var(--hairline) solid var(--color-rule);
+}

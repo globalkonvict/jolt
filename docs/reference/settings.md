@@ -45,18 +45,28 @@ Settings are kept in `settings.json` in the app data folder (the settings page s
 
 ## Appearance
 
-| Key                | Value | Default    | What it does                                                                       |
-| ------------------ | ----- | ---------- | ---------------------------------------------------------------------------------- |
-| `appearance.theme` | text  | `"system"` | Theme. Add your own: drop a theme file into the themes folder, then reload themes. |
+| Key                | Value | Default    | What it does                                                                                                 |
+| ------------------ | ----- | ---------- | ------------------------------------------------------------------------------------------------------------ |
+| `appearance.theme` | text  | `"system"` | Theme. Add your own: drop a Jolt or VS Code colour theme (.json) into the themes folder, then reload themes. |
 
 ## Runtimes
 
-| Key                  | Value                                 | Default  | What it does                                                                             |
-| -------------------- | ------------------------------------- | -------- | ---------------------------------------------------------------------------------------- |
-| `runtimes.preferred` | `"auto"`, `"node"`, `"bun"`, `"deno"` | `"auto"` | Runtime for new tabs. Each tab can still use any runtime.                                |
-| `runtimes.nodePath`  | text                                  | `""`     | Node.js executable. A full path to use before any other Node.js. Leave empty to find it. |
-| `runtimes.bunPath`   | text                                  | `""`     | Bun executable. A full path to use before any other Bun. Leave empty to find it.         |
-| `runtimes.denoPath`  | text                                  | `""`     | Deno executable. A full path to use before any other Deno. Leave empty to find it.       |
+| Key                   | Value                                 | Default  | What it does                                                                                                        |
+| --------------------- | ------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| `runtimes.preferred`  | `"auto"`, `"node"`, `"bun"`, `"deno"` | `"auto"` | Runtime for new tabs. Each tab can still use any runtime.                                                           |
+| `runtimes.nodePath`   | text                                  | `""`     | Node.js executable. A full path to use before any other Node.js. Leave empty to find it.                            |
+| `runtimes.bunPath`    | text                                  | `""`     | Bun executable. A full path to use before any other Bun. Leave empty to find it.                                    |
+| `runtimes.denoPath`   | text                                  | `""`     | Deno executable. A full path to use before any other Deno. Leave empty to find it.                                  |
+| `runtimes.denoRead`   | `true` or `false`                     | `true`   | Deno may read files. Jolt’s own folders, and the project folder in project mode, stay readable so the code can run. |
+| `runtimes.denoWrite`  | `true` or `false`                     | `true`   | Deno may write files                                                                                                |
+| `runtimes.denoNet`    | `true` or `false`                     | `true`   | Deno may use the network                                                                                            |
+| `runtimes.denoEnv`    | `true` or `false`                     | `true`   | Deno may read environment variables. Including the ones you set in Jolt.                                            |
+| `runtimes.denoRun`    | `true` or `false`                     | `true`   | Deno may start other programs                                                                                       |
+| `runtimes.denoSys`    | `true` or `false`                     | `true`   | Deno may read system information. Such as the host name and free memory.                                            |
+| `runtimes.denoFfi`    | `true` or `false`                     | `true`   | Deno may load native libraries                                                                                      |
+| `runtimes.denoImport` | `true` or `false`                     | `true`   | Deno may import modules from the web                                                                                |
+
+Deno permissions: Each switch turned off makes that action fail with a NotCapable error instead of asking. Node.js and Bun have no such switches.
 
 ## Packages
 

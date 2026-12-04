@@ -8,7 +8,7 @@
 use crate::{format, text};
 use jolt_core::harness::RunDir;
 use jolt_core::protocol::{Event, StopReason};
-use jolt_core::runtimes::{self, DetectOptions, Installed, detect, preferred};
+use jolt_core::runtimes::{self, DetectOptions, Grant, Installed, detect, preferred};
 use jolt_core::stacks::map_event;
 use jolt_core::supervisor::{DEFAULT_LOOP_CAP, Next, RunRequest, Runner, RunnerOptions};
 use jolt_transform::{TransformError, TransformOptions, TransformOutput, transform};
@@ -56,6 +56,7 @@ fn try_run(
         filename: filename.clone(),
         base_dir: Some(base_dir.clone()),
         logpoints: Vec::new(),
+        instrument: true,
     };
     let output = match transform(&source, &options) {
         Ok(output) => output,
@@ -80,7 +81,7 @@ fn try_run(
         .write_module(1, &output.code)
         .map_err(|e| format!("could not write the run file: {e}"))?;
     let adapter = runtimes::adapter(installed.id).expect("detected runtimes have adapters");
-    let command = adapter.run_command(&installed.path, &dir.harness());
+    let command = adapter.run_command(&installed.path, &dir.harness(), &Grant::all());
     let mut runner =
         Runner::start(command, &RunnerOptions::new(&base_dir)).map_err(|e| e.to_string())?;
     let request = RunRequest {

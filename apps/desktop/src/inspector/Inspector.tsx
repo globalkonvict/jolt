@@ -5,18 +5,23 @@
 // demand. Whatever a line reported can be opened here: a value (stepping
 // through a loop's values), an error with its stack, console output, or a
 // syntax error. A visible label names the line, so the panel never has to be
-// matched to its result from memory.
-// Talks to: the controller (selection, expand) and `ValueTree`.
+// matched to its result from memory. While a tab compares runtimes, every
+// runtime's result for the line is listed in full, as the results column cuts them.
+// Talks to: the controller (selection, expand), the comparison, the viewers.
 
 import type { Preview } from '@jolt/protocol';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, type ReactNode, useState } from 'react';
+import type { CompareLine } from '../results/compare';
+import { type TabComparison, useComparison } from '../results/useComparison';
 import { useController } from '../state/context';
 import type { RunData } from '../state/run';
+import { runtimeName } from '../state/session';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
+import { type ViewerId, viewersFor } from '../viewers/registry';
 import styles from './Inspector.module.css';
-import { ValueTree } from './ValueTree';
+import { VIEWER_PANEL_ID, ViewerTabs, viewerTabId } from './ViewerTabs';
 
 /** What a line reported, in the form the inspector shows it. */
 type Subject =
@@ -48,7 +53,10 @@ export function Inspector() {
   const controller = useController();
   const selection = useStore(controller.app, (s) => s.selection);
   const run = useStore(controller.runs, (all) => (selection ? all[selection.tab] : undefined));
+  const tab = useStore(controller.app, (s) => s.tabs.find((t) => t.id === selection?.tab));
+  const compared = useComparison(tab);
   const [picked, setPicked] = useState<number | null>(null);
+  const [choice, setChoice] = useState<{ line: string; id: ViewerId } | null>(null);
   const line = selection?.line ?? 0;
   const problem = run?.problems.find((p) => p.line === line);
   const subject =
@@ -61,13 +69,36 @@ export function Inspector() {
 
   const values = subject.kind === 'values' ? subject.values : [];
   const index = picked !== null && picked < values.length ? picked : values.length - 1;
+  const shown =
+    subject.kind === 'values' ? values[index] : subject.kind === 'one' ? subject.value : null;
+  const viewers = shown ? viewersFor(shown) : [];
+  const lineKey = `${selection.tab}:${line}`;
+  const viewer = viewers.find((v) => choice?.line === lineKey && v.id === choice.id) ?? viewers[0];
   return (
     <div className={styles.inspector}>
       <div className={styles.header}>
         <h2 className={styles.heading}>{strings.inspector.heading(line)}</h2>
         {subject.kind === 'one' && <span className={styles.source}>{subject.source}</span>}
+        {viewers.length > 1 && (
+          <ViewerTabs
+            viewers={viewers}
+            current={viewer.id}
+            onPick={(id) => setChoice({ line: lineKey, id })}
+          />
+        )}
         {values.length > 1 && (
           <div className={styles.stepper}>
+            {/* Value history (ADR 0025): drag or use the arrow keys to scrub through every recorded value. */}
+            <input
+              type="range"
+              className={styles.scrubber}
+              min={1}
+              max={values.length}
+              value={index + 1}
+              aria-label={strings.inspector.scrub}
+              aria-valuetext={strings.inspector.iteration(index + 1, values.length)}
+              onChange={(event) => setPicked(Number(event.target.value) - 1)}
+            />
             <button
               type="button"
               className={styles.step}
@@ -92,17 +123,68 @@ export function Inspector() {
           </div>
         )}
       </div>
+      {compared && <Runtimes compared={compared} entry={compared.comparison.lines.get(line)} />}
       {subject.kind === 'problem' ? (
         <p className={styles.problem}>{subject.text}</p>
       ) : (
-        <ValueTree
-          key={`${selection.tab}:${line}:${index}:${run.shown?.token}`}
-          value={subject.kind === 'values' ? values[index] : subject.value}
-          expanded={run.shown?.expanded ?? new Map()}
-          onFetch={(handle) => controller.expand(selection.tab, handle)}
-          label={strings.inspector.tree(line)}
-        />
+        shown && (
+          <ViewerPanel tabbed={viewers.length > 1} id={viewer.id}>
+            <viewer.Component
+              key={`${lineKey}:${index}:${run.shown?.token}:${viewer.id}`}
+              value={shown}
+              expanded={run.shown?.expanded ?? new Map()}
+              onFetch={(handle) => controller.expand(selection.tab, handle)}
+              label={strings.inspector.tree(line)}
+            />
+          </ViewerPanel>
+        )
       )}
     </div>
+  );
+}
+
+/** The shown viewer, as the tab panel the viewer tabs control when there are tabs (WAI-ARIA tabs pattern). */
+function ViewerPanel({
+  tabbed,
+  id,
+  children,
+}: {
+  tabbed: boolean;
+  id: ViewerId;
+  children: ReactNode;
+}) {
+  if (!tabbed) return children;
+  return (
+    <div role="tabpanel" id={VIEWER_PANEL_ID} aria-labelledby={viewerTabId(id)}>
+      {children}
+    </div>
+  );
+}
+
+/** Each compared runtime's result for the line, in full; on the warning ground where they differ. */
+function Runtimes({
+  compared,
+  entry,
+}: {
+  compared: TabComparison;
+  entry: CompareLine | undefined;
+}) {
+  if (!entry) return null;
+  return (
+    <>
+      {entry.differs && <p className={styles.differs}>{strings.compare.differsHere}</p>}
+      <dl
+        className={styles.compare}
+        data-differs={entry.differs || undefined}
+        aria-label={strings.compare.runtimesLabel}
+      >
+        {entry.cells.map((cell, i) => (
+          <Fragment key={compared.runtimes[i].path}>
+            <dt>{runtimeName(compared.runtimes[i])}</dt>
+            <dd data-kind={cell?.kind ?? 'none'}>{cell?.text ?? strings.compare.nothing}</dd>
+          </Fragment>
+        ))}
+      </dl>
+    </>
   );
 }

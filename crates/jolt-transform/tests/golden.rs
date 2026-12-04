@@ -48,6 +48,7 @@ fn outputs_match_the_golden_files() {
             filename: filename.to_string(),
             base_dir: Some(PathBuf::from("/project")),
             logpoints: Vec::new(),
+            instrument: true,
         };
         let actual = transform(&source, &options)
             .unwrap_or_else(|e| panic!("{filename}: {e}"))

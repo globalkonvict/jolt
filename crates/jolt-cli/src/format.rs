@@ -125,6 +125,17 @@ fn inner(value: &Preview) -> String {
         Preview::Truncated { summary, .. } => format!("[{summary}]"),
         Preview::Getter => "[Getter]".into(),
         Preview::Other { description } => format!("[{description}]"),
+        // The terminal shows the status line only; the app has the full viewer.
+        Preview::Response {
+            status,
+            status_text,
+            url,
+            ..
+        } => {
+            let parts = [status.to_string(), status_text.clone(), url.clone()];
+            let shown: Vec<_> = parts.into_iter().filter(|p| !p.is_empty()).collect();
+            format!("Response {{ {} }}", shown.join(" "))
+        }
     }
 }
 
@@ -186,7 +197,7 @@ fn one_line(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jolt_core::protocol::{Entry, ErrorInfo, MapEntry};
+    use jolt_core::protocol::{Entry, ErrorInfo, MapEntry, ResponseBody};
 
     fn num(n: &str) -> Preview {
         Preview::Number { value: n.into() }
@@ -214,6 +225,24 @@ mod tests {
             "\"ab\"… 3 more characters"
         );
         assert_eq!(inner(&Preview::Symbol { description: None }), "Symbol()");
+        let response = |status_text: &str, url: &str| Preview::Response {
+            status: 200,
+            status_text: status_text.into(),
+            url: url.into(),
+            headers: vec![],
+            body: ResponseBody::Reading,
+        };
+        let url = "https://example.com/";
+        assert_eq!(
+            inner(&response("OK", url)),
+            "Response { 200 OK https://example.com/ }"
+        );
+        assert_eq!(
+            inner(&response("", url)),
+            "Response { 200 https://example.com/ }"
+        );
+        // `new Response('x')` has neither status text nor URL.
+        assert_eq!(inner(&response("", "")), "Response { 200 }");
     }
 
     #[test]

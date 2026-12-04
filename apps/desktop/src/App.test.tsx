@@ -1,7 +1,7 @@
 // App.test.tsx: the main window, driven by keyboard on a hand-driven backend.
 
 import type { Preview } from '@jolt/protocol';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
@@ -90,6 +90,11 @@ describe('App', () => {
     expect(screen.getByText(strings.inspector.iteration(2, 2))).toBeTruthy();
     await user.click(screen.getByRole('button', { name: strings.inspector.previous }));
     expect(screen.getByText(strings.inspector.iteration(1, 2))).toBeTruthy();
+    // The value-history scrubber follows the same position and moves it too.
+    const scrubber = screen.getByRole('slider', { name: strings.inspector.scrub });
+    expect(scrubber.getAttribute('aria-valuetext')).toBe(strings.inspector.iteration(1, 2));
+    fireEvent.change(scrubber, { target: { value: '2' } });
+    expect(screen.getByText(strings.inspector.iteration(2, 2))).toBeTruthy();
   });
 
   it('shows the console with line links, and switches panels with the arrow keys', async () => {
@@ -186,5 +191,20 @@ describe('App', () => {
     expect(screen.queryByText(strings.packages.missingTail(1))).toBeNull();
     expect(await ipc.packages()).toMatchObject([{ name: 'zod' }]);
     expect(document.activeElement?.closest('.cm-editor')).not.toBeNull();
+  });
+
+  it('gives focus back to the code when a sheet opened from the palette closes, and on Stop comparing', async () => {
+    const { controller, user } = await renderApp();
+    const inEditor = () => document.activeElement?.closest('.cm-editor') ?? null;
+    act(() => controller.openSheet('palette'));
+    // The palette's own field has focus, and is gone once the compare sheet replaces it.
+    act(() => controller.openSheet('compare'));
+    const deno = screen.getByRole('checkbox', { name: /Deno/ });
+    await user.click(deno);
+    await user.click(screen.getByRole('button', { name: strings.compare.start }));
+    expect(inEditor()).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: strings.compare.stop }));
+    expect(controller.app.get().tabs[0].compare).toEqual([]);
+    expect(inEditor()).not.toBeNull();
   });
 });

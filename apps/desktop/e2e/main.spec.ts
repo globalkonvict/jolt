@@ -35,17 +35,21 @@ test('each result sits on its line, also after scrolling', async ({ page }) => {
     const rows = results(page).locator('button[data-line]');
     const count = await rows.count();
     expect(count).toBeGreaterThan(0);
+    let compared = 0;
     for (let i = 0; i < count; i += 1) {
       const row = rows.nth(i);
       const line = Number(await row.getAttribute('data-line'));
       const box = await row.boundingBox();
-      const lineBox = await page
-        .locator('.cm-line')
-        .nth(line - 1)
-        .boundingBox();
+      // By its number in the gutter: the editor leaves lines far off screen out of the page.
+      const number = page.locator('.cm-lineNumbers .cm-gutterElement').getByText(String(line), {
+        exact: true,
+      });
+      const lineBox = (await number.count()) === 1 ? await number.boundingBox() : null;
       if (!box || !lineBox) continue; // Outside the visible area.
       expect(Math.abs(box.y - lineBox.y), `line ${line}`).toBeLessThan(1);
+      compared += 1;
     }
+    expect(compared, 'rows checked against their lines').toBeGreaterThan(0);
   };
   await check();
   await page.locator('.cm-scroller').evaluate((el) => {
@@ -57,6 +61,16 @@ test('each result sits on its line, also after scrolling', async ({ page }) => {
   await results(page).hover();
   await page.mouse.wheel(0, -150);
   await expect.poll(() => page.locator('.cm-scroller').evaluate((el) => el.scrollTop)).toBe(0);
+  // A row the browser scrolls into view itself (Tab, a screen reader) takes the editor along.
+  await results(page)
+    .locator('button[data-line]')
+    .last()
+    .evaluate((el) => el.focus());
+  await expect
+    .poll(() => page.locator('.cm-scroller').evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(0);
+  // The rows follow on the editor's scroll event, which lands a frame after scrollTop changes.
+  await expect(check).toPass({ timeout: 2_000 });
 });
 
 test('a keyboard user can reach a result and inspect it', async ({ page }) => {

@@ -1,0 +1,87 @@
+/* BenchmarkSheet.module.css: the benchmark results table, laid out with the
+ * one table style (viewers/Table.module.css). Rates and margins are numbers,
+ * so they sit right-aligned in tabular figures; each selection shows its first
+ * line of code under its name. */
+
+.table {
+  width: 100%;
+}
+
+/* The outer columns line up with the sheet's title and text. */
+.table tr > :first-child {
+  padding-left: var(--space-4);
+}
+
+.table tr > :last-child {
+  padding-right: var(--space-4);
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The head cells come from the shared style, which aligns left. */
+th.number {
+  text-align: right;
+}
+
+.selection {
+  display: flex;
+  flex-direction: column;
+  max-width: 28em;
+  padding-block: var(--space-1);
+  font-weight: 400;
+  text-align: left;
+}
+
+.code {
+  overflow: hidden;
+  color: var(--color-ink-muted);
+  font-family: var(--font-code);
+  font-size: var(--ui-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Verdicts and reasons are Jolt's words, so they are in the sans (the
+ * Constant Width Rule); the shared cell style sets the mono. */
+td.words {
+  font-family: var(--font-ui);
+  font-size: var(--ui-small);
+}
+
+.muted,
+[data-verdict="tie"] {
+  color: var(--color-ink-muted);
+}
+
+[data-verdict="fastest"] {
+  font-weight: 700;
+}
+
+.wrap {
+  white-space: normal;
+}
+
+.lead,
+.status,
+.caveat {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) 0;
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+
+.lead,
+.caveat {
+  color: var(--color-ink-muted);
+}
+
+.status:empty {
+  display: none;
+}
+
+.caveat {
+  font-size: var(--ui-small);
+}
