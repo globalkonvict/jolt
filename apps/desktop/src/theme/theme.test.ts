@@ -57,6 +57,12 @@ describe('themes', () => {
     },
   );
 
+  it.each(Object.values(THEMES))('$name sets every token the dark theme sets', (theme) => {
+    // A built-in theme is not laid over another, so a missing token would be unset.
+    expect(Object.keys(theme.colors).sort()).toEqual(Object.keys(THEMES.dark.colors).sort());
+    expect(Object.keys(theme.syntax).sort()).toEqual(Object.keys(THEMES.dark.syntax).sort());
+  });
+
   it('sets custom properties and the colour scheme', () => {
     const root = document.createElement('div');
     applyTheme(THEMES.light, root);
