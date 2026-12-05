@@ -55,7 +55,8 @@ export function Inspector() {
   const run = useStore(controller.runs, (all) => (selection ? all[selection.tab] : undefined));
   const tab = useStore(controller.app, (s) => s.tabs.find((t) => t.id === selection?.tab));
   const compared = useComparison(tab);
-  const [picked, setPicked] = useState<number | null>(null);
+  // Both are kept per line, so another line opens on its newest value and its first viewer.
+  const [picked, setPicked] = useState<{ line: string; index: number } | null>(null);
   const [choice, setChoice] = useState<{ line: string; id: ViewerId } | null>(null);
   const line = selection?.line ?? 0;
   const problem = run?.problems.find((p) => p.line === line);
@@ -67,12 +68,14 @@ export function Inspector() {
     return <p className={styles.empty}>{strings.panel.emptyInspector}</p>;
   }
 
+  const lineKey = `${selection.tab}:${line}`;
   const values = subject.kind === 'values' ? subject.values : [];
-  const index = picked !== null && picked < values.length ? picked : values.length - 1;
+  const mine = picked?.line === lineKey ? picked.index : null;
+  const index = mine !== null && mine < values.length ? mine : values.length - 1;
+  const pick = (next: number) => setPicked({ line: lineKey, index: next });
   const shown =
     subject.kind === 'values' ? values[index] : subject.kind === 'one' ? subject.value : null;
   const viewers = shown ? viewersFor(shown) : [];
-  const lineKey = `${selection.tab}:${line}`;
   const viewer = viewers.find((v) => choice?.line === lineKey && v.id === choice.id) ?? viewers[0];
   return (
     <div className={styles.inspector}>
@@ -97,14 +100,14 @@ export function Inspector() {
               value={index + 1}
               aria-label={strings.inspector.scrub}
               aria-valuetext={strings.inspector.iteration(index + 1, values.length)}
-              onChange={(event) => setPicked(Number(event.target.value) - 1)}
+              onChange={(event) => pick(Number(event.target.value) - 1)}
             />
             <button
               type="button"
               className={styles.step}
               aria-label={strings.inspector.previous}
               disabled={index === 0}
-              onClick={() => setPicked(index - 1)}
+              onClick={() => pick(index - 1)}
             >
               <ChevronLeft size={14} aria-hidden="true" />
             </button>
@@ -116,7 +119,7 @@ export function Inspector() {
               className={styles.step}
               aria-label={strings.inspector.next}
               disabled={index === values.length - 1}
-              onClick={() => setPicked(index + 1)}
+              onClick={() => pick(index + 1)}
             >
               <ChevronRight size={14} aria-hidden="true" />
             </button>
