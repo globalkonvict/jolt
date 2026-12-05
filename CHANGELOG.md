@@ -29,4 +29,5 @@ Nothing has been released yet. Everything below will be in the first release.
 - A settings page backed by a hand-editable `settings.json`.
 - Dark and light themes that can follow the system, plus your own themes and VS Code colour themes.
 - The `jolt` command line: `jolt run file.ts` prints each line's result, and `jolt runtimes` lists what was found.
+- Installers for macOS (Apple silicon and Intel), Windows (`.msi` and `.exe`) and Linux (`.AppImage`, `.deb` and `.rpm`).
 - A website with the user guide, contributor guides, this changelog, the roadmap, a comparison with other tools, and a demo of the real window that runs in the page.
