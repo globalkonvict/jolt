@@ -1,36 +1,79 @@
 # Jolt
 
-A small, fast desktop playground for JavaScript and TypeScript: code runs as you type and each line's result appears beside it. "Jolt" is a working name.
+A small, fast desktop scratchpad for JavaScript and TypeScript. Code runs as you type, and each line's result appears beside it, in the Node.js, Bun or Deno you already have. "Jolt" is a working name.
 
-> **Status:** early development. Build progress is in [PROGRESS.md](PROGRESS.md); the full specification is [BUILD_BRIEF.md](BUILD_BRIEF.md). There is no release yet.
+![Jolt: code on the left, each line's result on the right](docs/screenshots/hero-dark@2x.png)
+
+> **Status:** no release yet. Installers for macOS, Windows and Linux are coming; until then, [build from source](#build-from-source).
+
+## Install
+
+Installers will be on the releases page. You also need one JavaScript runtime: [Node.js](https://nodejs.org) 22.12 or newer, [Bun](https://bun.sh) 1.2 or newer, or [Deno](https://deno.com) 2.0 or newer. If none is installed, Jolt offers to download Node.js for itself only, with no administrator rights. Supported systems: macOS 13+, Windows 10 and 11, and Linux with WebKitGTK 4.1 ([support matrix](docs/SUPPORT_MATRIX.md)).
+
+## Quick start
+
+1. Open Jolt. The first tab already holds a short example, with its results beside it.
+2. Type. After a short pause, every line shows its value. Errors appear at the line that threw them.
+3. Click a result to open it in the inspector: a tree, a table, a JSON view or an HTTP response.
+4. End a line with `//?` to see its value inside a function or a loop.
+5. Press Cmd+Shift+P (Ctrl+Shift+P on Windows and Linux) for every command.
+
+## Features
+
+- **Results beside your code,** in JavaScript, TypeScript, JSX and TSX, with no build step.
+- **Your own runtime,** chosen per tab: Node.js, Bun or Deno, found wherever nvm, fnm, Volta, asdf, mise, Homebrew or Scoop put them.
+- **Compare runtimes:** run one tab on two or three runtimes and see the lines that differ.
+- **Benchmark** two selections against each other.
+- **A console** with the line each message came from, including `console.table` and groups.
+- **npm packages:** missing imports are detected and installed into a folder of Jolt's own, never into your project.
+- **Project mode:** open a folder, and its relative imports, `node_modules` and runtime version apply.
+- **Environment variables,** per tab or from a `.env` file, and Deno permission switches.
+- **Safe to experiment:** a time limit stops runaway loops, and everything your code started is stopped with it.
+- **Snippets, formatting, themes** (dark, light, your own, or VS Code themes), a command palette and a native menu.
+- **Private:** no account, no telemetry, and no network use except what you ask for.
+- **The `jolt` command** runs a file through the same engine in a terminal.
+
+## Numbers
+
+Measured on an Apple M4 with macOS 27, from the release build. Every number has a budget that `pnpm verify --full` enforces ([PERFORMANCE.md](docs/PERFORMANCE.md)).
+
+| What                                          | Measured | Budget |
+| --------------------------------------------- | -------- | ------ |
+| Installer (macOS `.dmg`)                      | 7.4 MB   | 15 MB  |
+| JavaScript loaded at start-up                 | 0.78 MB  | 1.5 MB |
+| Transform of a 200-line file, 95th percentile | 0.13 ms  | 5 ms   |
+
+## How it works
+
+You type JavaScript or TypeScript in the window. After a short pause, Rust parses your code and rewrites it so that each line reports its own value. That rewritten module runs in a fresh process of the Node.js, Bun or Deno already on your computer. A small script that Jolt loads into that process, the harness, sends each result back as a structured message. The window shows each result beside the line that produced it, and drops anything that belongs to an older run.
+
+The window is the operating system's own webview, driven by [Tauri](https://tauri.app). [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) has the diagrams.
 
 ## Build from source
 
-You need Rust (via [rustup](https://rustup.rs)), Node.js 22.12 or newer, and pnpm. `pnpm verify` also needs cargo-deny, cargo-llvm-cov and actionlint; [docs/STACK.md](docs/STACK.md) lists exact versions.
+You need Rust (through [rustup](https://rustup.rs)), Node.js 22.12 or newer, pnpm, and [Tauri's prerequisites](https://tauri.app/start/prerequisites/) for your system.
 
 ```sh
-pnpm install   # installs JS tools and the git commit-message hook
-pnpm verify    # runs every check and ends with VERIFY: PASS or VERIFY: FAIL
+pnpm install   # installs the packages and the git commit-message hook
+pnpm dev       # builds and opens the desktop app
+pnpm verify    # runs every check; ends with VERIFY: PASS or VERIFY: FAIL
 ```
 
-## Try the engine
-
-There is no desktop app yet. The `jolt` command runs a file through the same engine, on the Node.js, Bun or Deno you already have, and prints each line's result beside it:
+`pnpm dev:web` runs the window in your browser instead, replaying recorded runs. Without the window, the `jolt` command runs a file through the same engine:
 
 ```sh
 cargo run -q -p jolt-cli -- run scratch.ts
-cargo run -q -p jolt-cli -- runtimes
 ```
 
-Options and exit codes: [docs/reference/cli.md](docs/reference/cli.md).
+## Contributing
 
-## Repository map
+Start with [Your first change in 30 minutes](docs/tutorials/first-change.md), then [CONTRIBUTING.md](CONTRIBUTING.md). Jolt is built to be extended: there is a one-page guide each for adding a runtime, an output viewer, a theme, a setting and a command. Everything else is indexed in [docs/README.md](docs/README.md).
 
-- [AGENTS.md](AGENTS.md): rules for AI coding agents (and a good summary for humans).
-- [docs/adr/](docs/adr/README.md): architecture decisions.
-- [docs/STACK.md](docs/STACK.md): toolchain and dependency versions.
-- [docs/reference/](docs/reference/cli.md): the `jolt` command and the [run protocol](docs/reference/protocol.md).
+- [CHANGELOG.md](CHANGELOG.md): what changed.
+- [docs/ROADMAP.md](docs/ROADMAP.md): what is planned.
+- [SECURITY.md](SECURITY.md): how to report a vulnerability.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): how we treat each other.
 
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE). Jolt includes open-source software listed, with its licences, in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

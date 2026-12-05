@@ -1,0 +1,26 @@
+name: Feature request
+description: An idea that would make Jolt better.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check docs/ROADMAP.md first: your idea may already be planned, or set aside with a reason.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The task or problem, not the solution yet.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: How you imagine it working.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?

@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to Jolt are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Jolt uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). [How to cut a release](docs/how-to/cut-a-release.md) explains how an entry moves from Unreleased to a version.
+
+## [Unreleased]
+
+Nothing has been released yet. Everything below will be in the first release.
+
+### Added
+
+- Code runs as you type, and each line's result appears beside it, in JavaScript or TypeScript (JSX and TSX too).
+- Your own Node.js 22.12+, Bun 1.2+ or Deno 2.0+ runs the code, chosen per tab. Jolt finds runtimes installed with nvm, fnm, Volta, asdf, mise, n, Homebrew, Scoop, Chocolatey or the official installers.
+- Without a runtime, Jolt can download Node.js LTS for itself only, checked against its published SHA-256, with no administrator rights.
+- Live mode, which runs after a pause in typing, and manual mode, which runs on Cmd or Ctrl+Enter. Stop and a time limit for runaway code.
+- Errors appear at the line that threw them, with the stack mapped back to your code.
+- A console panel with the line each message came from, including `console.table`, groups, `time`, `count` and `assert`.
+- An inspector for any result: an expandable tree, a table, a JSON tree, an HTTP response view, and a scrubber through the values a line produced.
+- `//?` at the end of a line reports that line's value anywhere, and logpoints do the same without editing the code.
+- Compare mode runs one tab on two or three runtimes and marks the lines whose results differ.
+- Benchmark mode times two or more selections against each other.
+- Deno permission switches, shown as "Limited permissions" in the status line.
+- Tabs, with the whole session restored on restart.
+- Project mode: open a folder, and its relative imports, `node_modules` and runtime version apply.
+- Missing packages are detected and installed into a folder of Jolt's own, never into your project.
+- Environment variables, for all tabs, per tab, or from a `.env` file.
+- Snippets: save, search, insert, import and export.
+- Formatting on demand and on save, with dprint built in or the project's own formatter.
+- A command palette, keyboard shortcuts and a native menu for every command.
+- A settings page backed by a hand-editable `settings.json`.
+- Dark and light themes that can follow the system, plus your own themes and VS Code colour themes.
+- The `jolt` command line: `jolt run file.ts` prints each line's result, and `jolt runtimes` lists what was found.
