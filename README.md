@@ -2,6 +2,8 @@
 
 A small, fast desktop scratchpad for JavaScript and TypeScript. Code runs as you type, and each line's result appears beside it, in the Node.js, Bun or Deno you already have. "Jolt" is a working name.
 
+**Website:** <https://jolt.sarthakwarlock.workers.dev>, with the user guide, a demo of the real window that runs in the page, and the changelog.
+
 ![Jolt: code on the left, each line's result on the right](docs/screenshots/hero-dark@2x.png)
 
 > **Status:** no release yet. Installers for macOS, Windows and Linux are coming; until then, [build from source](#build-from-source).
