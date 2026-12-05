@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "commit": "75c0585",
+  "commit": "4086ba2",
   "machine": {
     "cpu": "Apple M4",
     "memoryGb": 16,
@@ -12,30 +12,30 @@
   "installers": [
     {
       "name": "dmg/Jolt_0.1.0_aarch64.dmg",
-      "bytes": 7782221
+      "bytes": 7783951
     }
   ],
-  "startupJsBytes": 816044,
+  "startupJsBytes": 816611,
   "transform": {
-    "p95Ms": 0.123,
+    "p95Ms": 0.127,
     "runs": 2000
   },
   "coldStartMs": {
-    "median": 352,
-    "all": [731, 352, 356, 345, 341]
+    "median": 357,
+    "all": [1114, 363, 347, 357, 346]
   },
   "firstResultMs": {
-    "median": 468
+    "median": 480
   },
   "idleMemoryBytes": {
-    "total": 318947328,
-    "app": 109035520,
-    "webview": 109182976,
-    "runner": 100728832
+    "total": 319422464,
+    "app": 109314048,
+    "webview": 109248512,
+    "runner": 100859904
   },
   "keystrokeMs": {
-    "p50": 350,
-    "p95": 351,
+    "p50": 349,
+    "p95": 350,
     "samples": 150,
     "pauseMs": 300
   }

@@ -43,10 +43,10 @@ Measured on 2026-12-05 on an Apple M4 (16 GB, macOS 27.0.1) from the release bui
 | ------------------------------------------------- | ------------------------------------------------- | ------ |
 | Installer (macOS `.dmg`)                          | 7.4 MB                                            | 15 MB  |
 | JavaScript loaded at start-up                     | 0.78 MB                                           | 1.5 MB |
-| Transform of a 200-line file, 95th percentile     | 0.12 ms                                           | 5 ms   |
-| Launch to a window you can type in                | 352 ms                                            | none   |
-| Keystroke to result                               | 350 ms, of which 300 ms is the pause after typing | none   |
-| Memory at idle: app, webview, two Node.js runners | 304 MB                                            | none   |
+| Transform of a 200-line file, 95th percentile     | 0.13 ms                                           | 5 ms   |
+| Launch to a window you can type in                | 357 ms                                            | none   |
+| Keystroke to result                               | 349 ms, of which 300 ms is the pause after typing | none   |
+| Memory at idle: app, webview, two Node.js runners | 305 MB                                            | none   |
 
 ## How it works
 
