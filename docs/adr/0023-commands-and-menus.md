@@ -26,9 +26,11 @@ BUILD_BRIEF section 3.1 asks for a command palette, every action reachable by ke
 
 Chosen option: a TypeScript registry, `apps/desktop/src/commands/registry.ts`. A command is:
 
-- `id` (`tab.new`), `title`, `section` (the menu it sits under);
-- an optional `shortcut` in CodeMirror's key notation (`Mod-t`);
+- an id (`tab.new`), the key of its entry, and `menu`, the menu it sits under;
+- optional `keys`, a list of shortcuts in CodeMirror's key notation (`Mod-t`);
 - `run(context)`, and an optional `enabled(context)`.
+
+The title lives in `strings.commands`, keyed by the id, so all text stays in one module. (Amended 2026-12-05 after the M6 consistency read: the first version named the fields `section`, `shortcut` and `title`; the shipped `Command` interface is as above.)
 
 From the one list:
 

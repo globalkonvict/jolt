@@ -96,8 +96,7 @@ export function parseUserTheme(text: string, fileName?: string): Theme | string 
 function builtIn(): ThemeOption[] {
   return [
     { id: 'system', name: strings.themes.system, theme: null },
-    { id: 'dark', name: THEMES.dark.name, theme: THEMES.dark },
-    { id: 'light', name: THEMES.light.name, theme: THEMES.light },
+    ...Object.entries(THEMES).map(([id, theme]) => ({ id, name: theme.name, theme })),
   ];
 }
 

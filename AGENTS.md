@@ -1,6 +1,6 @@
 # AGENTS.md — rules for AI coding agents
 
-This is the single rules file for every AI agent working in this repository (Claude Code, `agy`, or any other). `CLAUDE.md` imports it and `GEMINI.md` points to it. Human contributors will find the same rules in `CONTRIBUTING.md` once it is written.
+This is the single rules file for every AI agent working in this repository (Claude Code, `agy`, or any other). `CLAUDE.md` imports it and `GEMINI.md` points to it. Human contributors start at `CONTRIBUTING.md`, which points back here for the code rules.
 
 ## What this repository is
 
@@ -10,14 +10,14 @@ Jolt is a desktop scratchpad where JavaScript or TypeScript runs as you type and
 
 ```text
 apps/desktop/          Tauri app: src/ (React), src-tauri/ (thin Rust shell)
-apps/website/          Astro + Starlight site
+apps/website/          Astro + Starlight site (from M7)
 crates/jolt-transform/ parsing, type stripping, instrumentation, source maps
 crates/jolt-core/      runtimes, process supervision, protocol, persistence
 crates/jolt-cli/       the `jolt` command-line binary
 packages/harness/      zero-dependency JS that runs inside the user's runtime
 packages/protocol/     generated TypeScript types (never edit by hand)
 docs/                  architecture, ADRs, guides, AI working files
-scripts/               verify, measure, release helpers
+scripts/               verify and helper scripts
 product.json           product name, identifier and URLs (rename = edit this file)
 ```
 

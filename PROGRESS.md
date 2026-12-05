@@ -5,8 +5,8 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 ## Current state
 
 - **Run scope:** this run covers milestones M5, M6, M7 and M8, in order (ADR 0026). Earlier runs: M0 and M1 (ADR 0002), M2 to M4 (ADR 0017).
-- **Active milestone:** M6, documentation, on branch `milestone/m6`.
-- **Next action:** write the section 11 documents, run the five newcomer tests and the agy consistency read.
+- **Active milestone:** M7, the website, on branch `milestone/m7` (M6 merged to `main`).
+- **Next action:** start M7: re-read BUILD_BRIEF section 12 and the M7 entry in section 15, then the Impeccable shape brief for the website.
 
 ## Milestones
 
@@ -18,7 +18,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | M3 — Everyday features             | done        | `4cb9ed7`   |
 | M4 — Differentiators               | done        | `6714aee`   |
 | M5 — Design and accessibility pass | done        | `5a3ac9f`   |
-| M6 — Documentation                 | not started |             |
+| M6 — Documentation                 | done        | `484666f`   |
 | M7 — Website                       | not started |             |
 | M8 — Release readiness and audit   | not started |             |
 
@@ -135,6 +135,21 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 - [x] Ponytail review of the M5 diff, findings acted on
   - 9 findings (T-021), all fixed; five with tests that fail without the fix.
 - [x] Gate: `pnpm verify` PASS after the last M5 commit, merged to `main` (last M5 work commit `5a3ac9f`)
+
+## M6 checklist (BUILD_BRIEF section 15)
+
+- [x] Everything in section 11:
+  - root files: README rewritten (screenshot, install, quick start, features, measured numbers, how it works in five sentences, links), CONTRIBUTING, CODE_OF_CONDUCT (Contributor Covenant 3.0), SECURITY, LICENSE, CHANGELOG, THIRD_PARTY_NOTICES (generated and checked), AGENTS/CLAUDE/GEMINI, `.editorconfig`, issue and PR templates;
+  - tutorial: `docs/tutorials/first-change.md`, rehearsed in a scratch worktree;
+  - how-to: the five extension guides, debugging, a setting end to end, cutting a release, updating dependencies;
+  - reference: protocol, settings, theme tokens (now generated), CLI, IPC, shortcuts, CI; rustdoc and TypeDoc built by `pnpm verify`;
+  - explanation: ARCHITECTURE.md with three Mermaid diagrams, security model, why no bundled runtime, webview differences, glossary;
+  - project: ROADMAP, STACK, PERFORMANCE (gating numbers; M8 adds `scripts/measure`), SUPPORT_MATRIX, HANDOFF, NAMING; `docs/README.md` indexes it all.
+- [x] All five newcomer tests pass (T-025 to T-029, haiku, no hints, `pnpm verify` PASS in each worktree; `docs/ai/NEWCOMER_TESTS.md`), guides fixed from their findings
+- [x] Docs checks green (markdown lint, links, rustdoc, TypeDoc, Biome format of Markdown)
+- [x] `agy` whole-repo consistency read (T-030) done and its findings resolved
+  - Read-only (`--mode plan`), strongest model at high effort; 28 findings, all checked: 27 true and fixed, 1 partly (`docs/ai/CONSISTENCY_READ.md`).
+- [x] Gate: `pnpm verify` PASS after the last M6 commit, merged to `main` (last M6 work commit `484666f`)
 
 ## Decisions and assumptions
 

@@ -2,7 +2,8 @@
 //
 // Why it exists: themes switch at run time with no rebuild (ADR 0005). A theme
 // sets `--color-<name>` and `--syntax-<name>` on the root element; components
-// only ever read those custom properties. Dark and light ship built in.
+// only ever read those custom properties. Dark and light ship built in; `THEMES`
+// is the registry of built-in themes (BUILD_BRIEF section 7).
 // Talks to: the document root and the system colour-scheme setting.
 
 import dark from './dark.json';
@@ -20,11 +21,15 @@ export interface Theme {
   syntax: Record<string, string>;
 }
 
-/** The built-in themes. */
-export const THEMES: Record<'dark' | 'light', Theme> = {
+/**
+ * The built-in themes, in the order Settings lists them. Dark and light are the
+ * pair that "system" follows. To add one, add its JSON file here
+ * (docs/how-to/add-a-theme.md); the tests check its contrast and its tokens.
+ */
+export const THEMES = {
   dark: dark as Theme,
   light: light as Theme,
-};
+} satisfies Record<string, Theme>;
 
 /**
  * Sets a theme's tokens on `root`.

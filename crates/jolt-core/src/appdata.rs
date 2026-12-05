@@ -49,7 +49,7 @@ impl fmt::Display for FileError {
         match self {
             FileError::NotAllowed(name) => write!(
                 f,
-                "\"{name}\" is not a file name this folder accepts. Use a plain name ending in .ts, .tsx, .js, .jsx or .mjs."
+                "\"{name}\" is not a file name this folder accepts. Use a plain name ending in .ts, .tsx, .js, .jsx, .mjs or .mts."
             ),
             FileError::NotAnEnvFile(path) => write!(
                 f,

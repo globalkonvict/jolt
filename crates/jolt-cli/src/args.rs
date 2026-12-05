@@ -1,6 +1,6 @@
 //! Reads the command line into a [`Cli`] value.
 //!
-//! Why it exists: the command surface is two subcommands and three flags, so
+//! Why it exists: the command surface is two subcommands and a few flags, so
 //! plain matching is shorter and clearer than a parsing crate (ADR 0011).
 //! Talks to: `main`, which acts on the result.
 

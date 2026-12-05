@@ -154,4 +154,4 @@ Values are serialized in the harness as a `Preview`, tagged by `kind`. Serializa
 
 ## Versioning
 
-`ready.protocol` must equal Jolt's `PROTOCOL_VERSION`. Version 2 (M4) added the `response` preview. Adding an optional field or a new event type that old readers can ignore is not a version change; renaming or removing a field, or changing a meaning, bumps the version and is noted in `CHANGELOG.md`. Package-install and type-diagnostics messages (BUILD_BRIEF section 6.3) are added with those features in later milestones.
+`ready.protocol` must equal Jolt's `PROTOCOL_VERSION`. Version 2 (M4) added the `response` preview. Adding an optional field or a new event type that old readers can ignore is not a version change; renaming or removing a field, or changing a meaning, bumps the version and is noted in `CHANGELOG.md`. Package installs do not use this protocol: the desktop app runs them through its own commands ([IPC reference](ipc.md)). Type-diagnostics messages (BUILD_BRIEF section 6.3) would be added with type checking, which is on the [roadmap](../ROADMAP.md).

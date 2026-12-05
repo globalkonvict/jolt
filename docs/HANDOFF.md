@@ -29,5 +29,6 @@ What the owner needs to know: assumptions made without asking, and steps only a 
 2. **Confirm the licence.** MIT is the default so the repository is open-source-ready; it stays private until you decide.
 3. **Optional: put Rust on your shell `PATH`.** Add `. "$HOME/.cargo/env"` to your shell profile, or run it in a terminal before `pnpm verify`.
 4. **Create a remote and push** when ready. Nothing has been pushed. CI (`.github/workflows/ci.yml`) runs on the first push.
+5. **Choose a private contact address** for security reports and code of conduct reports, and put it in `SECURITY.md` ("How to report"). `CODE_OF_CONDUCT.md` points there.
 
 Later milestones add signing certificates, updater keys and website deployment here.

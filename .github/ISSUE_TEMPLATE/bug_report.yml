@@ -1,0 +1,55 @@
+name: Bug report
+description: Something in Jolt does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. Please search the existing issues first.
+        A security problem goes to SECURITY.md instead, not here.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: The steps, and the smallest code that shows the problem.
+      placeholder: |
+        1. Open a new tab
+        2. Type `const a = [1, 2, 3]`
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include the exact message, and a screenshot if it helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Jolt version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version
+      placeholder: macOS 15.2, Windows 11 24H2, Ubuntu 24.04
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime and version
+      description: The runtime picker shows it, or run `node --version`, `bun --version` or `deno --version`.
+      placeholder: Node.js 22.12.0
+    validations:
+      required: true

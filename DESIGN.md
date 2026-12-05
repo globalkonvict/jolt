@@ -116,7 +116,7 @@ components:
 
 # Design System: Jolt
 
-The seed came from milestone M0, written with Impeccable's `document` seed mode. The owner's brief answered the discovery questions (BUILD_BRIEF Appendix C). This version was refreshed in M2 from the first build, the main window, after its critique and audit. The frontmatter holds the tokens exactly as they ship:
+The seed came from milestone M0, written with Impeccable's `document` seed mode. The owner's brief answered the discovery questions (BUILD_BRIEF Appendix C). This version was refreshed in M2 from the first build, the main window, after its critique and audit. The frontmatter holds the tokens with the values they ship with. It names each colour by its design name and theme (`plum-strip-dark`); the theme files name it by its role (`strip` in `dark.json`), and [docs/reference/theme-tokens.md](docs/reference/theme-tokens.md) lists those keys with their values. They live in:
 
 - colours in `apps/desktop/src/theme/dark.json` and `light.json`;
 - everything else in `apps/desktop/src/styles/global.css`.
@@ -163,7 +163,7 @@ Dark and light are designed together as equals, and the app follows the system s
   - Its hover step (`plum-strip-hover-*`) also fills the selected Live/Manual option.
 - **Plum ink** (`plum-ink-*`): the spot ink on the page.
   - Used for change bars, focus rings, the active panel tab's underline and the outline of the inspected result.
-  - Never used for body text or errors.
+  - Never used for body text or errors. Small inline text actions ("Open Settings" on the onboarding screen) may use it, so it is also tested as text.
 - **Plum selection** (`plum-selection-*`): text selection, search matches, and the fill of the result open in the inspector.
 - **Strip ink** (`strip-ink-*`, `strip-ink-muted-*`): text and hairlines on the strip.
   - Strip ink is also the fill of the Run button, the one solid control.
@@ -190,7 +190,7 @@ Dark and light are designed together as equals, and the app follows the system s
 
 **The AA Both Ways Rule.** Every text and focus colour pair meets WCAG 2.2 AA in both themes. `apps/desktop/src/theme/theme.test.ts` measures it:
 
-- text pairs at 4.5:1 or more;
+- text pairs at 4.5:1 or more, including plum ink and every syntax colour on the ground;
 - the plum outline at 3:1 against the ground and the selection.
 
 **The Current or Not Rule.** A result from older code is never shown at full strength. It turns muted italic, still readable at AA, and loses its change bar. A syntax error is always current and always full strength.
@@ -229,7 +229,7 @@ The window opens at 1200×760 and can shrink to 720×420.
 
 The editor and the results column share one 24px line grid and one vertical scroll. The results column moves with the editor's scroll, and renders only the rows in view. Chrome is tight; code is generous.
 
-Spacing follows a 4px scale: 4, 8, 12, 16 and 24px. Panels collapse; nothing is modal.
+Spacing follows a 4px scale: 4, 8, 12, 16 and 24px. Panels collapse. Nothing is modal unless it must be: sheets (the palette, environment variables, snippets, benchmark) are native modal dialogs that close with Escape.
 
 **The 24px Line Rule.** One code line is 24px everywhere it appears. Result rows, tree rows and logpoint dots stack line by line, so this height is also what makes each of them a full WCAG 2.2 target (SC 2.5.8).
 
@@ -299,9 +299,9 @@ A 3px plum bar at the left edge of the results column, inset 2px top and bottom,
 
 ### Bottom panel
 
-- Panel tabs (Console, Inspector) use the label type; the selected tab is ink with a plum underline.
+- Panel tabs (Console, Inspector, Packages) use the label type; the selected tab is ink with a plum underline.
 - **Collapsed:** the bar shows the latest console entry or syntax error with its line, in its tone, muted italic when outdated.
-- **Inspector:** starts with a "LINE N" label head and a muted source note, then a WAI-ARIA tree on the 24px grid. An open node shows a short summary (`Array(120)`, `Map(2)`) instead of repeating its children.
+- **Inspector:** starts with a "LINE N" label head and a muted source note, then viewer tabs (Table, JSON, Response, Tree; only those that apply) over the chosen viewer, by default a WAI-ARIA tree on the 24px grid. An open node shows a short summary (`Array(120)`, `Map(2)`) instead of repeating its children.
 
 ### Tab strip
 

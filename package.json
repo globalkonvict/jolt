@@ -10,6 +10,8 @@
   },
   "scripts": {
     "prepare": "node scripts/install-hooks.mjs",
+    "dev": "pnpm --filter desktop dev",
+    "dev:web": "pnpm --filter desktop dev:web",
     "verify": "node scripts/verify.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test scripts/test/",
@@ -18,9 +20,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@types/node": "^24.0.0",
+    "@types/node": "24.19.4",
     "markdownlint-cli2": "0.24.2",
     "typedoc": "0.28.20",
-    "typescript": "~6.0.3"
+    "typescript": "6.0.3"
   }
 }

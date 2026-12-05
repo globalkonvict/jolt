@@ -26,7 +26,7 @@ The run protocol is used by Rust (the supervisor and CLI), by the harness (JavaS
 
 Chosen option: "Rust types with ts-rs", because the Rust types are needed anyway for serde, ts-rs reads the same serde attributes, and generation runs as part of `cargo test`.
 
-- The types live in `crates/jolt-core/src/protocol.rs` and are exported to `packages/protocol/src/protocol.ts` (the export folder is set in `.cargo/config.toml`). Rust doc comments become TSDoc.
+- The types live in `crates/jolt-core/src/protocol.rs` and are exported to `packages/protocol/src/protocol.ts` (the export folder is set in `.cargo/config.toml`). (Amended 2026-12-05 after the M6 consistency read: the desktop app's IPC types, from several `jolt-core` modules, are exported the same way to `packages/protocol/src/ipc.ts`.) Rust doc comments become TSDoc.
 - The harness is plain JavaScript (it runs unbuilt in the user's runtime); its JSDoc types import from `@jolt/protocol` and are checked by `tsc` with `checkJs`.
 - `pnpm verify` row `contracts: generated types up to date` fails if running the tests changed the generated file, which means a Rust change was committed without its regenerated TypeScript.
 - ts-rs is a dev-time code generator; it adds nothing to the shipped binary beyond trait impls the linker drops when unused.

@@ -32,7 +32,7 @@ pub fn app_paths(folders: State<'_, Folders>) -> AppPaths {
     }
 }
 
-/// The text of an app file (`settings.json`, `session.json`, `env.json`), or null.
+/// The text of an app file (one of `jolt_core::appdata::APP_FILES`), or null.
 #[tauri::command(async)]
 pub fn load_file(name: String, folders: State<'_, Folders>) -> Result<Option<String>, String> {
     folders.data.load(&name).map_err(|e| e.to_string())
