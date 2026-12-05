@@ -3,7 +3,9 @@
 // Why it exists: BUILD_BRIEF section 3.1 asks for a shortcuts reference, and
 // it must never disagree with the real shortcuts. The same rows feed the
 // in-app reference sheet and docs/reference/shortcuts.md, which a test keeps
-// in step with this function.
+// in step with this function. Keys that belong to one part of the window
+// (moving between results, a tree's arrows) are not commands; they come from
+// `strings.keysInPlace` and close both lists.
 // Talks to: `registry.ts`, `keys.ts`, `strings.ts`.
 
 import { markdownTable as table } from '../markdownTable';
@@ -41,16 +43,25 @@ export function shortcutsMarkdown(): string {
     '',
     'Every command is also in the command palette (Cmd+Shift+P or Ctrl+Shift+P). The app shows the same list under Help, Keyboard shortcuts.',
   ];
+  const head = ['Command', 'macOS', 'Windows and Linux'];
   for (const { menu, rows } of shortcutRows()) {
     const keys = (row: ShortcutRow, mac: boolean) =>
       row.keys.map((k) => `\`${label(k, mac)}\``).join(' or ');
     lines.push('', `## ${strings.menus[menu]}`, '');
     lines.push(
       ...table(
-        ['Command', 'macOS', 'Windows and Linux'],
+        head,
         rows.map((row) => [row.title, keys(row, true), keys(row, false)]),
       ),
     );
   }
+  lines.push('', `## ${strings.keysInPlace.title}`, '');
+  lines.push(
+    ...table(
+      head,
+      strings.keysInPlace.rows.map(([what, mac, other]) => [what, `\`${mac}\``, `\`${other}\``]),
+    ),
+  );
+  lines.push('', strings.palette.macTabNote);
   return `${lines.join('\n')}\n`;
 }

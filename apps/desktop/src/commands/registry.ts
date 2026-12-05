@@ -8,6 +8,7 @@
 // Talks to: the controller and the editor view passed in `CommandContext`.
 
 import type { EditorView } from '@codemirror/view';
+import { keepSelection } from '../bench/kept';
 import { PACKAGES_INPUT_ID } from '../packages/PackagesPanel';
 import type { Controller, Tab } from '../state/controller';
 import { isRunning } from '../state/run';
@@ -45,7 +46,11 @@ const workspace = ({ controller }: CommandContext) => controller.app.get().scree
 // Every command, in menu order. To add one, add an entry here and its title in
 // `strings.commands`; the types refuse a command without a title.
 const DEFINITIONS = {
-  'tab.new': { menu: 'file', keys: ['Mod-t'], run: ({ controller }) => void controller.newTab() },
+  'tab.new': {
+    menu: 'file',
+    keys: ['Mod-t'],
+    run: ({ controller }) => newTabWithFocus(controller),
+  },
   'tab.close': {
     menu: 'file',
     keys: ['Mod-w'],
@@ -95,7 +100,11 @@ const DEFINITIONS = {
   'run.run': {
     menu: 'run',
     keys: ['Mod-Enter'],
-    run: ({ controller, tab }) => controller.run(tab.id),
+    // From Settings, Run goes back to the code, so the results it makes can be seen.
+    run: ({ controller, tab }) => {
+      controller.showScreen('workspace');
+      controller.run(tab.id);
+    },
   },
   'run.stop': {
     menu: 'run',
@@ -130,8 +139,14 @@ const DEFINITIONS = {
     enabled: ({ tab }) => tab.compare.length > 0,
     run: ({ controller, tab }) => controller.setCompare(tab.id, []),
   },
-  // The sheet reads the editor's selections when it opens (ADR 0025).
+  // The sheet reads the editor's selections, and the kept ones, when it opens (ADR 0025).
   'run.benchmark': { menu: 'run', run: ({ controller }) => controller.openSheet('benchmark') },
+  'run.keepSelection': {
+    menu: 'run',
+    keys: ['Mod-Shift-b'],
+    run: ({ view }) => view && keepSelection(view),
+    enabled: (context) => workspace(context) && context.view !== null,
+  },
   'env.tab': {
     menu: 'run',
     keys: ['Mod-Shift-e'],
@@ -176,6 +191,16 @@ const DEFINITIONS = {
     run: ({ controller }) => controller.openSheet('shortcuts'),
   },
 } satisfies Record<string, Command>;
+
+/**
+ * Opens a new tab and lets its editor take the keyboard: focus leaves the control that had
+ * it (a tab, the + button), so the window's focus rule hands it to the new editor.
+ * @param controller the window's state and actions
+ */
+export function newTabWithFocus(controller: Controller): void {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  void controller.newTab();
+}
 
 /** The id of a command, such as `tab.new`. */
 export type CommandId = keyof typeof DEFINITIONS;

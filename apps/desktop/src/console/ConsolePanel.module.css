@@ -5,7 +5,8 @@
   padding: var(--space-1) 0;
   list-style: none;
   font-family: var(--font-code);
-  font-size: var(--ui-size);
+  /* Console output is code output: the code size, which follows the font size setting. */
+  font-size: var(--code-size);
   /* The code's line height: 24px rows, WCAG 2.2's minimum target size for the line links. */
   line-height: var(--code-line);
 }
@@ -77,7 +78,33 @@ button.line:hover {
 }
 
 .details summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  list-style: none;
   cursor: pointer;
+}
+
+/* The tree's and the groups' chevron, not the browser's marker. */
+.details summary::-webkit-details-marker {
+  display: none;
+}
+
+.chevron {
+  flex: none;
+  margin-top: calc((var(--code-line) - 12px) / 2);
+  color: var(--color-ink-muted);
+  transition: transform var(--duration-quick);
+}
+
+.chevron[data-open],
+.details[open] .chevron {
+  transform: rotate(90deg);
+}
+
+/* Jolt's own words (a stop notice) are in the sans. */
+.notice {
+  font-family: var(--font-ui);
 }
 
 .stack {
@@ -117,17 +144,6 @@ button.line:hover {
   font: inherit;
   text-align: left;
   cursor: pointer;
-}
-
-.group svg {
-  flex: none;
-  margin-top: calc((var(--code-line) - 12px) / 2);
-  color: var(--color-ink-muted);
-  transition: transform var(--duration-quick);
-}
-
-.group svg[data-open] {
-  transform: rotate(90deg);
 }
 
 .group:focus-visible {

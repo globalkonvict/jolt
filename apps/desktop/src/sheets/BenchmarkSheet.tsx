@@ -9,6 +9,7 @@
 // benchmark run's state), `bench/program.ts`.
 
 import { useEffect, useState } from 'react';
+import { clearKept } from '../bench/kept';
 import {
   type BenchCase,
   type BenchResult,
@@ -18,7 +19,9 @@ import {
   type Verdict,
   verdicts,
 } from '../bench/program';
+import { label } from '../commands/keys';
 import type { CommandContext } from '../commands/registry';
+import { keysOf } from '../commands/useCommands';
 import { benchKey, runtimeName, runtimeOf } from '../state/session';
 import { useStore } from '../state/store';
 import { MOD_KEY, plainTitle, strings } from '../strings';
@@ -43,8 +46,13 @@ export function BenchmarkSheet({ context }: { context: CommandContext }) {
   useEffect(() => {
     if (!enough) return;
     setLine(controller.benchmark(tab.id, cases));
-    return () => controller.endBenchmark(tab.id);
-  }, [controller, tab.id, cases, enough]);
+    return () => {
+      controller.endBenchmark(tab.id);
+      // Once the sheet has closed, the kept selections have been used: the next benchmark
+      // starts from the editor's own. Not before, so they stay marked while the table shows.
+      if (view && controller.app.get().sheet !== 'benchmark') clearKept(view);
+    };
+  }, [controller, tab.id, cases, enough, view]);
 
   const outcome = line === null ? null : outcomeOf(run, line, cases);
   const results = outcome?.state === 'done' ? outcome.results : null;
@@ -87,7 +95,11 @@ export function BenchmarkSheet({ context }: { context: CommandContext }) {
         </div>
       ) : (
         <p className={styles.lead}>
-          {strings.bench.needTwo(MOD_KEY, plainTitle(strings.commands['run.benchmark']))}
+          {strings.bench.needTwo(
+            MOD_KEY,
+            label(keysOf('run.keepSelection')[0]),
+            plainTitle(strings.commands['run.benchmark']),
+          )}
         </p>
       )}
       {enough && (

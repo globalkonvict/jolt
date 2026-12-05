@@ -52,6 +52,7 @@ export function StatusLine({ tab }: StatusLineProps) {
   const controller = useController();
   const notice = useStore(controller.app, (s) => s.notice);
   const info = useStore(controller.app, (s) => s.info);
+  const hint = useStore(controller.app, (s) => s.hint);
   const kind = useStore(controller.app, (s) => s.ipcKind);
   const mode = useStore(controller.settings, (s) => s['run.mode']);
   const runtime = useStore(controller.app, (s) => runtimeOf(s.runtimes, tab));
@@ -71,9 +72,10 @@ export function StatusLine({ tab }: StatusLineProps) {
       <span
         className={styles.main}
         role="status"
-        data-tone={notice || status.error ? 'error' : 'plain'}
+        // A hint or an info line replaces the run's status, and so does its tone.
+        data-tone={notice || (!hint && !info && status.error) ? 'error' : 'plain'}
       >
-        {notice ?? info ?? status.text}
+        {notice ?? hint ?? info ?? status.text}
       </span>
       {kind === 'preview' && <span className={styles.item}>{strings.status.previewMode}</span>}
       {tab.folder && (

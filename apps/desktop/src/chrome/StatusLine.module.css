@@ -25,6 +25,12 @@
   color: var(--color-error);
 }
 
+/* Centred items, so the separator sits level with text and with buttons alike. */
+.item {
+  display: inline-flex;
+  align-items: center;
+}
+
 .item + .item::before {
   content: "·";
   margin-right: var(--space-4);

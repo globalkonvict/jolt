@@ -36,3 +36,9 @@ Element.prototype.scrollIntoView ??= () => {};
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.open = true;
 };
+// jsdom has no ResizeObserver; with no layout there is nothing to observe (the tab strip uses one).
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

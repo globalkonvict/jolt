@@ -87,3 +87,13 @@ export function errorLines(run: TabRun | undefined): number[] {
   const lines = new Set([...(run.shown?.errors.keys() ?? []), ...run.problems.map((p) => p.line)]);
   return [...lines].sort((a, b) => a - b);
 }
+
+/**
+ * A row's visible text. An error drops its class name ("TypeError: "), which the red
+ * says already, so a narrow column keeps the message's informative end; the title,
+ * the accessible name, the inspector and the console keep the full text.
+ */
+export function shownText(row: Row): string {
+  // Only when a message follows: `new Error()` keeps "Error: " rather than an empty row.
+  return row.kind === 'error' ? row.text.replace(/^\w*Error: (?=.)/, '') : row.text;
+}

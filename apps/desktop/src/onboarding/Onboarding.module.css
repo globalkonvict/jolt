@@ -88,15 +88,19 @@
   cursor: pointer;
 }
 
+/* Solid in ink, not in the strip's plum: on the dark ground the plum fill all but
+ * vanished (1.47:1), while ink on ground is over 15:1 in both themes. The plum focus
+ * ring stays distinct from the fill. */
 .primary {
-  border: var(--hairline) solid var(--color-strip);
-  background: var(--color-strip);
-  color: var(--color-strip-ink);
+  border: var(--hairline) solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-ground);
   font-weight: 700;
 }
 
 .primary:hover {
-  background: var(--color-strip-hover);
+  border-color: var(--color-ink-muted);
+  background: var(--color-ink-muted);
 }
 
 .button,
@@ -202,8 +206,8 @@
   color: var(--color-accent);
 }
 
+/* Jolt's own words, so the sans; the body's tabular figures keep the count from jittering. */
 .bytes {
-  font-family: var(--font-code);
   font-weight: 400;
 }
 

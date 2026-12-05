@@ -81,7 +81,13 @@ input {
   outline-offset: 1px;
 }
 
-/* The parts the browser draws carry the palette too. */
+/* The parts the browser draws carry the palette too. Placeholders get the muted ink,
+ * which meets AA in both themes; browser defaults do not (WebKit's and Chromium's differ). */
+::placeholder {
+  color: var(--color-ink-muted);
+  opacity: 1;
+}
+
 ::selection {
   background: var(--color-selection);
   color: var(--color-ink);

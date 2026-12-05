@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "The main window. Jolt's own commands (see docs/reference/ipc.md) need no plugin permission, and dialogs are opened from Rust. core:menu:default lets the window build the native menu bar from its command list (ADR 0023). docs/architecture/security.md says why nothing else is granted.",
+  "description": "The main window. Jolt's own commands (see docs/reference/ipc.md) need no plugin permission, and dialogs are opened from Rust. core:menu:default lets the window build the native menu bar from its command list (ADR 0023). core:webview:allow-set-webview-zoom lets Cmd/Ctrl with -, = and 0 zoom the whole window (WCAG 1.4.4), through Tauri's zoomHotkeysEnabled. docs/architecture/security.md says why nothing else is granted.",
   "windows": ["main"],
-  "permissions": ["core:menu:default"]
+  "permissions": ["core:menu:default", "core:webview:allow-set-webview-zoom"]
 }

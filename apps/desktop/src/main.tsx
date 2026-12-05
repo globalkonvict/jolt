@@ -16,7 +16,7 @@ import { ControllerContext } from './state/context';
 import { createController } from './state/controller';
 import { autosave, loadStored } from './state/persist';
 import { newTab } from './state/session';
-import { PRODUCT_NAME } from './strings';
+import { PRODUCT_NAME, strings } from './strings';
 import './styles/global.css';
 import { followSystem } from './theme/theme';
 import { startThemes } from './theme/themes';
@@ -42,6 +42,10 @@ async function start() {
     globalEnv: stored.globalEnv,
   });
   if (stored.notice) controller.app.update((s) => ({ ...s, notice: stored.notice }));
+  // A first start says plainly what running code here means (BUILD_BRIEF section 4.4).
+  if (recorded === null && !stored.session) {
+    controller.app.update((s) => ({ ...s, info: strings.firstRun(PRODUCT_NAME) }));
+  }
   stopEarly();
   const themes = startThemes(ipc, controller.settings);
   applyCodeFont(controller.settings.get());

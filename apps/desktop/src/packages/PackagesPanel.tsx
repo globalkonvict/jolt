@@ -50,6 +50,23 @@ export function PackagesPanel({ tab, view }: PackagesPanelProps) {
     if (await change('install', wanted, runtime, () => controller.run(tab.id))) setNames('');
   };
 
+  // The row goes away with its button; the keyboard moves to the next row's Remove,
+  // else the previous one's, else the add field (WCAG 2.4.3).
+  const remove = async (name: string, index: number) => {
+    const next = list?.[index + 1]?.name ?? list?.[index - 1]?.name;
+    // If the removal failed, the row is still there, so its own button takes focus back.
+    const goal = (await change('remove', [name], runtime)) ? next : name;
+    requestAnimationFrame(() => {
+      // An install can take seconds: if the person has moved on, leave focus where they put it,
+      // or a later Enter would press the next Remove.
+      const here = document.activeElement;
+      if (here && here !== document.body && !here.matches('[data-remove]')) return;
+      const button =
+        goal && document.querySelector<HTMLElement>(`[data-remove="${CSS.escape(goal)}"]`);
+      (button || document.getElementById(PACKAGES_INPUT_ID))?.focus();
+    });
+  };
+
   return (
     <div className={styles.panel}>
       <MissingPrompt tab={tab} view={view} />
@@ -60,10 +77,12 @@ export function PackagesPanel({ tab, view }: PackagesPanelProps) {
           void install();
         }}
       >
+        <label htmlFor={PACKAGES_INPUT_ID} className={styles.addLabel}>
+          {strings.packages.addLabel}
+        </label>
         <input
           id={PACKAGES_INPUT_ID}
           className={styles.input}
-          aria-label={strings.packages.addLabel}
           placeholder={strings.packages.addPlaceholder}
           spellCheck={false}
           autoCapitalize="off"
@@ -103,7 +122,7 @@ export function PackagesPanel({ tab, view }: PackagesPanelProps) {
             </tr>
           </thead>
           <tbody>
-            {list?.map((p) => (
+            {list?.map((p, index) => (
               <tr key={p.name} className={styles.row}>
                 <th scope="row" className={styles.name}>
                   {p.name}
@@ -125,7 +144,8 @@ export function PackagesPanel({ tab, view }: PackagesPanelProps) {
                     className={styles.textButton}
                     disabled={busy !== null}
                     aria-label={strings.packages.removeOne(p.name)}
-                    onClick={() => void change('remove', [p.name], runtime)}
+                    data-remove={p.name}
+                    onClick={() => void remove(p.name, index)}
                   >
                     {strings.packages.remove}
                   </button>

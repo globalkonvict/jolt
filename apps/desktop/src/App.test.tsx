@@ -145,7 +145,10 @@ describe('App', () => {
     });
     const errorRow = screen.getByRole('button', { name: /^Line 2, error: TypeError: bad/ });
     expect(errorRow.getAttribute('aria-label')).toContain(strings.results.changed);
-    expect(screen.getAllByText('TypeError: bad').length).toBeGreaterThan(1);
+    // The row shows the message; its title, its name and the console bar keep the class name.
+    expect(errorRow.textContent).toBe('bad');
+    expect(errorRow.getAttribute('title')).toContain('TypeError: bad');
+    expect(screen.getByText('TypeError: bad')).toBeTruthy();
     await act(async () => {
       controller.app.update((s) => s);
       controller.runs.update((all) => ({

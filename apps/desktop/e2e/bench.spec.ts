@@ -2,8 +2,8 @@
 // whose benchmark of lines 5 and 7-8 is recorded on each runtime.
 //
 // Why it exists: BUILD_BRIEF section 3.3 (benchmark mode, SHOULD) and ADR 0025:
-// several selections are made with the mouse, timed, and compared in a table
-// that passes axe in both colour schemes.
+// several selections are made with the mouse, or kept one by one from the
+// keyboard, timed, and compared in a table that passes axe in both colour schemes.
 // Talks to: the app at `pnpm dev:web`, through `app.ts`.
 
 import { expect, type Page, test } from '@playwright/test';
@@ -59,3 +59,32 @@ for (const colorScheme of ['dark', 'light'] as const) {
     await expect(sheet).toBeHidden();
   });
 }
+
+test('selections are kept for a benchmark with the keyboard alone', async ({ page }) => {
+  await open(page, 'bench');
+  await page.locator('.cm-content').focus();
+  // Line 5, kept with the shortcut; then lines 7-8 as the live selection.
+  await page.keyboard.press('ControlOrMeta+Home');
+  for (let line = 1; line < 5; line++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Shift+End');
+  await page.keyboard.press('ControlOrMeta+Shift+B');
+  await expect(page.locator('.cm-benchKept')).toHaveText('numbers.map((n) => n * 2);');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.keyboard.press('Shift+End');
+
+  await page.keyboard.press('ControlOrMeta+Shift+P');
+  await page.getByRole('combobox', { name: 'Command palette' }).fill('benchmark selections');
+  await page.keyboard.press('Enter');
+  const sheet = page.getByRole('dialog', { name: 'Benchmark selections' });
+  await expect(sheet.getByRole('rowheader', { name: /Selection 1, line 5/ })).toBeVisible();
+  await expect(sheet.getByRole('rowheader', { name: /Selection 2, lines 7–8/ })).toBeVisible();
+  await expect(sheet.getByRole('cell', { name: 'Fastest' })).toBeVisible();
+  // Still marked while the table shows which selection is which.
+  await expect(page.locator('.cm-benchKept')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  // Used once, the kept selection is gone.
+  await expect(page.locator('.cm-benchKept')).toHaveCount(0);
+});

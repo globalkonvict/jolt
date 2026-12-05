@@ -64,7 +64,17 @@ export function Snippets({ context }: { context: CommandContext }) {
   };
 
   return (
-    <Sheet title={strings.snippets.title} wide>
+    <Sheet
+      title={strings.snippets.title}
+      wide
+      closeButton
+      // The first Escape answers the delete question with Keep, as Settings' search steps back.
+      onEscape={() => {
+        if (confirming === null) return false;
+        setConfirming(null);
+        return true;
+      }}
+    >
       <input
         className={sheet.search}
         role="combobox"
