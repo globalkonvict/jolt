@@ -265,14 +265,18 @@ async function main() {
 export function performanceMarkdown(m) {
   const mb = (/** @type {number} */ bytes) => `${(bytes / 1024 ** 2).toFixed(1)} MB`;
   const memory = m.idleMemoryBytes
-    ? `${mb(m.idleMemoryBytes.total)} (app ${mb(m.idleMemoryBytes.app)}, webview ${mb(m.idleMemoryBytes.webview)}, warm runner ${mb(m.idleMemoryBytes.runner)})`
+    ? `${mb(m.idleMemoryBytes.total)} (app ${mb(m.idleMemoryBytes.app)}, webview ${mb(m.idleMemoryBytes.webview)}, Node.js runners ${mb(m.idleMemoryBytes.runner)})`
     : 'not measured on this platform';
   const rows = [
     [
       'Installer',
       m.installers.map((/** @type {any} */ i) => `${mb(i.bytes)} (\`${i.name}\`)`).join(', '),
     ],
-    ['JavaScript loaded at start-up, uncompressed', mb(m.startupJsBytes)],
+    // Two decimals, as the budget check prints it.
+    [
+      'JavaScript loaded at start-up, uncompressed',
+      `${(m.startupJsBytes / 1024 ** 2).toFixed(2)} MB`,
+    ],
     [
       'Transform p95, 200-line reference snippet',
       `${m.transform.p95Ms} ms over ${m.transform.runs} runs`,
