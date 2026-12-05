@@ -63,6 +63,17 @@ test('deep values are truncated with a handle that expands one level further', (
   });
 });
 
+test('holes in an array are shown as empty, not as undefined', () => {
+  const shown = preview([, 1, undefined, ,], new Handles());
+  assert.deepEqual(shown.items, [
+    { kind: 'other', description: 'empty' },
+    { kind: 'number', value: '1' },
+    { kind: 'undefined' },
+    { kind: 'other', description: 'empty' },
+  ]);
+  assert.equal(shown.length, 4);
+});
+
 test('big arrays show the first items and a handle', () => {
   const result = show(Array.from({ length: LIMITS.items + 1 }, (_, i) => i));
   assert.equal(result.kind, 'array');
