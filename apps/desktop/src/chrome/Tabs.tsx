@@ -5,11 +5,13 @@
 // one tab stop, Left and Right (and Home, End) move and show, Delete closes.
 // The close buttons are for the mouse; the keyboard closes with Delete or
 // Cmd/Ctrl+W, so the tablist holds only tabs. F2 or a double-click renames
-// in place.
+// in place. When tabs overflow, a "+N" marker at each clipped edge says how
+// many are hidden there.
 // Talks to: the controller.
 
 import { Plus, X } from 'lucide-react';
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 'react';
+import { newTabWithFocus } from '../commands/registry';
 import { useController } from '../state/context';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
@@ -22,6 +24,7 @@ export function Tabs() {
   const activeId = useStore(controller.app, (s) => s.activeId);
   const renaming = useStore(controller.app, (s) => s.renaming);
   const list = useRef<HTMLDivElement>(null);
+  const hidden = useHiddenTabs(list, tabs.length);
 
   // Keep the shown tab in view when there are more than fit.
   useEffect(() => {
@@ -60,6 +63,7 @@ export function Tabs() {
 
   return (
     <div className={styles.strip}>
+      <MoreMarker ids={hidden.left} pick={(ids) => ids.at(-1)} />
       <div
         ref={list}
         role="tablist"
@@ -120,19 +124,86 @@ export function Tabs() {
           );
         })}
       </div>
+      <MoreMarker ids={hidden.right} pick={(ids) => ids[0]} />
       <button
         type="button"
         className={styles.add}
         aria-label={strings.tabs.newTab}
         title={strings.tabs.newTab}
         onClick={() => {
-          controller.newTab();
+          newTabWithFocus(controller);
           controller.showScreen('workspace');
         }}
       >
         <Plus size={14} aria-hidden="true" />
       </button>
     </div>
+  );
+}
+
+/**
+ * Which tabs are scrolled out of view, wholly or partly, on each side of the strip.
+ * @param list the tab list
+ * @param count the number of tabs, so a new or closed tab measures again
+ */
+function useHiddenTabs(list: RefObject<HTMLDivElement | null>, count: number) {
+  const [hidden, setHidden] = useState<{ left: string[]; right: string[] }>({
+    left: [],
+    right: [],
+  });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `count` is the trigger: tabs came or went.
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const measure = () => {
+      const box = el.getBoundingClientRect();
+      const left: string[] = [];
+      const right: string[] = [];
+      for (const tab of el.querySelectorAll<HTMLElement>('[data-tab]')) {
+        const r = tab.getBoundingClientRect();
+        if (r.left < box.left - 1) left.push(tab.dataset.tab ?? '');
+        else if (r.right > box.right + 1) right.push(tab.dataset.tab ?? '');
+      }
+      setHidden((before) =>
+        before.left.join() === left.join() && before.right.join() === right.join()
+          ? before
+          : { left, right },
+      );
+    };
+    measure();
+    el.addEventListener('scroll', measure);
+    const resize = new ResizeObserver(measure);
+    resize.observe(el);
+    return () => {
+      el.removeEventListener('scroll', measure);
+      resize.disconnect();
+    };
+  }, [list, count]);
+  return hidden;
+}
+
+/**
+ * "+3" at a clipped edge of the strip: says tabs are hidden there, and a click shows
+ * the nearest one. For the mouse, like the close buttons; the keyboard moves with the
+ * arrows and Ctrl+Tab, and screen readers hear every tab in the list.
+ */
+function MoreMarker({ ids, pick }: { ids: string[]; pick(ids: string[]): string | undefined }) {
+  const controller = useController();
+  if (ids.length === 0) return null;
+  return (
+    <button
+      type="button"
+      className={styles.more}
+      tabIndex={-1}
+      aria-hidden="true"
+      title={strings.tabs.more(ids.length)}
+      onClick={() => {
+        const id = pick(ids);
+        if (id) controller.activate(id);
+      }}
+    >
+      +{ids.length}
+    </button>
   );
 }
 

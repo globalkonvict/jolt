@@ -2,8 +2,9 @@
 //
 // Why it exists: CodeMirror 6 is assembled from extensions (BUILD_BRIEF
 // section 4.1 picks it over Monaco for size). This file lists the ones Jolt
-// uses, the theme that maps the editor onto Jolt's tokens, and the two pieces
-// of state Jolt adds: logpoints (a gutter) and lines marked as errors.
+// uses, the theme that maps the editor onto Jolt's tokens, and the state Jolt
+// adds: logpoints (a gutter), lines marked as errors, the imports of missing
+// packages (`missing.ts`) and selections kept for a benchmark (`bench/kept.ts`).
 // Talks to: CodeMirror packages; the theme's `--color-*` and `--syntax-*` tokens.
 
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
@@ -28,9 +29,12 @@ import {
   highlightActiveLineGutter,
   highlightSpecialChars,
   keymap,
+  placeholder,
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
+import { keptField } from '../bench/kept';
 import { strings } from '../strings';
+import { missingField } from './missing';
 import { settingsCompartment } from './settings';
 
 /** Replaces the set of logpoint lines. */
@@ -66,6 +70,8 @@ const logpointField = StateField.define<RangeSet<GutterMarker>>({
 });
 
 const errorLine = Decoration.line({ class: 'cm-errorLine' });
+// The wavy underline starts at the code, not under the indentation.
+const errorText = Decoration.mark({ class: 'cm-errorText' });
 const errorField = StateField.define<DecorationSet>({
   create: () => Decoration.none,
   update(set, tr) {
@@ -74,7 +80,13 @@ const errorField = StateField.define<DecorationSet>({
         const doc = tr.state.doc;
         const ranges = effect.value
           .filter((line) => line >= 1 && line <= doc.lines)
-          .map((line) => errorLine.range(doc.line(line).from));
+          .flatMap((number) => {
+            const line = doc.line(number);
+            const start = line.from + (line.text.length - line.text.trimStart().length);
+            return start < line.to
+              ? [errorLine.range(line.from), errorText.range(start, line.to)]
+              : [errorLine.range(line.from)];
+          });
         return Decoration.set(ranges, true);
       }
     }
@@ -108,7 +120,8 @@ const theme = EditorView.theme({
     lineHeight: 'var(--code-line)',
   },
   '.cm-content': { padding: 'var(--space-2) 0', caretColor: 'var(--color-ink)' },
-  '.cm-line': { padding: '0 var(--space-3) 0 var(--space-2)' },
+  // 4px here plus 4px of gutter padding: the code keeps a gap from the line numbers when scrolled sideways.
+  '.cm-line': { padding: '0 var(--space-3) 0 var(--space-1)' },
   '.cm-cursor': { borderLeftColor: 'var(--color-ink)', borderLeftWidth: '2px' },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': {
     backgroundColor: 'var(--color-selection) !important',
@@ -118,6 +131,7 @@ const theme = EditorView.theme({
     backgroundColor: 'var(--color-ground)',
     color: 'var(--color-ink-muted)',
     border: 'none',
+    paddingRight: 'var(--space-1)',
   },
   '.cm-activeLineGutter': {
     backgroundColor: 'var(--color-active-line)',
@@ -133,8 +147,8 @@ const theme = EditorView.theme({
     borderRadius: '50%',
     backgroundColor: 'var(--color-accent)',
   },
-  '.cm-errorLine': {
-    backgroundColor: 'var(--color-error-ground)',
+  '.cm-errorLine': { backgroundColor: 'var(--color-error-ground)' },
+  '.cm-errorText': {
     textDecoration: 'underline wavy var(--color-error)',
     textDecorationSkipInk: 'none',
     textUnderlineOffset: '4px',
@@ -144,6 +158,14 @@ const theme = EditorView.theme({
     backgroundColor: 'transparent',
   },
   '.cm-searchMatch': { backgroundColor: 'var(--color-selection)' },
+  '.cm-placeholder': { color: 'var(--color-ink-muted)' },
+  '.cm-missing': {
+    textDecoration: 'underline wavy var(--color-warning)',
+    textDecorationSkipInk: 'none',
+    textUnderlineOffset: '4px',
+  },
+  // A selection kept for a benchmark looks selected, because it still is.
+  '.cm-benchKept': { backgroundColor: 'var(--color-selection)' },
   '.cm-panels': { backgroundColor: 'var(--color-panel)', color: 'var(--color-ink)' },
 });
 
@@ -160,6 +182,7 @@ export function editorExtensions(
   return [
     logpointField,
     errorField,
+    missingField,
     gutter({
       class: 'cm-logpoints',
       markers: (view) => view.state.field(logpointField),
@@ -176,14 +199,18 @@ export function editorExtensions(
     highlightActiveLineGutter(),
     highlightSpecialChars(),
     history(),
-    // Several selections at once (Mod-drag adds one), which benchmark mode compares.
+    // Several selections at once (Mod-drag adds one), which benchmark mode compares,
+    // plus the ones kept by keyboard (`bench/kept.ts`).
     EditorState.allowMultipleSelections.of(true),
+    keptField,
     drawSelection(),
     indentOnInput(),
     bracketMatching(),
     closeBrackets(),
     highlightActiveLine(),
     highlightSelectionMatches(),
+    // A new, empty tab says what to do instead of showing nothing.
+    placeholder(strings.editor.placeholder),
     javascript({ typescript, jsx: true }),
     syntaxHighlighting(highlight),
     theme,

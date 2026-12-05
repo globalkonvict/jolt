@@ -46,8 +46,10 @@
   color: var(--color-ink);
 }
 
-.search::placeholder {
-  color: var(--color-ink-muted);
+/* The first Escape already clears the search, so the browser's own clear button (drawn
+ * differently by each engine) goes. */
+.search::-webkit-search-cancel-button {
+  appearance: none;
 }
 
 .contents {
@@ -72,6 +74,13 @@
   color: var(--color-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* The section in view: ink with the plum underline a selected panel tab has. */
+.contentsLink[aria-current="true"] {
+  color: var(--color-ink);
+  text-decoration: underline var(--focus-ring) var(--color-accent);
+  text-underline-offset: 4px;
 }
 
 .body {

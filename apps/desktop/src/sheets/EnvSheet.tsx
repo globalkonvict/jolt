@@ -42,7 +42,8 @@ export function EnvSheet({ tab }: EnvSheetProps) {
 
   return (
     <Sheet
-      title={tab ? strings.envSheet.tabTitle(tab.filename) : strings.envSheet.globalTitle}
+      title={tab ? strings.envSheet.tabTitle : strings.envSheet.globalTitle}
+      subject={tab?.filename}
       dirty={dirty}
     >
       <form

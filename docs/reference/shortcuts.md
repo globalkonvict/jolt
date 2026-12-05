@@ -31,6 +31,7 @@ Every command is also in the command palette (Cmd+Shift+P or Ctrl+Shift+P). The 
 | Stop                                  | `⌘.`  | `Ctrl+.`          |
 | Add or remove a logpoint on this line | `F9`  | `F9`              |
 | Switch between live and manual        | `⇧⌘M` | `Ctrl+Shift+M`    |
+| Keep selection for benchmark          | `⇧⌘B` | `Ctrl+Shift+B`    |
 | Environment variables for this tab…   | `⇧⌘E` | `Ctrl+Shift+E`    |
 
 ## View
@@ -48,3 +49,17 @@ Every command is also in the command palette (Cmd+Shift+P or Ctrl+Shift+P). The 
 | Command            | macOS | Windows and Linux |
 | ------------------ | ----- | ----------------- |
 | Keyboard shortcuts | `F1`  | `F1`              |
+
+## Editor and results
+
+| Command                                        | macOS         | Windows and Linux      |
+| ---------------------------------------------- | ------------- | ---------------------- |
+| Leave the code for the results                 | `Esc, then ⇥` | `Esc, then Tab`        |
+| Move between results                           | `↑ ↓`         | `Up, Down`             |
+| Inspect the focused result                     | `↩`           | `Enter`                |
+| Open or close a value in the inspector         | `← →`         | `Left, Right`          |
+| Close the focused tab                          | `⌦`           | `Delete`               |
+| Add a selection for a benchmark with the mouse | `⌘-drag`      | `Ctrl-drag`            |
+| Zoom the window in, out, back to 100%          | `⌘= ⌘- ⌘0`    | `Ctrl+= Ctrl+- Ctrl+0` |
+
+On macOS, if Tab skips buttons, turn on Keyboard navigation in System Settings, Keyboard, or press Option+Tab.

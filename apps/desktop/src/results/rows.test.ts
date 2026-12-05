@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { apply, begin, emptyTab, started, type TabRun } from '../state/run';
 import { error, finished, log, num, str, value } from '../test/build';
-import { errorLines, rows } from './rows';
+import { errorLines, rows, shownText } from './rows';
 
 function tabWith(events: Parameters<typeof apply>[2], extra: Partial<TabRun> = {}): TabRun {
   const tab = started(begin(emptyTab(), 1), 1, {
@@ -73,5 +73,21 @@ describe('rows', () => {
   it('leaves console groups out of the column', () => {
     const tab = tabWith([log(1, 1, [str('title')], 'group')]);
     expect(rows(tab).has(1)).toBe(false);
+  });
+});
+
+describe('shownText', () => {
+  it('drops an error’s class name so the message shows, and leaves other rows alone', () => {
+    const row = { line: 1, count: null, changed: false, outdated: false } as const;
+    expect(shownText({ ...row, kind: 'error', text: "TypeError: Cannot read 'x'" })).toBe(
+      "Cannot read 'x'",
+    );
+    expect(shownText({ ...row, kind: 'error', text: 'SyntaxError: Unexpected token' })).toBe(
+      'Unexpected token',
+    );
+    expect(shownText({ ...row, kind: 'error', text: 'Oops: no prefix' })).toBe('Oops: no prefix');
+    expect(shownText({ ...row, kind: 'value', text: 'Error: in a string' })).toBe(
+      'Error: in a string',
+    );
   });
 });

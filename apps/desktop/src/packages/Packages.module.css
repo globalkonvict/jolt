@@ -45,6 +45,12 @@
   padding: var(--space-2) var(--space-3);
 }
 
+.addLabel {
+  flex: none;
+  color: var(--color-ink-muted);
+  font-size: var(--ui-small);
+}
+
 .input {
   flex: 1;
   max-width: 420px;
@@ -56,10 +62,6 @@
   color: var(--color-ink);
   font-family: var(--font-code);
   font-size: var(--ui-small);
-}
-
-.input::placeholder {
-  color: var(--color-ink-muted);
 }
 
 .button {

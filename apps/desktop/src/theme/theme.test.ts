@@ -36,6 +36,9 @@ describe('themes', () => {
       ['ink', 'selection'],
       ['ink-muted', 'selection'],
       ['strip-ink-muted', 'strip'],
+      // Onboarding's solid button: ground text on an ink fill, and on its hover.
+      ['ground', 'ink'],
+      ['ground', 'ink-muted'],
       ...Object.keys(theme.syntax).map((s): [string, string] => [`syntax:${s}`, 'ground']),
     ];
     for (const [fg, bg] of pairs) {

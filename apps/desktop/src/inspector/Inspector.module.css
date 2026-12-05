@@ -168,9 +168,20 @@
   color: var(--color-error);
 }
 
-.compare dd[data-kind="console"],
 .compare dd[data-kind="none"] {
   color: var(--color-ink-muted);
+}
+
+/* Names whose value the tree below explores, so it does not read as one more runtime. */
+.treeHead {
+  margin: 0;
+  padding: 0 var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  line-height: var(--code-line);
+  text-transform: uppercase;
 }
 
 .compare dd[data-kind="none"] {

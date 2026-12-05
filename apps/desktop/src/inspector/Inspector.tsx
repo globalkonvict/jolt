@@ -185,6 +185,8 @@ function Runtimes({
           </Fragment>
         ))}
       </dl>
+      {/* The tree below is the tab's own runtime's value, the first in the list. */}
+      <p className={styles.treeHead}>{runtimeName(compared.runtimes[0])}</p>
     </>
   );
 }

@@ -73,6 +73,8 @@ export interface AppState {
   notice: string | null;
   /** A short success message (a snippet saved, Node.js installed), in plain ink until the next edit. */
   info: string | null;
+  /** A keyboard hint for the part that has focus (how to leave the editor), or null. */
+  hint: string | null;
   /** The tab whose name is being edited in the strip, or null. */
   renaming: string | null;
   /** What the settings search holds when Settings opens, such as `deno`. */
@@ -189,6 +191,7 @@ export function createController(
     panelOpen: false,
     notice: null,
     info: null,
+    hint: null,
     renaming: null,
     settingsQuery: '',
     ...session,

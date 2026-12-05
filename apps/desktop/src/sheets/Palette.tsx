@@ -37,7 +37,9 @@ export function Palette({ context, onRun }: PaletteProps) {
     () => COMMAND_IDS.filter((id) => id !== 'view.palette' && isEnabled(id, context)),
     [context],
   );
-  const shown = enabled.filter((id) => matchesQuery(strings.commands[id], query));
+  const shown = enabled.filter((id) =>
+    matchesQuery(`${strings.commands[id]} ${strings.commandKeywords[id] ?? ''}`, query),
+  );
   const current = Math.min(active, shown.length - 1);
 
   const run = (id: CommandId | undefined) => {

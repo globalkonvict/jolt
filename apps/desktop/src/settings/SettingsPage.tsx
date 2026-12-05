@@ -10,7 +10,7 @@
 // Talks to: the controller, `registry.ts`, the theme list.
 
 import { ArrowLeft } from 'lucide-react';
-import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
+import { Fragment, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { matchesQuery } from '../sheets/filter';
 import { useController } from '../state/context';
 import { useStore } from '../state/store';
@@ -39,6 +39,7 @@ export function SettingsPage({ themes }: SettingsPageProps) {
   const [query, setQuery] = useState(() => controller.app.get().settingsQuery);
   const [paths, setPaths] = useState<{ data: string; themes: string } | null>(null);
   const search = useRef<HTMLInputElement>(null);
+  const body = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // The code is hidden now, so the keyboard starts in search instead of nowhere.
@@ -66,6 +67,7 @@ export function SettingsPage({ themes }: SettingsPageProps) {
     ids: SETTING_IDS.filter((id) => SETTINGS[id].section === section && found(id)),
     extras: section in EXTRA_TEXT && matchesQuery(EXTRA_TEXT[section] ?? '', query),
   })).filter((s) => s.ids.length > 0 || s.extras);
+  const current = useSectionInView(body, sections.map((s) => s.section).join());
 
   return (
     <main className={styles.page} aria-labelledby="settings-title">
@@ -98,14 +100,18 @@ export function SettingsPage({ themes }: SettingsPageProps) {
         <ul className={styles.contents}>
           {sections.map(({ section }) => (
             <li key={section}>
-              <a className={styles.contentsLink} href={`#settings-${section}`}>
+              <a
+                className={styles.contentsLink}
+                href={`#settings-${section}`}
+                aria-current={section === current || undefined}
+              >
                 {strings.settings.sections[section]}
               </a>
             </li>
           ))}
         </ul>
       </nav>
-      <div className={styles.body}>
+      <div ref={body} className={styles.body}>
         <div className={styles.column}>
           <h2 id="settings-title" className={styles.title}>
             {strings.settings.title}
@@ -153,6 +159,33 @@ export function SettingsPage({ themes }: SettingsPageProps) {
       </div>
     </main>
   );
+}
+
+/**
+ * The section whose head was last scrolled past the top of the page, for the index.
+ * At the very end the last section counts, even when it is too short to reach the top.
+ * @param body the scrolling column
+ * @param shown the sections shown, joined, so a search measures again
+ */
+function useSectionInView(body: RefObject<HTMLDivElement | null>, shown: string): string | null {
+  const [current, setCurrent] = useState<string | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `shown` is the trigger: the sections changed.
+  useEffect(() => {
+    const el = body.current;
+    if (!el) return;
+    const update = () => {
+      const sections = [...el.querySelectorAll<HTMLElement>('section[id^="settings-"]')];
+      const line = el.getBoundingClientRect().top + 48;
+      const atEnd = el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+      const passed = sections.filter((s) => s.getBoundingClientRect().top <= line);
+      const section = atEnd ? sections.at(-1) : (passed.at(-1) ?? sections[0]);
+      setCurrent(section ? section.id.slice('settings-'.length) : null);
+    };
+    update();
+    el.addEventListener('scroll', update);
+    return () => el.removeEventListener('scroll', update);
+  }, [body, shown]);
+  return current;
 }
 
 function isDenoPermission(id: SettingId): boolean {

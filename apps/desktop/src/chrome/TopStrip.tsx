@@ -5,7 +5,7 @@
 // Every control is a native element, so keyboard and screen readers work.
 // Talks to: the controller.
 
-import { Play, Square } from 'lucide-react';
+import { ChevronDown, Play, Square } from 'lucide-react';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
 import { isRunning } from '../state/run';
@@ -58,6 +58,7 @@ export function TopStrip({ tab }: TopStripProps) {
               );
             })}
           </select>
+          <ChevronDown size={14} className={styles.arrow} aria-hidden="true" />
         </label>
         <fieldset className={styles.mode} title={strings.strip.modeHelp}>
           <legend className="visually-hidden">{strings.strip.modeLabel}</legend>
@@ -78,7 +79,11 @@ export function TopStrip({ tab }: TopStripProps) {
           type="button"
           className={styles.run}
           title={strings.strip.runShortcut(MOD_KEY)}
-          onClick={() => controller.run(tab.id)}
+          onClick={() => {
+            // From Settings, Run goes back to the code, so the results it makes can be seen.
+            controller.showScreen('workspace');
+            controller.run(tab.id);
+          }}
         >
           <Play size={14} aria-hidden="true" />
           {strings.strip.run}

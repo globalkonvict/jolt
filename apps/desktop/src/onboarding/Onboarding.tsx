@@ -3,9 +3,10 @@
 // Why it exists: BUILD_BRIEF section 5.2: three choices: install Node.js LTS
 // for this app only, open instructions to install Node.js, Bun or Deno, or
 // scan again. Set as a report's title page (M3 shape brief): the recommended
-// install first, then the alternative of installing one yourself and scanning. The install needs an explicit click, shows progress, can be
-// cancelled, and says what it does before it starts: where it downloads from,
-// that the checksum is verified, and that nothing outside the app changes.
+// install first, then the alternative of installing one yourself and scanning.
+// The install needs an explicit click, shows progress, can be cancelled, and
+// says what it does before it starts: where it downloads from, that the
+// checksum is verified, and that nothing outside the app changes.
 // Talks to: the controller (`init` rescans), `ipc.installNode`, `ipc.openLink`.
 
 import type { Progress } from '@jolt/protocol/ipc';
@@ -56,9 +57,10 @@ export function Onboarding() {
       setInstall(cancelled.current ? { state: 'cancelled' } : { state: 'failed', message });
     }
   };
-  // The Install button comes back after a cancel or a failure; Cancel had focus, so it takes it.
+  // The keyboard starts on the recommended action. The Install button also comes back after a
+  // cancel or a failure; Cancel had focus, so it takes it.
   useEffect(() => {
-    const back = install.state === 'cancelled' || install.state === 'failed';
+    const back = install.state !== 'running';
     if (back && document.activeElement === document.body) installButton.current?.focus();
   }, [install.state]);
 

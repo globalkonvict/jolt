@@ -19,7 +19,7 @@ import { runtimeName } from '../state/session';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
 import styles from './ResultsColumn.module.css';
-import { type Row, rows as rowsOf } from './rows';
+import { type Row, rows as rowsOf, shownText } from './rows';
 import type { TabComparison } from './useComparison';
 
 /** One line of the column: the tab's own row, and the other runtimes' when comparing. */
@@ -202,7 +202,7 @@ export function ResultsColumn({ tab, view, geometry, compared }: ResultsColumnPr
                   }
                 }}
               >
-                <span className={styles.text}>{row.text}</span>
+                <span className={styles.text}>{shownText(row)}</span>
                 {row.count !== null && (
                   <span className={styles.count} title={strings.results.moreLabel(row.count)}>
                     {strings.results.more(row.count)}

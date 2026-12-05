@@ -21,13 +21,28 @@
   gap: var(--space-2);
 }
 
+/* The runtime picker draws its own arrow, so it looks the same in WebKit and Chromium. */
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
 .select {
   height: 28px;
-  padding: 0 var(--space-2);
+  padding: 0 calc(var(--space-2) + 18px) 0 var(--space-2);
+  appearance: none;
   border: var(--hairline) solid var(--color-strip-ink-muted);
   border-radius: var(--radius-control);
   background: var(--color-strip);
   color: var(--color-strip-ink);
+}
+
+.arrow {
+  position: absolute;
+  right: var(--space-2);
+  color: var(--color-strip-ink-muted);
+  pointer-events: none;
 }
 
 .mode {

@@ -1,9 +1,9 @@
 // Editor.tsx: the code editor for one tab.
 //
 // Why it exists: wraps a CodeMirror view in React. It reports edits to the
-// controller (with where each line went), shows logpoints and error lines,
-// and tells the results column when line positions change so results stay
-// on their lines.
+// controller (with where each line went), shows logpoints, error lines and
+// the imports of missing packages, and tells the results column when line
+// positions change so results stay on their lines. When focus arrives by Tab, the status line says how to leave.
 // Talks to: `extensions.ts`, `lines.ts`, the controller, and the results
 // column through `onView` and `onGeometry`.
 
@@ -11,10 +11,28 @@ import { EditorView } from '@codemirror/view';
 import { useEffect, useRef } from 'react';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
+import { useStore } from '../state/store';
+import { strings } from '../strings';
 import styles from './Editor.module.css';
 import { editorExtensions, setErrorLines, setLogpoints } from './extensions';
 import { lineMapper } from './lines';
+import { setMissing } from './missing';
 import { editorSettings, editorSettingsOf, vimCompartment } from './settings';
+
+/** When the last Tab key went down, so focus arriving by Tab can be told from a click. */
+let lastTabAt = Number.NEGATIVE_INFINITY;
+/** Focus this soon after a Tab press came from it. */
+const TAB_FOCUS_MS = 300;
+const NONE: readonly string[] = [];
+/** Keys that are part of the way out (Escape, then Tab), so the hint stays for them. */
+const LEAVING_KEYS = new Set(['Tab', 'Shift', 'Escape']);
+window.addEventListener(
+  'keydown',
+  (event) => {
+    if (event.key === 'Tab') lastTabAt = performance.now();
+  },
+  true,
+);
 
 /** Props for {@link Editor}. */
 export interface EditorProps {
@@ -36,6 +54,9 @@ export function Editor({ tab, errorLines, onView, onGeometry }: EditorProps) {
   // Callbacks read through a ref so the view is created once per tab.
   const latest = useRef({ onGeometry, tabId: tab.id });
   latest.current = { onGeometry, tabId: tab.id };
+  const setHint = (hint: string | null) => {
+    if (controller.app.get().hint !== hint) controller.app.update((s) => ({ ...s, hint }));
+  };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the view is created once per mounted tab; later props reach it through effects.
   useEffect(() => {
@@ -48,6 +69,18 @@ export function Editor({ tab, errorLines, onView, onGeometry }: EditorProps) {
         editorExtensions(tab.filename, (line) =>
           controller.toggleLogpoint(latest.current.tabId, line),
         ),
+        // Tab indents here, which catches someone tabbing through the window. When focus
+        // arrives by Tab, the status line says how to move on, until another key or leaving.
+        EditorView.domEventHandlers({
+          focus: () => {
+            if (performance.now() - lastTabAt < TAB_FOCUS_MS) setHint(strings.editor.leaveHint);
+          },
+          blur: () => setHint(null),
+          keydown: (event) => {
+            if (!LEAVING_KEYS.has(event.key)) setHint(null);
+            return false;
+          },
+        }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             const id = latest.current.tabId;
@@ -105,6 +138,11 @@ export function Editor({ tab, errorLines, onView, onGeometry }: EditorProps) {
   useEffect(() => {
     view.current?.dispatch({ effects: setErrorLines.of(errorLines) });
   }, [errorLines]);
+
+  const missing = useStore(controller.runs, (all) => all[tab.id]?.missing ?? NONE);
+  useEffect(() => {
+    view.current?.dispatch({ effects: setMissing.of(missing) });
+  }, [missing]);
 
   return <div ref={host} className={styles.editor} />;
 }

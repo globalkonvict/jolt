@@ -22,6 +22,24 @@ export const MOD_KEY = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? 
 /** Display names of runtime ids, for text that names a runtime the app has not detected. */
 const RUNTIME_NAMES: Record<string, string> = { node: 'Node.js', bun: 'Bun', deno: 'Deno' };
 
+/** Other words the palette finds a command by (M5 critique F23). */
+const COMMAND_KEYWORDS: Partial<Record<CommandId, string>> = {
+  'folder.open': 'project directory',
+  'code.format': 'prettier biome dprint pretty',
+  'run.toggleMode': 'auto',
+  'run.logpoint': 'breakpoint log',
+  'run.compare': 'node bun deno side by side diff',
+  'run.keepSelection': 'bench',
+  'run.benchmark': 'bench speed performance ops',
+  'env.tab': 'dotenv secret api key',
+  'env.global': 'global all',
+  'packages.installMissing': 'npm dependencies modules',
+  'view.settings': 'preferences options font theme',
+  'view.packages': 'npm dependencies modules install',
+  'snippet.open': 'library templates',
+  'help.shortcuts': 'keys keyboard hotkeys keybindings',
+};
+
 /** Text shown by the app, grouped by where it appears. */
 export const strings = {
   strip: {
@@ -184,8 +202,8 @@ export const strings = {
   bench: {
     title: 'Benchmark selections',
     /** Fewer than two pieces of code are selected. */
-    needTwo: (mod: string, command: string) =>
-      `Select two or more pieces of code to compare: hold ${mod} while you drag to add each one. Then choose ${command} again, from the Run menu or the command palette.`,
+    needTwo: (mod: string, keep: string, command: string) =>
+      `Select two or more pieces of code to compare: hold ${mod} while you drag to add each one, or select one with the keyboard and press ${keep} to keep it before you select the next. Then choose ${command} again, from the Run menu or the command palette.`,
     /** One selection, as the table names it. */
     selection: (index: number, line: number, endLine: number) =>
       line === endLine
@@ -238,6 +256,8 @@ export const strings = {
   editor: {
     label: 'Code editor',
     leaveHint: 'Tab indents. To leave the editor, press Escape, then Tab.',
+    /** Shown in an empty editor, such as a new tab. */
+    placeholder: 'Type JavaScript or TypeScript. Each line’s result appears on the right.',
     logpoint: 'Logpoint: reports this line without editing the code',
   },
   console: {
@@ -265,6 +285,9 @@ export const strings = {
     badName: 'A tab name ends in .ts, .tsx, .js, .jsx, .mjs or .mts, and has no slashes.',
     /** Error when another tab already has the name. */
     nameTaken: (name: string) => `Another tab is already called ${name}.`,
+    /** The marker for tabs scrolled out of view on one side of the strip. */
+    more: (count: number) =>
+      `${count} more ${count === 1 ? 'tab' : 'tabs'}; click to show the nearest`,
   },
   commands: {
     'tab.new': 'New tab',
@@ -284,6 +307,7 @@ export const strings = {
     'run.compare': 'Compare runtimes…',
     'run.stopCompare': 'Stop comparing runtimes',
     'run.benchmark': 'Benchmark selections',
+    'run.keepSelection': 'Keep selection for benchmark',
     'env.tab': 'Environment variables for this tab…',
     'env.global': 'Environment variables for every tab…',
     'packages.installMissing': 'Install missing packages',
@@ -297,6 +321,8 @@ export const strings = {
     'tab.previous': 'Previous tab',
     'help.shortcuts': 'Keyboard shortcuts',
   } satisfies Record<CommandId, string>,
+  /** Other words the palette finds a command by, as Settings' search has. */
+  commandKeywords: COMMAND_KEYWORDS,
   menus: {
     file: 'File',
     edit: 'Edit',
@@ -309,6 +335,7 @@ export const strings = {
   sheet: {
     cancel: 'Cancel',
     save: 'Save',
+    close: 'Close',
   },
   snippets: {
     title: 'Snippets',
@@ -336,8 +363,8 @@ export const strings = {
     saved: (name: string) => `Saved snippet ${name}.`,
   },
   envSheet: {
-    /** Title of the sheet for one tab. */
-    tabTitle: (name: string) => `Environment variables for ${name}`,
+    /** Title of the sheet for one tab; the tab's name follows it in the mono. */
+    tabTitle: 'Environment variables for',
     globalTitle: 'Environment variables for every tab',
     variables: 'Variables, one NAME=value per line',
     hint: 'Comments start with #. Values with spaces go in quotes. Cmd/Ctrl+Enter saves.',
@@ -361,12 +388,32 @@ export const strings = {
     none: (query: string) => `No command matches “${query}”.`,
     shortcutsNote:
       'Every command is also in the command palette. Cmd on macOS is Ctrl on Windows and Linux.',
+    /** macOS only: Tab skips buttons unless the system setting is on. */
+    macTabNote:
+      'On macOS, if Tab skips buttons, turn on Keyboard navigation in System Settings, Keyboard, or press Option+Tab.',
   },
+  /** Keys that belong to one part of the window rather than to a command. */
+  keysInPlace: {
+    title: 'Editor and results',
+    /** Each row: what it does, the macOS keys, the Windows and Linux keys. */
+    rows: [
+      ['Leave the code for the results', 'Esc, then ⇥', 'Esc, then Tab'],
+      ['Move between results', '↑ ↓', 'Up, Down'],
+      ['Inspect the focused result', '↩', 'Enter'],
+      ['Open or close a value in the inspector', '← →', 'Left, Right'],
+      ['Close the focused tab', '⌦', 'Delete'],
+      ['Add a selection for a benchmark with the mouse', '⌘-drag', 'Ctrl-drag'],
+      ['Zoom the window in, out, back to 100%', '⌘= ⌘- ⌘0', 'Ctrl+= Ctrl+- Ctrl+0'],
+    ] as const satisfies readonly (readonly [string, string, string])[],
+  },
+  /** Shown once in the status line on the first start, until the first edit (BUILD_BRIEF section 4.4). */
+  firstRun: (product: string) =>
+    `${product} runs your code with your own permissions, as if you ran it in a terminal.`,
   onboarding: {
     title: 'No JavaScript runtime found',
     /** The sentence under the title. */
     lead: (product: string) =>
-      `${product} runs your code in Node.js, Bun or Deno already on this computer, and none was found. Choose one way to get one.`,
+      `${product} runs your code, with your own permissions, in Node.js, Bun or Deno already on this computer. None was found; choose one way to get one.`,
     /** A runtime that was found but is older than supported. */
     tooOld: (name: string, path: string, minimum: string) =>
       `${name} at ${path} was found, but it is older than ${minimum}, the oldest version supported.`,
@@ -374,7 +421,7 @@ export const strings = {
     installTitle: (product: string) => `Install Node.js for ${product} only`,
     /** What the install does, said before it starts. */
     installText: (product: string) =>
-      `Downloads the current long-term-support (LTS) Node.js from nodejs.org and checks it against the SHA-256 checksum nodejs.org publishes, so a damaged or altered download is refused. It is kept in ${product}'s own folder: no administrator rights, and nothing else on this computer changes, not even PATH. Remove it any time in Settings.`,
+      `Downloads the long-term-support release from nodejs.org and checks its SHA-256 checksum. It stays in ${product}'s own folder: no administrator rights, and nothing else changes, not even PATH. Remove it any time in Settings.`,
     install: 'Install Node.js LTS',
     tryAgain: 'Try again',
     cancel: 'Cancel',
@@ -407,6 +454,9 @@ export const strings = {
     tab: 'Packages',
     /** The prompt for packages a run imports that are not installed, after their names. */
     missingTail: (count: number) => `${count === 1 ? 'is' : 'are'} imported but not installed.`,
+    /** The title of the amber mark on the import of a missing package. */
+    missingMark: (name: string) =>
+      `${name} is not installed. Install it from the console bar or the packages panel.`,
     install: 'Install',
     addLabel: 'Packages to install',
     addPlaceholder: 'zod@3 lodash',
@@ -500,7 +550,7 @@ export const strings = {
     remove: 'Remove',
     removing: 'Removing…',
     /** Shown beside a number outside its limits. */
-    range: (min: number, max: number) => `From ${min} to ${max}.`,
+    range: (min: number, max: number) => `Use a number from ${min} to ${max}.`,
     sections: {
       editor: 'Editor',
       run: 'Running code',

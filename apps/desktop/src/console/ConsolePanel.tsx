@@ -3,13 +3,14 @@
 // Why it exists: BUILD_BRIEF section 3.1 (a console with the originating line;
 // errors, syntax errors included, appear in the console too). `console.group`
 // indents. A row's line number moves the editor's cursor to that line. Rows
-// from a run of older code are set as outdated, like the results column.
+// from a run of older code are set as outdated, like the results column. The
+// newest entry stays in view unless the person scrolled up.
 // Talks to: the controller (the tab's shown run) and `entry.ts`.
 
 import { EditorSelection } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { ChevronRight } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { formatArgs } from '../results/format';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
@@ -50,11 +51,13 @@ export function ConsolePanel({ tab, view }: ConsolePanelProps) {
   const tabRun = useStore(controller.runs, (all) => all[tab.id]);
   const run = tabRun?.shown;
   const problems = tabRun?.problems ?? [];
-  if (problems.length === 0 && (!run || run.console.length === 0)) {
+  const empty = problems.length === 0 && (!run || run.console.length === 0);
+  const list = useStickToEnd(empty, `${run?.token}:${run?.console.length}:${problems.length}`);
+  if (empty) {
     return <p className={styles.empty}>{strings.panel.emptyConsole}</p>;
   }
   return (
-    <ol className={styles.list}>
+    <ol ref={list} className={styles.list}>
       {problems.map((problem) => (
         <li
           key={`problem:${problem.line}:${problem.column}`}
@@ -75,6 +78,31 @@ export function ConsolePanel({ tab, view }: ConsolePanelProps) {
       {run && <Entries key={run.token} run={run} stale={tabRun?.stale ?? false} view={view} />}
     </ol>
   );
+}
+
+/**
+ * Keeps the newest entry in view, as the collapsed bar showed it, unless the person
+ * scrolled up to read older ones. `changed` is any value that differs when entries arrive.
+ */
+function useStickToEnd(empty: boolean, changed: string) {
+  const list = useRef<HTMLOListElement>(null);
+  const atEnd = useRef(true);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `empty` is the trigger: the list (and its scroll box) appears.
+  useEffect(() => {
+    const box = list.current?.parentElement;
+    if (!box) return;
+    const onScroll = () => {
+      atEnd.current = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
+    };
+    box.addEventListener('scroll', onScroll);
+    return () => box.removeEventListener('scroll', onScroll);
+  }, [empty]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `changed` is the trigger: new entries.
+  useLayoutEffect(() => {
+    const box = list.current?.parentElement;
+    if (box && atEnd.current) box.scrollTop = box.scrollHeight;
+  }, [changed]);
+  return list;
 }
 
 /** The run's entries, with groups that open and close. Keyed by run: entry ids restart each run. */
@@ -119,7 +147,12 @@ function Entries({ run, stale, view }: { run: RunData; stale: boolean; view: Edi
             aria-label={strings.console.group(label, open)}
             onClick={() => flip(entry.id)}
           >
-            <ChevronRight size={12} aria-hidden="true" data-open={open || undefined} />
+            <ChevronRight
+              size={12}
+              aria-hidden="true"
+              className={styles.chevron}
+              data-open={open || undefined}
+            />
             <span>{label}</span>
           </button>
         ) : table ? (
@@ -136,11 +169,18 @@ function Entries({ run, stale, view }: { run: RunData; stale: boolean; view: Edi
           </div>
         ) : entry.error?.stack ? (
           <details className={styles.details}>
-            <summary>{text}</summary>
+            <summary>
+              <ChevronRight size={12} aria-hidden="true" className={styles.chevron} />
+              <span>{text}</span>
+            </summary>
             <pre className={styles.stack}>{entry.error.stack}</pre>
           </details>
         ) : (
-          <span className={styles.text}>{text}</span>
+          <span
+            className={entry.method === 'stopped' ? `${styles.text} ${styles.notice}` : styles.text}
+          >
+            {text}
+          </span>
         )}
       </li>
     );

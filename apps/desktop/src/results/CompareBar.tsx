@@ -46,7 +46,7 @@ export function CompareBar({ tab, compared }: CompareBarProps) {
       >
         {compared.runtimes.map((runtime) => (
           <span key={runtime.path} className={styles.head} title={runtime.path}>
-            {runtimeName(runtime)}
+            <span className={styles.headText}>{runtimeName(runtime)}</span>
           </span>
         ))}
       </div>

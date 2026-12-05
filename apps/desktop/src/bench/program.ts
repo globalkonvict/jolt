@@ -4,7 +4,7 @@
 // tab's code once as setup, then times each selection in the harness's
 // `__jolt.bench`, with instrumentation off. Building that code and reading
 // the JSON it reports are pure, so they are tested without a runtime.
-// Talks to: CodeMirror's editor state (the selections); the harness's
+// Talks to: CodeMirror's editor state (the selections, and those kept in `kept.ts`); the harness's
 // `bench.mjs` (the result format, docs/reference/protocol.md); `run.ts` (the
 // benchmark run's state).
 
@@ -12,6 +12,7 @@ import type { EditorState } from '@codemirror/state';
 import type { Preview } from '@jolt/protocol';
 import type { TabRun } from '../state/run';
 import { strings } from '../strings';
+import { keptSpans } from './kept';
 
 /** One selection to time. */
 export interface BenchCase {
@@ -38,16 +39,21 @@ export const ESTIMATED_MS_PER_CASE = 700;
 export const BENCH_MS_PER_CASE = 2_000;
 
 /**
- * The non-empty selections of an editor, in document order.
+ * The selections to time, in document order: the ones kept with "Keep selection
+ * for benchmark" and the editor's non-empty selections, each piece once.
  * @param state the editor's state
  */
 export function casesFrom(state: EditorState): BenchCase[] {
-  return state.selection.ranges
-    .filter((range) => !range.empty)
-    .map((range) => ({
-      line: state.doc.lineAt(range.from).number,
-      endLine: state.doc.lineAt(range.to).number,
-      text: state.sliceDoc(range.from, range.to),
+  const spans = [
+    ...keptSpans(state),
+    ...state.selection.ranges.filter((range) => !range.empty),
+  ].sort((a, b) => a.from - b.from || a.to - b.to);
+  return spans
+    .filter((s, i) => i === 0 || s.from !== spans[i - 1].from || s.to !== spans[i - 1].to)
+    .map((s) => ({
+      line: state.doc.lineAt(s.from).number,
+      endLine: state.doc.lineAt(s.to).number,
+      text: state.sliceDoc(s.from, s.to),
     }));
 }
 

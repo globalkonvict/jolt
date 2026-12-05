@@ -4,11 +4,12 @@
 // that shows the latest entry and its line, so code and results keep the
 // space; the panel expands on demand. Tabs follow the WAI-ARIA tabs pattern
 // (https://www.w3.org/WAI/ARIA/apg/patterns/tabs/): Left and Right switch tabs.
+// Escape inside the panel returns to the code.
 // Talks to: the controller, `ConsolePanel`, `Inspector`.
 
 import type { EditorView } from '@codemirror/view';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { type KeyboardEvent, memo, useRef } from 'react';
+import { type KeyboardEvent, memo, useEffect, useRef } from 'react';
 import { ConsolePanel, goToLine } from '../console/ConsolePanel';
 import { describeEntry, type Tone } from '../console/entry';
 import { Inspector } from '../inspector/Inspector';
@@ -33,7 +34,8 @@ const PANELS: AppState['panel'][] = ['console', 'inspector', 'packages'];
 
 /**
  * What the collapsed bar shows: a syntax error first, otherwise the newest
- * console entry. Stop notices are left out; the status line already says them.
+ * console entry. A stop notice is shown only when it is the only entry (a
+ * runaway loop), since the status line already says it.
  */
 function latestOf(
   tabRun: TabRun | undefined,
@@ -44,9 +46,32 @@ function latestOf(
     return { line: problem.line, text, tone: 'error', outdated: false };
   }
   const run = tabRun?.shown;
-  const entry = run?.console.findLast((e) => e.method !== 'stopped');
+  const entry = run?.console.findLast((e) => e.method !== 'stopped') ?? run?.console.at(-1);
   if (!run || !entry) return null;
   return { line: entry.line, ...describeEntry(entry, run), outdated: tabRun?.stale ?? false };
+}
+
+const FOCUSABLE = 'button, input, select, textarea, summary, a[href], [tabindex="0"]';
+
+/**
+ * APG tabs pattern: the tab panel is a tab stop only when nothing inside it can take
+ * focus (an empty console, a long run of plain output), so a full panel costs no extra
+ * stop. Its content changes from several stores, so a MutationObserver keeps it right.
+ */
+function useTabStopWhenEmpty(open: boolean) {
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = body.current;
+    if (!open || !el) return;
+    const update = () => {
+      el.tabIndex = el.querySelector(FOCUSABLE) ? -1 : 0;
+    };
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(el, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [open]);
+  return body;
 }
 
 /**
@@ -61,6 +86,7 @@ export const BottomPanel = memo(function BottomPanel({ tab, view }: BottomPanelP
   const tabRun = useStore(controller.runs, (all) => all[tab.id]);
   const run = tabRun?.shown;
   const tabs = useRef<HTMLDivElement>(null);
+  const body = useTabStopWhenEmpty(open);
   const latest = latestOf(tabRun);
   const missing = (tabRun?.missing.length ?? 0) > 0;
 
@@ -74,7 +100,17 @@ export const BottomPanel = memo(function BottomPanel({ tab, view }: BottomPanelP
   };
 
   return (
-    <section className={styles.panel} data-open={open || undefined}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: listens for Escape bubbling up from the panel's own controls; the section itself takes no input.
+    <section
+      className={styles.panel}
+      data-open={open || undefined}
+      // Escape anywhere in the panel gives the keyboard back to the code.
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || event.defaultPrevented || !view) return;
+        event.preventDefault();
+        view.focus();
+      }}
+    >
       <div className={styles.bar}>
         <div ref={tabs} role="tablist" className={styles.tabs}>
           {PANELS.map((name) => (
@@ -135,12 +171,11 @@ export const BottomPanel = memo(function BottomPanel({ tab, view }: BottomPanelP
       </div>
       {open && (
         <div
+          ref={body}
           role="tabpanel"
           id={`panel-${panel}`}
           aria-labelledby={`tab-${panel}`}
           className={styles.body}
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: APG tabs pattern: the panel takes focus when it has no focusable content.
-          tabIndex={0}
         >
           {panel === 'console' && (
             <>

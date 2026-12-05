@@ -68,15 +68,13 @@
   background: var(--color-error-ground);
 }
 
-.row[data-kind="console"] {
-  color: var(--color-ink-muted);
-}
-
 .row[data-kind="warning"] {
   color: var(--color-warning);
 }
 
-/* From a run of older code: still readable (AA), plainly not current. */
+/* Console output is ink, like values, so muted means only "not current" here and
+ * "agrees" in a comparison. From a run of older code: still readable (AA), plainly
+ * not current. */
 .item[data-outdated] .row {
   color: var(--color-ink-muted);
   font-style: italic;
@@ -105,10 +103,6 @@
 
 .cell[data-kind="error"] {
   color: var(--color-error);
-}
-
-.cell[data-kind="console"] {
-  color: var(--color-ink-muted);
 }
 
 .cell[data-kind="warning"] {

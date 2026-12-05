@@ -102,6 +102,22 @@
   border-color: var(--color-error);
 }
 
+/* "+3" at a clipped edge: small, quiet, in the strip's muted ink. */
+.more {
+  flex: none;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-strip-ink-muted);
+  font-size: var(--ui-small);
+  cursor: pointer;
+}
+
+.more:hover {
+  background: var(--color-strip-hover);
+  color: var(--color-strip-ink);
+}
+
 .add {
   display: grid;
   place-items: center;

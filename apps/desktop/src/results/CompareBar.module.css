@@ -65,9 +65,15 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  overflow: hidden;
   padding: 0 var(--space-3);
+}
+
+/* The ellipsis works on the text's own box, not on the flex head around it. */
+.headText {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .head + .head {
