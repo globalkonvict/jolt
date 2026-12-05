@@ -27,7 +27,7 @@ A setting is one entry in a registry. That entry gives the stored value, its def
    pnpm reference
    ```
 
-   This rewrites `docs/reference/settings.md`. Never edit that file by hand.
+   This rewrites `docs/reference/settings.md`. Never edit that file by hand. `pnpm verify` runs the same test, so a stale reference fails there too.
 
 4. Read the value where it is used. Code that holds the settings store reads it like this (from `apps/desktop/src/commands/registry.ts`):
 
@@ -36,6 +36,8 @@ A setting is one entry in a registry. That entry gives the stored value, its def
    ```
 
    Editor settings are wired in `apps/desktop/src/editor/settings.ts`. See how `editor.wordWrap` is picked in `editorSettingsOf`, typed in `EditorSettings`, and turned into `EditorView.lineWrapping` in `settingsExtensions`. A new editor setting needs the same three edits there.
+
+   If the setting switches something the editor already does all the time, such as `highlightActiveLine()`, move that extension: delete it from the list in `apps/desktop/src/editor/extensions.ts` and return it from `settingsExtensions` only when the setting is on. Otherwise it stays on whatever the setting says.
 
 5. Run the checks from the repository root:
 
@@ -54,4 +56,6 @@ A setting is one entry in a registry. That entry gives the stored value, its def
 
 ## Tests
 
-You do not need a new test for a simple setting. The existing tests cover the registry, the settings page and the reference file. Add a test where you read the value if the behaviour is new.
+You do not need a new test for a simple setting. The existing tests cover the registry, the settings page and the reference file. Add a test where you read the value if the behaviour is new. For an editor setting, test `settingsExtensions` directly: it returns an empty list when the setting is off.
+
+`pnpm format` may rewrap lines you touched (it needs `cargo` on your `PATH`; run `. "$HOME/.cargo/env"` if it is not found). That is only layout.
