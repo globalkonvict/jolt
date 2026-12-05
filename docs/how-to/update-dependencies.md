@@ -24,7 +24,7 @@ Dependencies are in `Cargo.toml` files: shared ones under `[workspace.dependenci
 Move these together, or the window and the Rust side disagree and `invoke` calls fail at run time:
 
 - npm: `@tauri-apps/api` and `@tauri-apps/cli`, both in `apps/desktop/package.json`.
-- Rust: `tauri` and `tauri-build` in `apps/desktop/src-tauri/Cargo.toml`. The plugin crate there (`tauri-plugin-dialog`) has no npm twin today.
+- Rust: `tauri` and `tauri-build` in `apps/desktop/src-tauri/Cargo.toml`. The plugin crates there (`tauri-plugin-dialog`, and the optional `tauri-plugin-updater`) have no npm twin today.
 
 Keep the same minor version on both sides, then run `pnpm install` and `cargo build -p jolt-desktop`.
 

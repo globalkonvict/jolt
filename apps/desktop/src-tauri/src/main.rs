@@ -97,8 +97,13 @@ fn close_tab(tab: String, app: State<'_, App>) {
 }
 
 fn main() {
-    let app = tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
+    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    // Off unless built with `--features updater` and tauri.updater.conf.json (ADR 0029).
+    // Nothing checks for updates on its own: the privacy rule allows only network
+    // calls the user starts, so turning it on also means adding a command for that.
+    #[cfg(feature = "updater")]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    let app = builder
         .setup(|app| {
             // Measurement mode keeps its data in its own folder, never the user's (ADR 0028).
             let data = match measure::data_dir() {

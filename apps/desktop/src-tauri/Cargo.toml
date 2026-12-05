@@ -19,6 +19,12 @@ jolt-core.workspace = true
 serde_json.workspace = true
 tauri = { version = "2.13", features = [] }
 tauri-plugin-dialog = "2.9.0"
+tauri-plugin-updater = { version = "2.14.1", optional = true }
 
 [lints]
 workspace = true
+
+[features]
+# The updater is scaffolded but off (BUILD_BRIEF section 14, ADR 0029). Turning
+# it on also needs tauri.updater.conf.json and the owner's signing key.
+updater = ["dep:tauri-plugin-updater"]

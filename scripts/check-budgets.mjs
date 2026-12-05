@@ -125,8 +125,12 @@ function frontendBudget() {
   return ok;
 }
 
-/** Where the release build puts the host installers. */
-export const BUNDLE = join(root, 'target/release/bundle');
+/**
+ * Where the release build puts the host installers. A build for another target
+ * (`--target`, as the release workflow does) puts them under target/<target>/,
+ * so JOLT_BUNDLE_DIR can point there.
+ */
+export const BUNDLE = process.env.JOLT_BUNDLE_DIR ?? join(root, 'target/release/bundle');
 
 /**
  * The host installers the release build made, with their sizes.

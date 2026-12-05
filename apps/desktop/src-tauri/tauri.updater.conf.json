@@ -1,0 +1,11 @@
+{
+  "bundle": {
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "REPLACE: the public key printed by `pnpm --filter desktop tauri signer generate` (docs/HANDOFF.md)",
+      "endpoints": ["https://jolt.example/releases/latest.json"]
+    }
+  }
+}
