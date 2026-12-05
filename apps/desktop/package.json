@@ -13,7 +13,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --coverage",
     "e2e": "playwright test",
-    "reference": "vitest run --mode reference src/commands src/settings src/bench",
+    "reference": "vitest run --mode reference src/commands src/settings src/bench src/theme",
     "screenshots": "node scripts/screenshots.mjs",
     "docs": "typedoc --options typedoc.json",
     "tauri": "tauri",
