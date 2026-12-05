@@ -3,7 +3,7 @@
   "cliName": "jolt",
   "identifier": "dev.jolt.desktop",
   "description": "A small, fast desktop scratchpad for JavaScript and TypeScript.",
-  "websiteUrl": "https://jolt.example",
-  "releasesUrl": "https://jolt.example/releases",
-  "repositoryUrl": "https://jolt.example/source"
+  "websiteUrl": "https://jolt.sarthakwarlock.workers.dev",
+  "releasesUrl": "https://github.com/globalkonvict/jolt/releases",
+  "repositoryUrl": "https://github.com/globalkonvict/jolt"
 }

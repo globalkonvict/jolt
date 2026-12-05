@@ -3,7 +3,7 @@
 //
 // Why it exists: BUILD_BRIEF section 12 requires Lighthouse 95+ in all four
 // categories on the landing page and one docs page; `pnpm verify --full` runs
-// this. It serves `dist` the way Cloudflare Pages would, with the headers from
+// this. It serves `dist` the way Cloudflare would, with the headers from
 // `public/_headers`, so a header that breaks a page also fails here. Lighthouse
 // runs its default mobile test in the installed Chrome (or CHROME_PATH). It
 // also fails on any layout shift at all, which the brief rules out.

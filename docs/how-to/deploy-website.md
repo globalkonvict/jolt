@@ -1,6 +1,6 @@
 # How to deploy the website
 
-The website in `apps/website` is a static site: `pnpm --filter website run build` writes plain files to `apps/website/dist`. This guide puts those files on Cloudflare Pages. Nothing in the repository deploys by itself; the owner does this once, by hand ([ADR 0027](../adr/0027-website-stack.md)).
+The website in `apps/website` is a static site: `pnpm --filter website run build` writes plain files to `apps/website/dist`. This guide puts those files on Cloudflare Workers, as a Worker with static assets and no script. The site is live at <https://jolt.sarthakwarlock.workers.dev>. Nothing in the repository deploys by itself; the owner deploys by hand ([ADR 0027](../adr/0027-website-stack.md)).
 
 ## Before the first deploy
 
@@ -16,34 +16,22 @@ The website in `apps/website` is a static site: `pnpm --filter website run build
 
    The build needs Node.js 22.23.4 or newer, because Astro does. Both checks serve `dist` with the headers from `apps/website/public/_headers`. The end-to-end tests check accessibility, the pages without JavaScript and the demo; Lighthouse fails if a score drops below 95 or anything shifts.
 
-## Option 1: Cloudflare builds from git
+## Deploy with Wrangler
 
-In the Cloudflare dashboard, go to **Workers & Pages**, then **Create**, then **Pages**, and connect the repository. Use these build settings:
-
-| Setting                | Value                                                                |
-| ---------------------- | -------------------------------------------------------------------- |
-| Framework preset       | None                                                                 |
-| Build command          | `pnpm --filter website run build`                                    |
-| Build output directory | `apps/website/dist`                                                  |
-| Root directory         | the repository root (leave empty)                                    |
-| Environment variables  | `PNPM_VERSION` set to the version in `package.json` `packageManager` |
-
-The build image reads the Node.js version from `.node-version` at the repository root. It installs the packages from `pnpm-lock.yaml` before the build command runs. The website build also builds the desktop frontend's browser-preview mode for the demo at `/demo/`. That needs only Node.js packages, not Rust.
-
-## Option 2: upload a local build
-
-Build as in step 2 above, then upload `dist` with Wrangler, Cloudflare's command-line tool. It reads `apps/website/wrangler.jsonc`:
+Build as in step 2 above, then upload `dist` with Wrangler, Cloudflare's command-line tool. It reads `apps/website/wrangler.jsonc`: the Worker's name (`jolt`), the folder to upload, and that unknown paths get the site's own `404.html`.
 
 ```sh
 cd apps/website
-npx wrangler pages deploy
+WRANGLER_SEND_METRICS=false pnpm dlx wrangler@4.171.0 deploy
 ```
 
-Wrangler asks you to log in the first time. It is not a dependency of the repository, because only the owner deploys.
+Wrangler asks you to log in the first time (`pnpm dlx wrangler@4.171.0 login`). It is not a dependency of the repository, because only the owner deploys. `WRANGLER_SEND_METRICS=false` turns off Wrangler's usage reports. The first deploy printed the address `https://jolt.<account>.workers.dev`, which is what `websiteUrl` in `product.json` holds; after changing `websiteUrl`, build and deploy again. A deploy with the same name replaces the live site, and `pnpm dlx wrangler@4.171.0 rollback` returns to the previous version.
+
+To deploy from git instead, connect the repository under **Workers & Pages** in the Cloudflare dashboard, with `pnpm --filter website run build` as the build command and `cd apps/website && npx wrangler deploy` as the deploy command.
 
 ## Headers and caching
 
-`apps/website/public/_headers` is copied into `dist` and applied by Cloudflare Pages:
+`apps/website/public/_headers` is copied into `dist`. Cloudflare applies it to every file it serves and does not serve the file itself:
 
 - a Content Security Policy that allows only the site's own files. Starlight's small inline scripts and the search index's WebAssembly need `'unsafe-inline'` and `'wasm-unsafe-eval'`;
 - `nosniff`, a strict referrer policy and no camera, microphone or location access;

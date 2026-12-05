@@ -1,4 +1,4 @@
-// serve-dist.test.mjs: the local server reads `_headers` and resolves paths as Cloudflare Pages does.
+// serve-dist.test.mjs: the local server reads `_headers` and resolves paths as Cloudflare does.
 
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

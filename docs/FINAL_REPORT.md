@@ -221,6 +221,8 @@ These are the decisions, in `docs/adr/`:
 
 Exact commands are in `docs/HANDOFF.md`. None of these blocks the code.
 
+After this report was written, the owner asked for steps 5 and 8 on the same day: `main` is pushed to <https://github.com/globalkonvict/jolt>, and the website is live at <https://jolt.sarthakwarlock.workers.dev>.
+
 1. Choose the final name and domain, then edit `product.json`, the updater endpoint and the README's guide links.
 2. Confirm the licence (MIT by default) and the copyright holder.
 3. Choose a private contact address for security and conduct reports (`SECURITY.md`).

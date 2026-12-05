@@ -1,7 +1,11 @@
-// Cloudflare Pages settings for a direct upload with `wrangler pages deploy`
-// (docs/how-to/deploy-website.md). Nothing in this repository deploys.
+// Cloudflare Workers settings: a Worker with static assets only, no script.
+// `wrangler deploy` uploads `dist` (docs/how-to/deploy-website.md).
 {
   "name": "jolt",
-  "pages_build_output_dir": "./dist",
-  "compatibility_date": "2026-12-05"
+  "compatibility_date": "2026-12-05",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths get the site's own 404 page, with status 404.
+    "not_found_handling": "404-page"
+  }
 }

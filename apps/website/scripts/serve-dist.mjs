@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// serve-dist.mjs: serves the built site the way Cloudflare Pages would.
+// serve-dist.mjs: serves the built site the way Cloudflare would.
 //
 // Why it exists: the Lighthouse gate and the end-to-end tests must see the
 // site with its real headers (`public/_headers`, copied into `dist`), so a

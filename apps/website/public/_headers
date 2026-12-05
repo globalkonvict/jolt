@@ -1,4 +1,4 @@
-# Response headers for Cloudflare Pages (docs/how-to/deploy-website.md).
+# Response headers that Cloudflare applies to the static files (docs/how-to/deploy-website.md).
 # scripts/lighthouse.mjs serves the built site with these same headers, so a
 # rule that breaks the pages fails `pnpm verify --full`.
 /*
