@@ -165,7 +165,9 @@ test('packages install, list and remove, and the panel says where they go', asyn
     page.getByRole('status').filter({ hasText: 'Installing zod, lodash@4…' }),
   ).toBeVisible();
   await expect(page.getByRole('rowheader')).toHaveText(['lodash', 'zod']);
-  await page.getByRole('button', { name: 'Remove zod' }).click();
+  // From the keyboard (a click does not focus a button in WebKit, so focus stays where it was).
+  await page.getByRole('button', { name: 'Remove zod' }).focus();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('rowheader')).toHaveText(['lodash']);
   // Focus moves to the row that took its place, not to the top of the page.
   await expect(page.getByRole('button', { name: 'Remove lodash' })).toBeFocused();
@@ -173,6 +175,21 @@ test('packages install, list and remove, and the panel says where they go', asyn
   await page.keyboard.press('Escape');
   await expect(page.getByRole('textbox', { name: /Code editor/ })).toBeFocused();
   await expect(page.getByText('never globally. Install scripts are off.')).toBeVisible();
+});
+
+test('a slow removal leaves focus where the person moved it', async ({ page }) => {
+  await open(page, 'welcome');
+  await palette(page, 'show packages');
+  const add = page.getByRole('textbox', { name: 'Packages to install' });
+  await add.fill('zod lodash');
+  await add.press('Enter');
+  await expect(page.getByRole('rowheader')).toHaveText(['lodash', 'zod']);
+  // Each simulated step takes 120 ms, long enough to move on before the removal ends.
+  await page.getByRole('button', { name: 'Remove zod' }).click();
+  await add.focus();
+  await expect(page.getByRole('rowheader')).toHaveText(['lodash']);
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  await expect(add).toBeFocused();
 });
 
 test('snippets save, show and open in a new tab', async ({ page }) => {

@@ -203,7 +203,7 @@ export const strings = {
     title: 'Benchmark selections',
     /** Fewer than two pieces of code are selected. */
     needTwo: (mod: string, keep: string, command: string) =>
-      `Select two or more pieces of code to compare: hold ${mod} while you drag to add each one, or select one with the keyboard and press ${keep} to keep it before you select the next. Then choose ${command} again, from the Run menu or the command palette.`,
+      `Select two or more pieces of code to compare: hold ${mod} while you drag to add each one, or select one with the keyboard and press ${keep} to keep it before you select the next (${keep} with nothing selected forgets them). Then choose ${command} again, from the Run menu or the command palette.`,
     /** One selection, as the table names it. */
     selection: (index: number, line: number, endLine: number) =>
       line === endLine

@@ -72,7 +72,8 @@ export function StatusLine({ tab }: StatusLineProps) {
       <span
         className={styles.main}
         role="status"
-        data-tone={notice || status.error ? 'error' : 'plain'}
+        // A hint or an info line replaces the run's status, and so does its tone.
+        data-tone={notice || (!hint && !info && status.error) ? 'error' : 'plain'}
       >
         {notice ?? hint ?? info ?? status.text}
       </span>

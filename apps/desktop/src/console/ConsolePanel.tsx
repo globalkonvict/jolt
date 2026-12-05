@@ -91,6 +91,8 @@ function useStickToEnd(empty: boolean, changed: string) {
   useEffect(() => {
     const box = list.current?.parentElement;
     if (!box) return;
+    // A new list starts at its newest entry; the scroll that emptied the last one went unheard.
+    atEnd.current = true;
     const onScroll = () => {
       atEnd.current = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
     };

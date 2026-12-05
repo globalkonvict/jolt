@@ -58,4 +58,12 @@ describe('kept selections', () => {
     clearKept(v);
     expect(keptSpans(v.state)).toEqual([]);
   });
+
+  it('forgets the kept pieces when kept again with nothing selected, so a stray press can be undone', () => {
+    const v = editor('x;\ny;\n', 0, 2);
+    keepSelection(v);
+    expect(keptSpans(v.state)).toHaveLength(1);
+    keepSelection(v);
+    expect(keptSpans(v.state)).toEqual([]);
+  });
 });

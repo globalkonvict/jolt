@@ -19,7 +19,7 @@ import { lineMapper } from './lines';
 import { setMissing } from './missing';
 import { editorSettings, editorSettingsOf, vimCompartment } from './settings';
 
-/** When the last Tab key went down, so focus arriving by Tab can be told from a click. */
+/** When a plain Tab was the latest key, so focus arriving by Tab can be told from a click. */
 let lastTabAt = Number.NEGATIVE_INFINITY;
 /** Focus this soon after a Tab press came from it. */
 const TAB_FOCUS_MS = 300;
@@ -29,7 +29,10 @@ const LEAVING_KEYS = new Set(['Tab', 'Shift', 'Escape']);
 window.addEventListener(
   'keydown',
   (event) => {
-    if (event.key === 'Tab') lastTabAt = performance.now();
+    // Only a plain Tab, and only as the latest key: after Ctrl+Tab (switch tabs) or Cmd+T
+    // (new tab), the new editor takes focus without being tabbed into.
+    const plainTab = event.key === 'Tab' && !event.ctrlKey && !event.metaKey;
+    lastTabAt = plainTab ? performance.now() : Number.NEGATIVE_INFINITY;
   },
   true,
 );
@@ -71,14 +74,14 @@ export function Editor({ tab, errorLines, onView, onGeometry }: EditorProps) {
         ),
         // Tab indents here, which catches someone tabbing through the window. When focus
         // arrives by Tab, the status line says how to move on, until another key or leaving.
-        EditorView.domEventHandlers({
+        // Observers, not handlers: they also see the keys the keymap handles, such as arrows.
+        EditorView.domEventObservers({
           focus: () => {
             if (performance.now() - lastTabAt < TAB_FOCUS_MS) setHint(strings.editor.leaveHint);
           },
           blur: () => setHint(null),
           keydown: (event) => {
             if (!LEAVING_KEYS.has(event.key)) setHint(null);
-            return false;
           },
         }),
         EditorView.updateListener.of((update) => {

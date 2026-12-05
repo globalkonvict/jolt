@@ -94,5 +94,6 @@ export function errorLines(run: TabRun | undefined): number[] {
  * the accessible name, the inspector and the console keep the full text.
  */
 export function shownText(row: Row): string {
-  return row.kind === 'error' ? row.text.replace(/^\w*Error: /, '') : row.text;
+  // Only when a message follows: `new Error()` keeps "Error: " rather than an empty row.
+  return row.kind === 'error' ? row.text.replace(/^\w*Error: (?=.)/, '') : row.text;
 }

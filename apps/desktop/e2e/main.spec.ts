@@ -194,3 +194,26 @@ test('headings start at one top-level heading naming the window', async ({ page 
   await results(page).locator('[data-line="9"]').click();
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('Line 9');
 });
+
+test('Tab into the editor says how to leave, in plain ink even after a failed run', async ({
+  page,
+}) => {
+  await open(page, 'errors');
+  const status = page.locator('footer [role="status"]');
+  await expect(status).toHaveAttribute('data-tone', 'error');
+  await page.getByRole('button', { name: 'Run', exact: true }).focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('textbox', { name: /Code editor/ })).toBeFocused();
+  await expect(status).toHaveText('Tab indents. To leave the editor, press Escape, then Tab.');
+  await expect(status).toHaveAttribute('data-tone', 'plain');
+  // Escape is part of the way out, so the hint stays; any other key brings the run back.
+  await page.keyboard.press('Escape');
+  await expect(status).toHaveText(/Tab indents/);
+  await page.keyboard.press('ArrowDown');
+  await expect(status).toHaveText(/error at line 7/);
+  // Switching tabs with Ctrl+Tab is not a Tab into the editor.
+  await page.keyboard.press('ControlOrMeta+T');
+  await page.keyboard.press('Control+Tab');
+  await expect(page.getByRole('textbox', { name: /Code editor/ })).toBeFocused();
+  await expect(status).not.toHaveText(/Tab indents/);
+});

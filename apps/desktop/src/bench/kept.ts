@@ -39,14 +39,15 @@ export const keptField = StateField.define<DecorationSet>({
 
 /**
  * Keeps the selected code for the next benchmark and collapses the selection to
- * its cursor. Does nothing when nothing is selected.
+ * its cursor. With nothing selected, it forgets the kept selections instead, so a
+ * stray press can be taken back.
  * @param view the editor
  */
 export function keepSelection(view: EditorView): void {
   const spans = view.state.selection.ranges
     .filter((range) => !range.empty)
     .map(({ from, to }) => ({ from, to }));
-  if (spans.length === 0) return;
+  if (spans.length === 0) return clearKept(view);
   view.dispatch({
     effects: keep.of(spans),
     selection: EditorSelection.cursor(view.state.selection.main.head),

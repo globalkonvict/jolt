@@ -86,6 +86,8 @@ describe('shownText', () => {
       'Unexpected token',
     );
     expect(shownText({ ...row, kind: 'error', text: 'Oops: no prefix' })).toBe('Oops: no prefix');
+    // `throw new Error()` has no message: the class name is all there is to show.
+    expect(shownText({ ...row, kind: 'error', text: 'Error: ' })).toBe('Error: ');
     expect(shownText({ ...row, kind: 'value', text: 'Error: in a string' })).toBe(
       'Error: in a string',
     );

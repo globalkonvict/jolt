@@ -24,7 +24,7 @@ export function Tabs() {
   const activeId = useStore(controller.app, (s) => s.activeId);
   const renaming = useStore(controller.app, (s) => s.renaming);
   const list = useRef<HTMLDivElement>(null);
-  const hidden = useHiddenTabs(list, tabs.length);
+  const hidden = useHiddenTabs(list, tabs.map((t) => t.filename).join('\n'));
 
   // Keep the shown tab in view when there are more than fit.
   useEffect(() => {
@@ -144,14 +144,14 @@ export function Tabs() {
 /**
  * Which tabs are scrolled out of view, wholly or partly, on each side of the strip.
  * @param list the tab list
- * @param count the number of tabs, so a new or closed tab measures again
+ * @param names the tabs' names, so a new, closed or renamed tab measures again
  */
-function useHiddenTabs(list: RefObject<HTMLDivElement | null>, count: number) {
+function useHiddenTabs(list: RefObject<HTMLDivElement | null>, names: string) {
   const [hidden, setHidden] = useState<{ left: string[]; right: string[] }>({
     left: [],
     right: [],
   });
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `count` is the trigger: tabs came or went.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `names` is the trigger: tabs came, went or were renamed (an overflowing strip does not resize).
   useEffect(() => {
     const el = list.current;
     if (!el) return;
@@ -178,7 +178,7 @@ function useHiddenTabs(list: RefObject<HTMLDivElement | null>, count: number) {
       el.removeEventListener('scroll', measure);
       resize.disconnect();
     };
-  }, [list, count]);
+  }, [list, names]);
   return hidden;
 }
 

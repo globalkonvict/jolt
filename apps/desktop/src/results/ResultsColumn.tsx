@@ -218,7 +218,7 @@ export function ResultsColumn({ tab, view, geometry, compared }: ResultsColumnPr
                   title={cell?.text}
                   aria-hidden="true"
                 >
-                  {cell?.text}
+                  {cell && shownText(cell)}
                 </span>
               ))}
             </li>

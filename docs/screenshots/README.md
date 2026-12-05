@@ -16,4 +16,4 @@ Screenshots of the real app, taken in browser-preview mode from recorded runs. T
 | `packages-{theme}-medium.png`   | The packages panel after an install                                       |
 | `onboarding-{theme}-medium.png` | The first start when no runtime is found                                  |
 
-To capture them again, run `pnpm screenshots` in `apps/desktop`. It starts its own preview server, replaces every file in this folder and takes about ten seconds. The steps for each surface are in `apps/desktop/scripts/screenshots.mjs`.
+To capture them again, run `pnpm screenshots` in `apps/desktop`. It starts its own preview server, writes each picture over the one of the same name and takes about ten seconds. The steps for each surface are in `apps/desktop/scripts/screenshots.mjs`.

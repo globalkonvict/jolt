@@ -8,7 +8,7 @@
 // Chromium, and the recorded snippets in `fixtures/snippets/`.
 // Run: `pnpm screenshots` in apps/desktop.
 
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
@@ -106,7 +106,6 @@ const server = await createServer({ root: app, server: { port: 1430, strictPort:
 await server.listen();
 const baseURL = server.resolvedUrls.local[0];
 const browser = await chromium.launch();
-await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 try {
   for (const colorScheme of ['dark', 'light']) {

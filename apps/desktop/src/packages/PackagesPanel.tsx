@@ -57,6 +57,10 @@ export function PackagesPanel({ tab, view }: PackagesPanelProps) {
     // If the removal failed, the row is still there, so its own button takes focus back.
     const goal = (await change('remove', [name], runtime)) ? next : name;
     requestAnimationFrame(() => {
+      // An install can take seconds: if the person has moved on, leave focus where they put it,
+      // or a later Enter would press the next Remove.
+      const here = document.activeElement;
+      if (here && here !== document.body && !here.matches('[data-remove]')) return;
       const button =
         goal && document.querySelector<HTMLElement>(`[data-remove="${CSS.escape(goal)}"]`);
       (button || document.getElementById(PACKAGES_INPUT_ID))?.focus();
