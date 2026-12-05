@@ -47,7 +47,10 @@ export function keepSelection(view: EditorView): void {
   const spans = view.state.selection.ranges
     .filter((range) => !range.empty)
     .map(({ from, to }) => ({ from, to }));
-  if (spans.length === 0) return clearKept(view);
+  if (spans.length === 0) {
+    clearKept(view);
+    return;
+  }
   view.dispatch({
     effects: keep.of(spans),
     selection: EditorSelection.cursor(view.state.selection.main.head),
