@@ -6,7 +6,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 
 - **Run scope:** this run covers milestones M5, M6, M7 and M8, in order (ADR 0026). Earlier runs: M0 and M1 (ADR 0002), M2 to M4 (ADR 0017).
 - **Active milestone:** M8, release readiness and audit, on branch `milestone/m8` (M7 merged to `main`).
-- **Next action:** start M8: re-read BUILD_BRIEF sections 9, 14, 15 (M8) and 16, then write `scripts/measure`. The landing page gains a measured part once its numbers exist, labelled with machine and date.
+- **Next action:** M8 in progress. Done: `scripts/measure` and `docs/PERFORMANCE.md` (`04066ca`, `6ac0afb`), Table 2 on the landing page (`437b7e5`), the release workflow and the disabled updater (`c94e33f`, ADR 0029), HANDOFF steps, roadmap rows. Running: reviews T-035 (Claude, `sonnet`) and T-036 (`agy`, `gemini-4-hydrogen-high`). Then: fix or record findings in `docs/ai/REVIEW_M8.md`, `pnpm verify --full` on a clean checkout, `docs/FINAL_REPORT.md`, the M8 checklist, merge, gate.
 
 ## Milestones
 
@@ -20,7 +20,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | M5 — Design and accessibility pass | done        | `5a3ac9f`   |
 | M6 — Documentation                 | done        | `484666f`   |
 | M7 — Website                       | done        | `a42bec7`   |
-| M8 — Release readiness and audit   | not started |             |
+| M8 — Release readiness and audit   | in progress |             |
 
 ## M0 checklist (BUILD_BRIEF section 15)
 
