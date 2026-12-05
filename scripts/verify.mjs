@@ -129,6 +129,11 @@ const checks = [
     // someone changed the Rust types without committing the generated file.
     cmd: 'node scripts/check-generated.mjs packages/protocol/src',
   },
+  {
+    name: 'contracts: third-party notices up to date',
+    // Lists every shipped package with its licence; a changed dependency needs a regenerated file.
+    cmd: 'node scripts/third-party-notices.mjs --check',
+  },
   { name: 'test: scripts', cmd: 'pnpm run test' },
   { name: 'test: js unit', cmd: 'pnpm -r --if-present run test', skip: noPackageDefines('test') },
   {
