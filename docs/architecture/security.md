@@ -6,7 +6,7 @@ What the desktop app allows, and why (BUILD_BRIEF section 4.4).
 
 Code you type runs in a child process of the Node.js, Bun or Deno already on your computer, with your own user's permissions, exactly as if you had run it in a terminal. Jolt does not sandbox it: it can read and write your files and use the network. The app shows results; it does not make code safe to run.
 
-Each run happens in a fresh process (ADR 0013), started from a private folder under the system temporary folder, and the whole process group is killed when the run ends, is stopped or times out (ADR 0016).
+Each run happens in a fresh process (ADR 0013), started from a private run folder (in the desktop app, `<app data>/packages/.runs/`; for the `jolt` command, under the system temporary folder), and the whole process group is killed when the run ends, is stopped or times out (ADR 0016).
 
 ## The window
 

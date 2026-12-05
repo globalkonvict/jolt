@@ -38,7 +38,7 @@ Types are generated from Rust into [`packages/protocol/src/ipc.ts`](../../packag
 | `pick_env_file`  | none                     | path or `null`    | Opens a file dialog for a `.env` file.                                                                                          |
 | `read_env_file`  | `path`                   | text              | Reads a `.env` file. Only files named `.env`, `.env.<something>` or `<something>.env` are read.                                 |
 
-Dialogs open from the Rust side, so the window needs no dialog permission (`capabilities/main.json` grants nothing).
+Dialogs open from the Rust side, so the window needs no dialog permission (`capabilities/main.json` grants no dialog or plugin permission; its only two, for the native menu and page zoom, are explained in the [security model](../architecture/security.md)).
 
 ### Packages, formatting and the managed Node.js
 
@@ -55,7 +55,7 @@ These are in [`tools.rs`](../../apps/desktop/src-tauri/src/tools.rs). Only one p
 | `project_runtime` | `folder`                                              | `[ProjectRuntime, Installed \| null] \| null` | What the project asks for (`.nvmrc`, `.node-version`, `.tool-versions`, `package.json` `volta` or `engines`) and the newest detected runtime that satisfies it. Null when it asks for nothing. |
 | `open_link`       | `url`                                                 | nothing                                       | Opens a runtime's install page in the default browser. Only the three pages in `tools::INSTALL_PAGES` are accepted.                                                                            |
 
-Every command runs off the main thread (`#[tauri::command(async)]`), so a slow runtime scan never freezes the window.
+Every command except `cancel_install` runs off the main thread (`#[tauri::command(async)]`), so a slow runtime scan never freezes the window. `cancel_install` only sets a flag, so it runs at once.
 
 ### `RunSpec`
 

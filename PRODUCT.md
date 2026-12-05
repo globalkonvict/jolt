@@ -58,7 +58,7 @@ Used beside an editor and a terminal, in short bursts throughout a working day, 
 
 ## Evidence on Hand
 
-None yet. There is no release, no screenshot, no user, no testimonial and no benchmark. Every number shown in the README or website must come from a script in the repository (`scripts/measure`) and be labelled with machine and date. Never invent testimonials, user counts, logos or benchmark numbers.
+Screenshots of the real app (`docs/screenshots/`, taken from runs recorded on real runtimes) and the gating budget numbers measured by `scripts/check-budgets.mjs` on a release build (`docs/PERFORMANCE.md`). There is no release, no user and no testimonial. Every number shown in the README or website must come from a script in the repository (`scripts/check-budgets.mjs`, or `scripts/measure` once it exists) and be labelled with machine and date. Never invent testimonials, user counts, logos or benchmark numbers.
 
 ## Product Principles
 

@@ -38,7 +38,7 @@ Chosen option: JSON files in the app data folder, with the schema in TypeScript.
 - **Files.** These live in `<app data>` (Tauri's app data folder for the product identifier):
   - `settings.json`: only the values that differ from their defaults, keyed by setting id, such as `"editor.fontSize": 15`;
   - `session.json`: tabs, the active tab, and each tab's code, runtime, logpoints, folder and environment;
-  - `env.json`: global environment variables;
+  - `env.json`: global environment variables, written as `.env` lines (`NAME=value`) despite the file name (Amended 2026-12-05 after the M6 consistency read: the ADR said only "global environment variables"; see `apps/desktop/src/state/persist.ts`);
   - `session.unreadable.json`: a `session.json` that could not be fully restored, copied once at start before autosave replaces it (added after the M3 review, so a typo in a hand edit never loses tabs);
   - `themes/*.json`: user themes.
 - **Writes are atomic.** A file is written to a temporary name in the same folder, flushed, then renamed over the old one. `env.json`, `session.json` and `session.unreadable.json`, which can hold environment values, are created readable by the user only (mode 0600 on macOS and Linux).
@@ -53,7 +53,7 @@ Chosen option: JSON files in the app data folder, with the schema in TypeScript.
   - the settings-page row;
   - the generated reference page (`docs/reference/settings.md`).
 - **Environment values.** They live in `env.json` and in session tabs. The Rust type that carries them prints `<hidden>` in debug output, so a value can never reach a log or error message.
-- **Snippets.** Plain `.ts` and `.js` files in a folder the user can see:
+- **Snippets.** Plain `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` and `.mts` files in a folder the user can see (Amended 2026-12-05 after the M6 consistency read: the extension list in `crates/jolt-core/src/snippets.rs`):
   - default `~/Documents/<product> Snippets` (from `product.json`), changeable in settings;
   - listing, search, insert, import (copy a file in) and export (save a copy elsewhere) work on that folder.
 - **`localStorage`.** Used only by the browser preview, as a stand-in for the files.

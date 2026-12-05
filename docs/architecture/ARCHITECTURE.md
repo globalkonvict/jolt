@@ -105,22 +105,22 @@ flowchart TB
 ```
 
 - **One app process.** The Rust side and the webview live in one desktop app process. The window can only call the commands the shell defines.
-- **Runner processes.** Each tab has a runner, plus one started ahead of time. A tab that compares runtimes has one per runtime (ADR 0024). A runner is your runtime running `harness.mjs`, started from a private folder under the system temporary folder.
+- **Runner processes.** Each tab has a runner, plus one started ahead of time. A tab that compares runtimes has one per runtime (ADR 0024). A runner is your runtime running `harness.mjs`, started from a private run folder, `<app data>/packages/.runs/` (the `jolt` command uses the system temporary folder).
 - **Whole trees are killed.** Every runner leads its own process group (Linux, macOS) or Job object (Windows). Stopping a run kills the group, so anything your code started dies with it. If Jolt itself dies, the harness notices within 250 ms and ends its group (ADR 0016).
 - **Your permissions.** Runners run with your own user's permissions, as if you ran the code in a terminal. Deno can be limited with its permission switches in Settings (ADR 0024). The [security model](security.md) has the details.
 - **Package installs** run npm or Bun in a package folder of the app's own, never in your project, with install scripts off unless you turn them on (ADR 0020).
 
 ## Where state lives
 
-| What                                | Where                                              | Notes                                                                                             |
-| ----------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Open tabs, their code and layout    | `session.json` in the app's data folder            | Written atomically; readable only by you (ADR 0021).                                              |
-| Settings                            | `settings.json` in the app's data folder           | Tolerant JSON; an invalid value falls back to its default ([settings](../reference/settings.md)). |
-| Environment variables for every tab | `env.json` in the app's data folder                | Readable only by you; values are never logged.                                                    |
-| Snippets                            | the snippets folder (Settings)                     | Plain files, one per snippet.                                                                     |
-| Themes                              | the themes folder (Settings)                       | Jolt or VS Code theme files ([add a theme](../how-to/add-a-theme.md)).                            |
-| Packages your code imports          | the app's package folder                           | Shared by every tab not in a project folder (ADR 0020).                                           |
-| A run's generated module            | a private folder under the system temporary folder | Deleted with the runner.                                                                          |
+| What                                | Where                                                | Notes                                                                                             |
+| ----------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Open tabs, their code and layout    | `session.json` in the app's data folder              | Written atomically; readable only by you (ADR 0021).                                              |
+| Settings                            | `settings.json` in the app's data folder             | Tolerant JSON; an invalid value falls back to its default ([settings](../reference/settings.md)). |
+| Environment variables for every tab | `env.json` in the app's data folder, as `.env` lines | Readable only by you; values are never logged.                                                    |
+| Snippets                            | the snippets folder (Settings)                       | Plain files, one per snippet.                                                                     |
+| Themes                              | the themes folder (Settings)                         | Jolt or VS Code theme files ([add a theme](../how-to/add-a-theme.md)).                            |
+| Packages your code imports          | the app's package folder                             | Shared by every tab not in a project folder (ADR 0020).                                           |
+| A run's generated module            | the run folder, `.runs/` in the package folder       | Removed when the app exits.                                                                       |
 
 ## Read next
 

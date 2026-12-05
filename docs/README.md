@@ -53,4 +53,4 @@ Look after Jolt:
 - [HANDOFF.md](HANDOFF.md): assumptions made, and the steps only the owner can take
 - [NAMING.md](NAMING.md): the working name and alternatives
 - [screenshots/](screenshots/README.md): the app in both themes and three sizes
-- AI-assisted build records: [delegation log](ai/DELEGATION_LOG.md), [models](ai/MODELS.md), [newcomer tests](ai/NEWCOMER_TESTS.md) and the task cards in `ai/tasks/`
+- AI-assisted build records: [delegation log](ai/DELEGATION_LOG.md), [models](ai/MODELS.md), [newcomer tests](ai/NEWCOMER_TESTS.md), [consistency read](ai/CONSISTENCY_READ.md) and the task cards in `ai/tasks/`

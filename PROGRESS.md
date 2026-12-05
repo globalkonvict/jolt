@@ -6,7 +6,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 
 - **Run scope:** this run covers milestones M5, M6, M7 and M8, in order (ADR 0026). Earlier runs: M0 and M1 (ADR 0002), M2 to M4 (ADR 0017).
 - **Active milestone:** M6, documentation, on branch `milestone/m6`.
-- **Next action:** resolve the agy consistency read's findings (T-030), then the M6 gate.
+- **Next action:** the M6 gate: `pnpm verify` on the branch, merge to `main`, `pnpm verify` on `main`.
 
 ## Milestones
 
@@ -147,7 +147,8 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
   - project: ROADMAP, STACK, PERFORMANCE (gating numbers; M8 adds `scripts/measure`), SUPPORT_MATRIX, HANDOFF, NAMING; `docs/README.md` indexes it all.
 - [x] All five newcomer tests pass (T-025 to T-029, haiku, no hints, `pnpm verify` PASS in each worktree; `docs/ai/NEWCOMER_TESTS.md`), guides fixed from their findings
 - [x] Docs checks green (markdown lint, links, rustdoc, TypeDoc, Biome format of Markdown)
-- [ ] `agy` whole-repo consistency read (T-030) done and its findings resolved
+- [x] `agy` whole-repo consistency read (T-030) done and its findings resolved
+  - Read-only (`--mode plan`), strongest model at high effort; 28 findings, all checked: 27 true and fixed, 1 partly (`docs/ai/CONSISTENCY_READ.md`).
 - [ ] Gate: `pnpm verify` PASS after the last M6 commit, merged to `main`
 
 ## Decisions and assumptions

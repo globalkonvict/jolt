@@ -24,7 +24,7 @@ What is reported:
 
 Output that belongs to no line (a library's `console.warn`, raw writes to stdout or stderr, an error without a position) is listed under `console:` after the code. A promise is shown settled once it settles.
 
-Relative imports and `require` calls resolve against the file's folder. Package imports (`import _ from "lodash"`) are not resolved yet; package installs arrive with milestone M3.
+Relative imports and `require` calls resolve against the file's folder. The CLI does not install packages, and the module runs from a temporary folder, so a package import (`import _ from "lodash"`) resolves only as the runtime itself resolves it from there, which usually means a "cannot find package" error. The desktop app installs and resolves packages.
 
 | Option                        | Meaning                                                                                                                                   |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -58,4 +58,4 @@ Versions below the minimum are listed as `too old` with the version needed. Exit
 
 ## `jolt --help`, `jolt --version`
 
-Print the usage summary or the version.
+Print the usage summary or the version. `-h` and `help` also print the summary, and `-V` the version.

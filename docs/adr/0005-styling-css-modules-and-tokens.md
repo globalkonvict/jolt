@@ -27,7 +27,7 @@ BUILD_BRIEF section 8 requires design tokens as CSS custom properties, themes as
 
 Chosen option: "Plain CSS with CSS Modules and a global token sheet", because Vite supports CSS Modules with no plugin, custom properties are the native mechanism for run-time theming, and every web developer can read plain CSS.
 
-- `tokens.css` defines semantic custom properties (`--color-surface`, `--color-text-muted`, `--space-2`, `--font-code`, and so on) for the default theme.
+- A global sheet defines semantic custom properties for the default theme. (Amended 2026-12-05 after the M6 consistency read: it shipped as `apps/desktop/src/styles/global.css`, and the colour names became `--color-ground`, `--color-ink-muted` and the others in [docs/reference/theme-tokens.md](../reference/theme-tokens.md), not `tokens.css` and `--color-surface`.)
 - A theme JSON file maps the same token names to values; loading a theme sets them on the root element. Components only ever use `var(--token)`.
 - Each component has a `Component.module.css` next to it.
 - The website imports the same token sheet, so both share one identity.

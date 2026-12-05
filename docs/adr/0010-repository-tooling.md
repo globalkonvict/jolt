@@ -41,7 +41,7 @@ Required external tools (cargo-deny, cargo-llvm-cov, actionlint) are not install
 
 ### Consequences
 
-- Good, because the npm dev dependency tree is four direct packages.
+- Good, because the npm dev dependency tree is four direct packages. (Amended 2026-12-05 after the M6 consistency read: TypeDoc made it five at the root; the desktop app's own packages are in `apps/desktop/package.json`.)
 - Good, because each in-repo script is readable in a few minutes and tested.
 - Bad, because Biome's Markdown support is young: without `markdown.parser.frontmatter: true` in `biome.json` it breaks YAML front matter (seen on 2026-12-04 with the ADR files). Keep that setting.
 - Bad, because the link checker only checks relative links and anchors. External links are not verified; a networked check can be added to CI later (roadmap).
