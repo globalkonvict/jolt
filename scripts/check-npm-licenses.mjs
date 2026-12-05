@@ -32,6 +32,7 @@ const LIBVIPS_REASON =
  * Packages allowed despite their licence, each with the reason. An exception
  * only holds while the package is a development tool that never ships.
  */
+/** @type {Map<string, string>} */
 export const DEV_ONLY_EXCEPTIONS = new Map([
   [
     'argparse',
@@ -45,12 +46,14 @@ export const DEV_ONLY_EXCEPTIONS = new Map([
     'linux-x64',
     'linuxmusl-arm64',
     'linuxmusl-x64',
-  ].map((platform) => [`@img/sharp-libvips-${platform}`, LIBVIPS_REASON]),
+  ].map(
+    (platform) =>
+      /** @type {[string, string]} */ ([`@img/sharp-libvips-${platform}`, LIBVIPS_REASON]),
+  ),
   // On Windows libvips is inside sharp's own platform package.
-  ...['win32-arm64', 'win32-ia32', 'win32-x64'].map((platform) => [
-    `@img/sharp-${platform}`,
-    LIBVIPS_REASON,
-  ]),
+  ...['win32-arm64', 'win32-ia32', 'win32-x64'].map(
+    (platform) => /** @type {[string, string]} */ ([`@img/sharp-${platform}`, LIBVIPS_REASON]),
+  ),
 ]);
 
 /**

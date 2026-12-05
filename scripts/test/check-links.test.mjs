@@ -27,10 +27,10 @@ test('linksOf also finds reference-style link definitions', () => {
 });
 
 test('website links resolve to the page that serves them', () => {
-  assert.match(websitePage('/docs/install/'), /content\/docs\/docs\/install\.md$/);
-  assert.match(websitePage('/docs/settings/'), /docs\/reference\/settings\.md$/);
-  assert.match(websitePage('/download/'), /pages\/download\.astro$/);
-  assert.match(websitePage('/'), /pages\/index\.astro$/);
+  assert.match(websitePage('/docs/install/') ?? '', /content\/docs\/docs\/install\.md$/);
+  assert.match(websitePage('/docs/settings/') ?? '', /docs\/reference\/settings\.md$/);
+  assert.match(websitePage('/download/') ?? '', /pages\/download\.astro$/);
+  assert.match(websitePage('/') ?? '', /pages\/index\.astro$/);
   assert.equal(websitePage('/no/such/page/'), null);
 });
 
