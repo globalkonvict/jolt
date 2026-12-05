@@ -80,6 +80,21 @@ npm, shipped in the app (`apps/desktop/package.json`):
 
 npm, development only: `vite` 8.4.1, `@vitejs/plugin-react` 6.3.1, `vitest` 5.1.2 with `@vitest/coverage-v8`, `jsdom` 31.0.1, `@testing-library/react` 16.3.3 and `user-event` 14.6.14, `@playwright/test` 1.65.2 (browsers chromium 1255 and webkit 2388, matching the installed ones), `@axe-core/playwright` 4.14.1 (MPL-2.0), `@tauri-apps/cli` 2.13.0, `@types/react` 19.3.3, `@types/react-dom` 19.3.0, `@types/node` 24.19.4, `typedoc` 0.28.20, `typescript` 6.0.3.
 
+### Website
+
+Every package is a development dependency: the site is static (ADR 0027). Building it needs Node.js 22.23.4 or newer.
+
+| Package                                              | Version | Purpose                                                                               |
+| ---------------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `astro`                                              | 7.4.14  | Static site build, fonts and images                                                   |
+| `@astrojs/starlight`                                 | 0.43.2  | Docs pages, sidebar, search (Pagefind) and sitemap                                    |
+| `sharp`                                              | 0.35.6  | Resizes screenshots to WebP at build time; its libvips binary is LGPL-3.0, build only |
+| `@fontsource/atkinson-hyperlegible-mono` and `-next` | 5.3.0   | The app's fonts, OFL-1.1                                                              |
+| `@astrojs/check`                                     | 0.9.12  | Type-checks `.astro` files (`typecheck: packages`)                                    |
+| `lighthouse`                                         | 13.7.0  | The score gate in `pnpm verify --full` (Apache-2.0)                                   |
+
+Also `vitest` 5.1.2, `typescript` 6.0.3, `@playwright/test` 1.65.2 and `@axe-core/playwright` 4.14.1 (MPL-2.0), as in the desktop app.
+
 Linux builds need the WebKitGTK packages from <https://tauri.app/start/prerequisites/>; CI installs them (`.github/workflows/ci.yml`).
 
 ### Versions checked in M0 for the milestones that followed (2026-12-04, crates.io and npm)

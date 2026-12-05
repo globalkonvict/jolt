@@ -26,6 +26,8 @@ pnpm verify    # runs every check; the last line is VERIFY: PASS or VERIFY: FAIL
 
 `pnpm dev:web` runs the window alone in your browser at <http://localhost:1420>, replaying recorded runs. It is the fastest way to work on the interface ([debugging guide](docs/how-to/debug.md)).
 
+`pnpm --filter website run dev` serves the website at <http://localhost:4321>; its pages are in `apps/website` ([deploying it](docs/how-to/deploy-website.md)).
+
 `pnpm verify` prints a table with one row per check. When a row says FAIL, its full output is in `target/verify/<check>.log`. If `cargo` is not found, run `. "$HOME/.cargo/env"` first, or add that line to your shell profile.
 
 ## Making a change

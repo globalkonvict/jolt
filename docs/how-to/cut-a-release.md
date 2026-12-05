@@ -41,7 +41,7 @@ Group entries under Added, Changed, Deprecated, Removed, Fixed and Security, as 
 pnpm verify --full
 ```
 
-`--full` adds the host release build, the size and speed budgets, the website build and the Lighthouse check to the normal checks. It must end with `VERIFY: PASS`. A missed budget is reported with the measured number; fix the cause, never the budget.
+`--full` adds the host release build, the size and speed budgets, the website build, the website's end-to-end tests and the Lighthouse check to the normal checks. It must end with `VERIFY: PASS`. A missed budget is reported with the measured number; fix the cause, never the budget.
 
 ## 4. Commit and tag
 
