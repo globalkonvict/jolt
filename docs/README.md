@@ -49,9 +49,10 @@ Look after Jolt:
 
 - [ROADMAP.md](ROADMAP.md): what is planned and what was set aside, with reasons
 - [STACK.md](STACK.md): the tools and dependencies, with versions
-- [PERFORMANCE.md](PERFORMANCE.md): budgets and measured numbers
+- [PERFORMANCE.md](PERFORMANCE.md): budgets and measured numbers (written by `scripts/measure.mjs`, also in [measurements.json](measurements.json))
 - [SUPPORT_MATRIX.md](SUPPORT_MATRIX.md): operating systems and runtimes
 - [HANDOFF.md](HANDOFF.md): assumptions made, and the steps only the owner can take
+- [FINAL_REPORT.md](FINAL_REPORT.md): the end-of-build report: milestones, the last full check, measured numbers, the feature matrix, delegation, known issues
 - [NAMING.md](NAMING.md): the working name and alternatives
 - [screenshots/](screenshots/README.md): the app in both themes and three sizes
-- AI-assisted build records: [delegation log](ai/DELEGATION_LOG.md), [models](ai/MODELS.md), [newcomer tests](ai/NEWCOMER_TESTS.md), [consistency read](ai/CONSISTENCY_READ.md) and the task cards in `ai/tasks/`
+- AI-assisted build records: [delegation log](ai/DELEGATION_LOG.md), [models](ai/MODELS.md), [newcomer tests](ai/NEWCOMER_TESTS.md), [consistency read](ai/CONSISTENCY_READ.md), [M8 review](ai/REVIEW_M8.md) and the task cards in `ai/tasks/`
