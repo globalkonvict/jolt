@@ -10,6 +10,7 @@
       "**",
       "!!**/.claude",
       "!BUILD_BRIEF.md",
+      "!THIRD_PARTY_NOTICES.md",
       "!packages/protocol/src/*.ts",
       "!apps/desktop/src/ipc/fixtures",
       "!apps/desktop/fixtures/snippets",
