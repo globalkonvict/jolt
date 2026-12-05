@@ -21,7 +21,7 @@ node scripts/check-budgets.mjs
 
 ## Latest measurement
 
-`scripts/measure.mjs` measures the release build and writes the table below, and `docs/measurements.json`, which the website reads. It reuses the budget script for the first three rows. For the rest it launches the app five times in measurement mode, each time with a fresh data folder (ADR 0028):
+`scripts/measure.mjs` measures the release build and writes the table below, and `docs/measurements.json`, which the website's landing page reads (Table 2) and the README copies. It reuses the budget script for the first three rows. For the rest it launches the app five times in measurement mode, each time with a fresh data folder (ADR 0028):
 
 - **Cold start** runs from launching the app to the editor having focus and taking input. The first launch after a build is slower, because the disk cache is cold, so all five are listed.
 - **First result** runs from launch to the welcome snippet's first result on screen. It includes finding a runtime and starting it.
