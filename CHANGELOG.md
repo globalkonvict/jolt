@@ -4,7 +4,9 @@ All notable changes to Jolt are recorded here. The format follows [Keep a Change
 
 ## [Unreleased]
 
-Nothing has been released yet. Everything below will be in the first release.
+## [0.1.0] - 2026-12-05
+
+The first release. The installers are not signed yet; the [install guide](https://jolt.sarthakwarlock.workers.dev/docs/install/#opening-an-unsigned-build) says how to open them.
 
 ### Added
 

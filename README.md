@@ -6,13 +6,13 @@ A small, fast desktop scratchpad for JavaScript and TypeScript. Code runs as you
 
 ![Jolt: code on the left, each line's result on the right](docs/screenshots/hero-dark@2x.png)
 
-> **Status:** no release yet. Installers for macOS, Windows and Linux are coming; until then, [build from source](#build-from-source).
+> **Status:** 0.1.0, the first release. [Download it](https://github.com/globalkonvict/jolt/releases/latest) for macOS, Windows or Linux. The installers are not signed yet, so your system asks once before opening Jolt ([how to open it](https://jolt.sarthakwarlock.workers.dev/docs/install/#opening-an-unsigned-build)).
 
 ## Install
 
 The full user guide (install, features, settings, troubleshooting and a FAQ) is on the [website](https://jolt.sarthakwarlock.workers.dev/docs/), written in [`apps/website/src/content/docs`](apps/website/src/content/docs/docs/index.md).
 
-Installers will be on the releases page. You also need one JavaScript runtime: [Node.js](https://nodejs.org) 22.12 or newer, [Bun](https://bun.sh) 1.2 or newer, or [Deno](https://deno.com) 2.0 or newer. If none is installed, Jolt offers to download Node.js for itself only, with no administrator rights. Supported systems: macOS 13+, Windows 10 and 11, and Linux with WebKitGTK 4.1 ([support matrix](docs/SUPPORT_MATRIX.md)).
+Installers are on the [releases page](https://github.com/globalkonvict/jolt/releases). You also need one JavaScript runtime: [Node.js](https://nodejs.org) 22.12 or newer, [Bun](https://bun.sh) 1.2 or newer, or [Deno](https://deno.com) 2.0 or newer. If none is installed, Jolt offers to download Node.js for itself only, with no administrator rights. Supported systems: macOS 13+, Windows 10 and 11, and Linux with WebKitGTK 4.1 ([support matrix](docs/SUPPORT_MATRIX.md)).
 
 ## Quick start
 
