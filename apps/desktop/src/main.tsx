@@ -50,7 +50,7 @@ async function start() {
   const themes = startThemes(ipc, controller.settings);
   applyCodeFont(controller.settings.get());
   controller.settings.subscribe(() => applyCodeFont(controller.settings.get()));
-  const stopSaving = autosave(ipc, controller, stored.extraSettings);
+  const stopSaving = autosave(ipc, controller, stored.extraSettings, stored.unreadable);
   window.addEventListener('pagehide', stopSaving);
   createRoot(document.getElementById('root') as HTMLElement).render(
     <StrictMode>

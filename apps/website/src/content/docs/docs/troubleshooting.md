@@ -65,6 +65,6 @@ sudo dnf install webkit2gtk4.1 gtk3
 
 **Settings and app data:** Open [Settings](/docs/settings/) with Cmd+, (Ctrl+, on Windows and Linux) to see the exact paths on your machine for the app data folder (holding `settings.json`, `session.json`, `env.json`, `packages/`, and any Jolt-managed `runtimes/`), the themes folder, and the snippets folder.
 
-**Settings that are not valid:** a value in `settings.json` that is not valid is replaced by its default and named in the status line. Keys Jolt does not know are kept as they are. If `session.json` cannot be fully restored at start-up, Jolt preserves the original file as `session.unreadable.json` in the same folder.
+**Settings that are not valid:** a value in `settings.json` that is not valid is replaced by its default and named in the status line. Keys Jolt does not know are kept as they are. If `session.json` cannot be fully restored at start-up, Jolt preserves the original file as `session.unreadable.json` in the same folder. If one of these files exists but cannot be read at all (its permissions, a lock held by another program, or text that is not UTF-8), the status line says so, and Jolt does not save over that file until a restart can read it.
 
 Environment variable values are never written to a log.

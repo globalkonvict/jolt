@@ -18,6 +18,9 @@ import { lostTabs, parseSession, type Session, serializeSession } from './sessio
 /** Saves wait this long after the last change. */
 export const SAVE_AFTER_MS = 400;
 
+/** The app files this module reads and writes. */
+type AppFile = 'settings.json' | 'session.json' | 'env.json';
+
 /** What was stored, ready to start the controller with. */
 export interface Stored {
   /** The restored tabs, or null to start fresh. */
@@ -30,15 +33,25 @@ export interface Stored {
   globalEnv: EnvVars;
   /** Problems to tell the user about, or null. */
   notice: string | null;
+  /** Files that exist but could not be read. They are never saved over, so nothing in them is lost. */
+  unreadable: AppFile[];
 }
 
 /**
- * Reads the three app files. Never throws: a file that cannot be read counts as missing.
+ * Reads the three app files. Never throws: a file that cannot be read (a
+ * permission, a lock, text that is not UTF-8) starts with the defaults and is
+ * listed in `unreadable`, with a notice, so autosave leaves it alone.
  * @param ipc the backend
  */
 export async function loadStored(ipc: Ipc): Promise<Stored> {
-  const read = (name: 'settings.json' | 'session.json' | 'env.json') =>
-    ipc.loadFile(name).catch(() => null);
+  const unreadable: AppFile[] = [];
+  const failures: string[] = [];
+  const read = (name: AppFile) =>
+    ipc.loadFile(name).catch((error: unknown) => {
+      unreadable.push(name);
+      failures.push(strings.settings.readFailed(name, String(error)));
+      return null;
+    });
   const [settingsText, sessionText, envText] = await Promise.all([
     read('settings.json'),
     read('session.json'),
@@ -60,13 +73,14 @@ export async function loadStored(ipc: Ipc): Promise<Stored> {
     );
     sessionNotice = kept ? strings.tabs.sessionKept : strings.tabs.sessionLost;
   }
-  const notice = [settingsNotice, sessionNotice].filter(Boolean).join(' ') || null;
+  const notice = [...failures, settingsNotice, sessionNotice].filter(Boolean).join(' ') || null;
   return {
     session,
     settings: loaded.settings,
     extraSettings: loaded.extra,
     globalEnv: envText === null ? [] : parseDotenv(envText).vars,
     notice,
+    unreadable,
   };
 }
 
@@ -76,11 +90,13 @@ export async function loadStored(ipc: Ipc): Promise<Stored> {
  * @param ipc the backend
  * @param controller the stores to watch
  * @param extraSettings unknown settings.json keys to keep
+ * @param unreadable files that could not be read at start, never written
  */
 export function autosave(
   ipc: Ipc,
   controller: Controller,
   extraSettings: Record<string, unknown>,
+  unreadable: readonly AppFile[] = [],
 ): () => void {
   const { app, settings } = controller;
   const pending = new Map<string, () => Promise<void>>();
@@ -95,7 +111,8 @@ export function autosave(
       );
     }
   };
-  const queue = (name: string, write: () => Promise<void>) => {
+  const queue = (name: AppFile, write: () => Promise<void>) => {
+    if (unreadable.includes(name)) return;
     pending.set(name, write);
     clearTimeout(timer);
     timer = setTimeout(flush, SAVE_AFTER_MS);
@@ -106,10 +123,12 @@ export function autosave(
   const stopApp = app.subscribe(() => {
     const { tabs, activeId, globalEnv } = app.get();
     if (tabs !== last.tabs || activeId !== last.activeId) {
-      queue('session', () => ipc.saveFile('session.json', serializeSession({ tabs, activeId })));
+      queue('session.json', () =>
+        ipc.saveFile('session.json', serializeSession({ tabs, activeId })),
+      );
     }
     if (globalEnv !== last.env) {
-      queue('env', () => ipc.saveFile('env.json', `${formatDotenv(globalEnv)}\n`));
+      queue('env.json', () => ipc.saveFile('env.json', `${formatDotenv(globalEnv)}\n`));
     }
     last = { tabs, activeId, env: globalEnv };
   });
@@ -117,7 +136,7 @@ export function autosave(
     const current = settings.get();
     if (current === lastSettings) return;
     lastSettings = current;
-    queue('settings', () =>
+    queue('settings.json', () =>
       ipc.saveFile('settings.json', serializeSettings(current, extraSettings)),
     );
   });
