@@ -49,7 +49,9 @@ jobs:
 
       - name: Install actionlint
         shell: bash
+        # The download script refuses a folder that does not exist yet.
         run: |
+          mkdir -p "$RUNNER_TEMP/actionlint"
           bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12 "$RUNNER_TEMP/actionlint"
           echo "$RUNNER_TEMP/actionlint" >> "$GITHUB_PATH"
 
