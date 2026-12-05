@@ -294,3 +294,51 @@ The critique was dual-agent: T-016 (Assessment A, 28/40) and T-017 (Assessment B
   - A runtime that fails to start in a comparison is reported in the status line, as any failed run is; its column head's title names the runtime's path.
   - The inspected differing cell shows the plum selection rather than the warning ground; the inspector's sentence carries the difference.
 - **Left for M5:** a gesture to add a benchmark selection by keyboard, as CodeMirror's default keymap offers none that is taught.
+
+### After the M5 critique and audit (2026-12-05)
+
+The M5 critique covered every surface in both themes. It was dual-agent: T-019 (Assessment A) and T-020 (Assessment B, the detector and the audit's evidence). It scored 29/40, up from 24, and listed 37 findings: 1 P1, 8 P2 and 28 P3. The audit scored 16/20. Every finding is fixed. Where the fix differs from the one proposed, the reason is given here. These decisions change the plan above:
+
+- **Benchmark selections from the keyboard (F1).**
+  - Run > Keep selection for benchmark (Cmd/Ctrl+Shift+B) keeps the current selection, marked in the selection plum.
+  - The kept marks follow edits. They join the live selections when the benchmark sheet opens.
+  - They stay marked while the table shows which selection is which, and are cleared when the sheet closes.
+- **Muted means outdated (F2).** Console output beside its line is ink, like a value. Muted ink is left for rows from older code and for compare cells that agree.
+- **The console opens on its newest entry (F3)** and stays there as entries arrive, unless it was scrolled up.
+- **The editor and results keys are in the reference (F7, F5).** The shortcuts sheet and `docs/reference/shortcuts.md` carry an "Editor and results" table: leaving the editor, moving between results, the inspector tree, closing a tab, the mouse gesture and window zoom. On macOS it also notes Option+Tab and the Keyboard navigation setting.
+- **The onboarding's Install button is solid ink on the ground (F6),** which is AA in both themes. Run's strip-ink fill is not on that screen, so the "one solid control" rule still holds per screen. Its lead now says code runs "with your own permissions" (brief section 4.4). The same sentence greets a first start in the status line.
+- **Tabs past the strip's width (F8)** are counted at each end ("+3"). A click brings in the nearest hidden tab. The markers are mouse-only: the tab list is already reachable by arrow keys.
+- **Settings marks the section in view (F9)** in its index: ink with a plum rule, and `aria-current`.
+- **Run and the new-tab button go back to the code from Settings (F10, F30).** A new tab's editor takes focus.
+- **A missing package is marked on its import (F11)** with an amber wavy underline under the specifier, whose title says where to install it. The install prompt stays in the console bar.
+- **Tab into the editor says how to leave (F12).** When focus arrives by Tab, the status line reads "Tab indents. To leave the editor, press Escape, then Tab." until another key is pressed or focus leaves.
+- **Escape in the bottom panel returns to the code (F13).** In the snippets delete question, the first Escape answers Keep (F14).
+- **Sheets without their own Close or Cancel get a quiet Close at the top right (F15):** the palette's list, shortcuts and snippets. It is last in the DOM, so a sheet still opens on its first field.
+- **The shortcuts sheet opens with focus on Close (F22),** not on the list. The list always scrolls, so it stays a tab stop, and no longer opens framed in plum.
+- **Jolt's own words are in the sans (F20):** the console's stop notice and the onboarding's byte counter.
+- **A file name in a sheet title keeps its case, in the mono (F21).**
+- **The palette finds commands by other words (F23),** such as "prettier" for Format or "hotkeys" for the shortcuts.
+- **When comparing, the inspector names the runtime its tree shows (F25).**
+- **An empty editor says what to do (F26),** in muted ink.
+- **Error rows show the message without the class name (F36),** so a narrow column keeps the useful end. The title, the accessible name, the inspector and the console keep the full text.
+- **Smaller fixes:**
+  - the packages field has a visible label, and Remove moves focus to the row that takes its place (F27, F4);
+  - the sheet search's focus rule is 2px plum (F28);
+  - the panel body is a tab stop only when it holds no control (F29);
+  - the error underline starts at the first character, not under the indentation (F31);
+  - the console uses the code size (F32);
+  - the range error reads "Use a number from 10 to 28." (F33);
+  - the runtime menu draws its own chevron, and the settings search hides the engine's clear button, so WebKit and Chromium match (F34);
+  - one global placeholder rule in muted ink, AA in both themes (F37);
+  - stack traces use the Lucide chevron (F16);
+  - status items are centred (F17);
+  - the gutter keeps a gap before scrolled code (F18);
+  - the collapsed bar shows a run's latest entry even when it has no line (F19);
+  - long compare heads end in an ellipsis (F24);
+  - the onboarding lead is one sentence (F35).
+- **The audit's page zoom (P2, WCAG 1.4.4).** Cmd/Ctrl with `=`, `-` and `0` zoom the whole window, through Tauri's `zoomHotkeysEnabled`. It needs one permission, `core:webview:allow-set-webview-zoom` (`docs/architecture/security.md`).
+- **Detector findings kept as they are:**
+  - the console's depth guides (a repeating gradient is how the 1px guides are drawn, not decoration);
+  - the 12px panel gutter (text at the window edge in a full-bleed tool pane);
+  - colours in test data.
+- **Final screenshots** are in `docs/screenshots/`: both themes, three window sizes for the workspace, and each surface at 1280×800. `pnpm screenshots` in apps/desktop recaptures them from the recorded runs.

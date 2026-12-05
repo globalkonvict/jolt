@@ -240,7 +240,7 @@ Flat. Depth comes from tone and hairline rules:
 - the panel ground is one step off the editor ground;
 - hairlines (1px) separate panes and rows.
 
-No shadow exists in the shipped code. The command palette (M3) will be the one floating surface, separated by the raised ground and a rule rather than a large shadow.
+No shadow exists in the shipped code. Sheets (the palette, shortcuts, snippets, environment variables, compare and benchmark) are the one floating surface. They sit on the raised ground with a hairline. A sheet with no Close or Cancel of its own has a quiet X at the top right.
 
 **The Paper Rule.** If a surface needs to look lifted, give it the next ground tone and a hairline, not a shadow.
 
@@ -265,6 +265,7 @@ No pills, no large rounded cards.
 - **Stop** is outlined in muted strip ink with a transparent fill.
   - Disabled (55% opacity) unless a run is going.
   - Its title names its shortcut.
+- **Onboarding's Install** is that screen's one solid control: ink fill with ground text. Run is not on that screen.
 - **Focus:** a 2px ring in plum ink. Inside the strip, the ring is strip ink.
 
 ### Mode switch (Live / Manual)
@@ -277,13 +278,20 @@ No pills, no large rounded cards.
 
 - Each row is a full-width, 24px button in the code font, on its line's baseline.
 - Tone follows the kind:
-  - values are ink;
+  - values and console output are ink (muted is kept for outdated rows and agreeing compare cells);
   - errors (runtime, syntax, failed asserts, `console.error`) are error red on the error ground;
   - warnings are amber.
 - The inspected row takes the plum selection fill with a 1px plum outline.
 - Rows from older code are muted italic, with no change bar.
-- Each row's title carries its full text and notes, because rows are cut to fit.
+- Each row's title carries its full text and notes, because rows are cut to fit. An error row shows its message without the class name ("TypeError: "), which the red already says.
 - The column is one tab stop; Up and Down move between rows.
+
+### Editor marks
+
+- **Error line:** the error ground across the line, and a wavy error underline from the first character to the end.
+- **Missing package:** an amber wavy underline under the import's specifier, titled with where to install it.
+- **Kept benchmark selection:** the selection plum, until the benchmark sheet closes.
+- **Empty editor:** one muted line saying what to type.
 
 ### Margin change bar (signature)
 
@@ -295,9 +303,14 @@ A 3px plum bar at the left edge of the results column, inset 2px top and bottom,
 - **Collapsed:** the bar shows the latest console entry or syntax error with its line, in its tone, muted italic when outdated.
 - **Inspector:** starts with a "LINE N" label head and a muted source note, then a WAI-ARIA tree on the 24px grid. An open node shows a short summary (`Array(120)`, `Map(2)`) instead of repeating its children.
 
+### Tab strip
+
+- Tabs past the strip's width are counted at its ends ("+3") in strip-ink muted. A click brings in the nearest hidden tab.
+
 ### Status line
 
 - One live region in body-small type on the panel ground.
+- When focus arrives in the editor by Tab, it says how to leave: Escape, then Tab.
 - It says what the run did and what to do next: finished, finished with an error at line N, stopped and why, syntax error, or edited since the last run.
 - Failures are set in error red. The runtime and the mode follow on the right.
 
