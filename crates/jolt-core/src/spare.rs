@@ -38,6 +38,18 @@ impl Spare {
             }),
             None => Runner::start(copy(&self.command), &self.options),
         };
+        // A runner that died while it waited (killed, or its runtime removed) would
+        // fail the run with "lost contact"; a fresh one runs it instead.
+        let started = match started {
+            Ok(mut runner) => {
+                if runner.has_exited() {
+                    Runner::start(copy(&self.command), &self.options)
+                } else {
+                    Ok(runner)
+                }
+            }
+            error => error,
+        };
         self.start_next();
         started
     }

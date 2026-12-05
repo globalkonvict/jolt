@@ -249,6 +249,11 @@ impl Runner {
         self.stdin = None;
     }
 
+    /// Whether the runner's process has ended, for example killed from outside while it waited.
+    pub fn has_exited(&mut self) -> bool {
+        self.exit.is_some() || !matches!(self.child.try_wait(), Ok(None))
+    }
+
     /// Kills the runner and everything it started, and returns the `stopped` event.
     pub fn stop(&mut self, reason: StopReason) -> Event {
         // The group may already be gone; there is nothing more to do then.

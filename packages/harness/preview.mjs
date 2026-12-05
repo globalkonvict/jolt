@@ -207,7 +207,7 @@ function objectPreview(value, depth, state) {
  */
 function container(value, depth, state) {
   if (Array.isArray(value)) {
-    const { items, more } = take(value, depth, state);
+    const { items, more } = take(withHoles(value), depth, state);
     return {
       kind: 'array',
       length: value.length,
@@ -294,9 +294,21 @@ function take(iterable, depth, state) {
   const items = [];
   for (const item of iterable) {
     if (items.length >= LIMITS.items || state.nodes <= 0) return { items, more: true };
-    items.push(walk(item, depth, state));
+    items.push(item === HOLE ? { kind: 'other', description: 'empty' } : walk(item, depth, state));
   }
   return { items, more: false };
+}
+
+/** Stands for an index an array has no item at, such as both ends of `[, 1, ,]`. */
+const HOLE = Symbol('hole');
+
+/**
+ * The array's items in order, with `HOLE` where it has none. Iterating the
+ * array itself would give `undefined` there, which is a different value.
+ * @param {unknown[]} array
+ */
+function* withHoles(array) {
+  for (let i = 0; i < array.length; i += 1) yield i in array ? array[i] : HOLE;
 }
 
 /**

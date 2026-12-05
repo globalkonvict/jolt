@@ -169,6 +169,10 @@ export interface Controller {
   formatCode(tabId: string): Promise<string | null>;
 }
 
+// Longer than the 50-line guide (AGENTS.md), on purpose: this function is one
+// object of short actions that share the stores it creates. Splitting it would
+// pass those stores between files for no gain; the parts with logic of their own
+// already live elsewhere (runLoop.ts, run.ts, packages.ts, session.ts).
 /**
  * Creates the controller for one window.
  * @param ipc the backend

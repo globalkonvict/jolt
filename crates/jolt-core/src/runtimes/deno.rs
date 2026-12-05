@@ -34,8 +34,9 @@ impl RuntimeAdapter for Deno {
         &["--version"]
     }
     fn parse_version(&self, output: &str) -> Option<Version> {
-        // Output is `deno 2.1.4 (...)` then `v8 ...` then `typescript ...`: the first match is Deno's.
-        Version::find_in(output)
+        // Output is `deno 2.1.4 (...)` then `v8 ...` then `typescript ...`. Only a
+        // first line that names Deno counts, so another program's version is refused.
+        Version::find_in(output.lines().next()?.strip_prefix("deno ")?)
     }
 
     fn known_locations(&self, env: &LocationEnv) -> Vec<KnownLocation> {
@@ -156,6 +157,10 @@ mod tests {
         );
         let out = "deno 2.1.4 (stable, release, aarch64-apple-darwin)\nv8 13.0.245.12-rusty\ntypescript 5.6.2\n";
         assert_eq!(Deno.parse_version(out), Some(Version::new(2, 1, 4)));
+        assert_eq!(
+            Deno.parse_version("2025.12.1 macos-arm64 (2025-12-01)\n"),
+            None
+        );
         assert_eq!(Deno.minimum_version(), Version::new(2, 0, 0));
         assert!(Deno.capabilities().permissions);
         let cmd = Deno.run_command(Path::new("/x/deno"), Path::new("/h.js"), &Grant::all());

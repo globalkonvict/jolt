@@ -32,7 +32,7 @@ description: Solutions for common problems with runtimes, packages, imports, tim
 
 ## `Stopped: still running after <limitMs> ms.` or output flood
 
-**Cause:** A loop never ended, an unsettled promise or open timer kept the runner alive past `run.timeoutMs` (5,000 ms by default), or your code wrote output faster than 4 MiB per second (`Stopped: the code wrote output faster than Jolt can show it. Print less, or print less often.`).
+**Cause:** Your code had not finished after `run.timeoutMs` (5,000 ms by default), because a loop never ended or a top-level `await` waited on a promise that never settled. Or your code wrote output faster than 4 MiB per second (`Stopped: the code wrote output faster than Jolt can show it. Print less, or print less often.`).
 
 **Fix:** Fix the loop or settle the promise, or press Stop with Cmd+. (Ctrl+. on Windows and Linux). If your code legitimately needs more time, increase **Time limit per run** in [Settings](/docs/settings/) up to 600,000 ms. If output was flooded, reduce `console.*` calls, especially inside loops or benchmark selections.
 
@@ -65,6 +65,6 @@ sudo dnf install webkit2gtk4.1 gtk3
 
 **Settings and app data:** Open [Settings](/docs/settings/) with Cmd+, (Ctrl+, on Windows and Linux) to see the exact paths on your machine for the app data folder (holding `settings.json`, `session.json`, `env.json`, `packages/`, and any Jolt-managed `runtimes/`), the themes folder, and the snippets folder.
 
-**Settings that are not valid:** a value in `settings.json` that is not valid is replaced by its default and named in the status line. Keys Jolt does not know are kept as they are. If `session.json` cannot be fully restored at start-up, Jolt preserves the original file as `session.unreadable.json` in the same folder.
+**Settings that are not valid:** a value in `settings.json` that is not valid is replaced by its default and named in the status line. Keys Jolt does not know are kept as they are. If `session.json` cannot be fully restored at start-up, Jolt preserves the original file as `session.unreadable.json` in the same folder. If one of these files exists but cannot be read at all (its permissions, a lock held by another program, or text that is not UTF-8), the status line says so, and Jolt does not save over that file until a restart can read it.
 
 Environment variable values are never written to a log.

@@ -33,6 +33,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 - Body prose sits on 28px lines (1.75rem), not the 24px grid: 17px reading text needs the extra leading. Notes, listings, captions and results stay on 24px, so the shared-baseline rule holds where code and results meet.
 - STORY's measured numbers wait for `scripts/measure` (M8). Until then the page makes no speed or size claim: the lede says what Jolt is, not how fast it is.
+- M8: the numbers now exist. "How quick, measured" sets them as Table 2, read from `docs/measurements.json`, and its caption carries the machine, date, runtime and commit. The lede still states no speed; the table does.
 - On narrow screens Figure 1 is the same recorded run set as a listing, because the screenshot is unreadable at phone width; the live demo opens as its own page there. Table 1 becomes one block per line with each answer labelled by runtime.
 - Figures 2 and 3 run one per row, near capture size, so their text can be read.
 - Parts open with a hairline rule across the sheet. Features moved from the running head to the footer, so the head is the contract's four items.

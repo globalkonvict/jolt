@@ -61,11 +61,12 @@ Resolved versions, checked on the build machine. The brief says to verify fast-m
 
 Rust, in `apps/desktop/src-tauri`:
 
-| Crate                 | Version | Purpose                                             |
-| --------------------- | ------- | --------------------------------------------------- |
-| `tauri`               | 2.13.0  | Window, webview and IPC                             |
-| `tauri-build`         | 2.8.0   | Build script that embeds `tauri.conf.json`          |
-| `tauri-plugin-dialog` | 2.9.0   | Native open and save dialogs, called from Rust only |
+| Crate                  | Version | Purpose                                                                                            |
+| ---------------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| `tauri`                | 2.13.0  | Window, webview and IPC                                                                            |
+| `tauri-build`          | 2.8.0   | Build script that embeds `tauri.conf.json`                                                         |
+| `tauri-plugin-dialog`  | 2.9.0   | Native open and save dialogs, called from Rust only                                                |
+| `tauri-plugin-updater` | 2.14.1  | Optional, off by default: the updater scaffold, compiled only with `--features updater` (ADR 0029) |
 
 npm, shipped in the app (`apps/desktop/package.json`):
 

@@ -13,6 +13,7 @@ use std::fmt;
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use ts_rs::TS;
 
 /// The files the frontend may load and save by name.
@@ -186,8 +187,12 @@ impl AppData {
 /// renames it over `path`, so a crash leaves the old file or the new one,
 /// never half of either. `private` makes the file readable by its owner only.
 pub fn write_atomic(path: &Path, text: &str, private: bool) -> io::Result<()> {
+    // Each write has its own temporary file: two saves of one file can overlap,
+    // since commands run on several threads, and must not truncate each other's.
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let n = NEXT.fetch_add(1, Ordering::Relaxed);
     let name = path.file_name().unwrap_or_default().to_string_lossy();
-    let temp = path.with_file_name(format!(".{name}.{}.tmp", std::process::id()));
+    let temp = path.with_file_name(format!(".{name}.{}.{n}.tmp", std::process::id()));
     let mut options = OpenOptions::new();
     options.write(true).create(true).truncate(true);
     #[cfg(unix)]
@@ -272,6 +277,23 @@ mod tests {
                 .mode();
             assert_eq!(mode & 0o777, 0o600, "{name}");
         }
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn overlapping_saves_of_one_file_never_mix() {
+        let (data, root) = data();
+        let texts: Vec<String> = (0..8).map(|i| i.to_string().repeat(100_000)).collect();
+        std::thread::scope(|scope| {
+            for text in &texts {
+                let data = &data;
+                scope.spawn(move || data.save("session.json", text).unwrap());
+            }
+        });
+        let saved = data.load("session.json").unwrap().unwrap();
+        assert!(texts.contains(&saved), "a mix of two saves");
+        let names: Vec<_> = fs::read_dir(data.root()).unwrap().flatten().collect();
+        assert_eq!(names.len(), 1, "temporary files left behind");
         fs::remove_dir_all(root).unwrap();
     }
 

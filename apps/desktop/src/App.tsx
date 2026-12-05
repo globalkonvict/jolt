@@ -45,7 +45,11 @@ export function App({ themes }: AppProps) {
   const compared = useComparison(tab);
   const errorLines = useMemo(() => errorLinesOf(run), [run]);
 
-  const context = useMemo(() => (tab ? { controller, tab, view } : null), [controller, tab, view]);
+  // No commands while onboarding: shortcuts and the menu would act on the hidden workspace.
+  const context = useMemo(
+    () => (tab && screen !== 'onboarding' ? { controller, tab, view } : null),
+    [controller, tab, view, screen],
+  );
   const runCommand = useCommands(context, kind === 'desktop');
 
   // Leaving settings, closing a sheet opened from the palette, or Stop comparing

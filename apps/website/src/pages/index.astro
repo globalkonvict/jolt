@@ -21,6 +21,7 @@ import Listing from '../components/landing/Listing.astro';
 import ThemedFigure from '../components/landing/ThemedFigure.astro';
 import SocialImage from '../components/SocialImage.astro';
 import { recordedRuntime } from '../lib/listing';
+import { keystrokeWorkMs, measuredLabel, measuredRows } from '../lib/measurements';
 import { tokensCss } from '../lib/tokens';
 import '../styles/landing.css';
 
@@ -190,6 +191,43 @@ const nav = [
             <figcaption><strong>Figure 3.</strong> The console, with the line each message came from.</figcaption>
           </figure>
         </div>
+      </section>
+
+      <section class="part" aria-labelledby="numbers">
+        <div class="text">
+          <h2 id="numbers">How quick, measured</h2>
+          <p>
+            These numbers come from the release build, launched five times by the repository’s own
+            measuring script, which types into the real window and reads the clock. Table 2 shows the
+            latest run, with the machine it ran on.
+          </p>
+        </div>
+        <p class="aside">
+          Most of the time from a keystroke to its result is the pause {product.name} waits for you to
+          stop typing. It is a setting; the run itself takes about {`${keystrokeWorkMs()} ms`}.
+        </p>
+        <figure class="measured">
+          <table>
+            <thead class="visually-hidden">
+              <tr><th scope="col">Measure</th><th scope="col">Result</th><th scope="col">Notes</th></tr>
+            </thead>
+            <tbody>
+              {
+                measuredRows().map((row) => (
+                  <tr>
+                    <th scope="row">{row.name}</th>
+                    <td class="value">{row.value}</td>
+                    <td class="note-cell">{row.note}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+          <figcaption>
+            <strong>Table 2.</strong> {measuredLabel()}. Produced by <code>scripts/measure.mjs</code>; the
+            method is in <a href={`${product.repositoryUrl}/blob/main/docs/PERFORMANCE.md`}>PERFORMANCE.md</a>.
+          </figcaption>
+        </figure>
       </section>
 
       <section class="part" aria-labelledby="scope">

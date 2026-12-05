@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-05",
+  "commit": "4086ba2",
+  "machine": {
+    "cpu": "Apple M4",
+    "memoryGb": 16,
+    "os": "macOS 27.0.1",
+    "arch": "arm64"
+  },
+  "runtime": "Node.js 26.9.0",
+  "launches": 5,
+  "installers": [
+    {
+      "name": "dmg/Jolt_0.1.0_aarch64.dmg",
+      "bytes": 7783951
+    }
+  ],
+  "startupJsBytes": 816611,
+  "transform": {
+    "p95Ms": 0.127,
+    "runs": 2000
+  },
+  "coldStartMs": {
+    "median": 357,
+    "all": [1114, 363, 347, 357, 346]
+  },
+  "firstResultMs": {
+    "median": 480
+  },
+  "idleMemoryBytes": {
+    "total": 319422464,
+    "app": 109314048,
+    "webview": 109248512,
+    "runner": 100859904
+  },
+  "keystrokeMs": {
+    "p50": 349,
+    "p95": 350,
+    "samples": 150,
+    "pauseMs": 300
+  }
+}

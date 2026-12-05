@@ -247,6 +247,22 @@ describe('controller', () => {
     expect(sent).toEqual([[['A', 'new']]]);
   });
 
+  it('never starts a run whose .env file was still being read when the tab was stopped or closed', async () => {
+    const { controller, ipc } = await ready();
+    const releases: ((text: string) => void)[] = [];
+    ipc.readEnvFile = () => new Promise((resolve) => releases.push(resolve));
+    controller.setTabEnv('t1', [], '/p/.env');
+    await settle();
+    controller.stop('t1');
+    controller.run('t1');
+    await settle();
+    controller.closeTab('t1');
+    for (const release of releases) release('A=1');
+    await settle();
+    // Only the first run, from `ready`, reached the backend.
+    expect(ipc.runs.filter((r) => r.spec.tab === 't1')).toHaveLength(1);
+  });
+
   it('says what to do when a .env file cannot be read', async () => {
     const { controller, ipc } = await ready();
     ipc.readEnvFile = () => Promise.reject('gone');

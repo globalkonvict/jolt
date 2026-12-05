@@ -5,22 +5,22 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 ## Current state
 
 - **Run scope:** this run covers milestones M5, M6, M7 and M8, in order (ADR 0026). Earlier runs: M0 and M1 (ADR 0002), M2 to M4 (ADR 0017).
-- **Active milestone:** M8, release readiness and audit, on branch `milestone/m8` (M7 merged to `main`).
-- **Next action:** start M8: re-read BUILD_BRIEF sections 9, 14, 15 (M8) and 16, then write `scripts/measure`. The landing page gains a measured part once its numbers exist, labelled with machine and date.
+- **Active milestone:** none. M8, release readiness and audit, is merged to `main`.
+- **Next action:** none. M8 is done and merged; the build of milestones M0 to M8 is complete. What is left is the owner's (`docs/HANDOFF.md`), summarised in `docs/FINAL_REPORT.md`.
 
 ## Milestones
 
-| Milestone                          | Status      | Gate commit |
-| ---------------------------------- | ----------- | ----------- |
-| M0 — Foundations                   | done        | `831cf12`   |
-| M1 — Engine without UI             | done        | `0aeff2a`   |
-| M2 — App shell and live loop       | done        | `1c26a69`   |
-| M3 — Everyday features             | done        | `4cb9ed7`   |
-| M4 — Differentiators               | done        | `6714aee`   |
-| M5 — Design and accessibility pass | done        | `5a3ac9f`   |
-| M6 — Documentation                 | done        | `484666f`   |
-| M7 — Website                       | done        | `a42bec7`   |
-| M8 — Release readiness and audit   | not started |             |
+| Milestone                          | Status | Gate commit |
+| ---------------------------------- | ------ | ----------- |
+| M0 — Foundations                   | done   | `831cf12`   |
+| M1 — Engine without UI             | done   | `0aeff2a`   |
+| M2 — App shell and live loop       | done   | `1c26a69`   |
+| M3 — Everyday features             | done   | `4cb9ed7`   |
+| M4 — Differentiators               | done   | `6714aee`   |
+| M5 — Design and accessibility pass | done   | `5a3ac9f`   |
+| M6 — Documentation                 | done   | `484666f`   |
+| M7 — Website                       | done   | `a42bec7`   |
+| M8 — Release readiness and audit   | done   | `73f98b0`   |
 
 ## M0 checklist (BUILD_BRIEF section 15)
 
@@ -163,6 +163,17 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 - [x] Deployment guide written (`docs/how-to/deploy-website.md`) with Cloudflare Pages config (`wrangler.jsonc`, `public/_headers`); nothing deployed
 - [x] Checks extended to the website: links in website content resolve against its pages, and the hard-coded colour check scans `apps/website/src`
 - [x] Gate: `pnpm verify --full` PASS after the last M7 work commit (`a42bec7`, 34 passed, 1 skipped with its reason), merged to `main`
+
+## M8 checklist (BUILD_BRIEF section 15)
+
+- [x] Host-platform release build: `pnpm --filter desktop build:release` on macOS (arm64), and in `pnpm verify --full` (`full: host release build`)
+- [x] `scripts/measure` run and `docs/PERFORMANCE.md` written: measurement mode in the release app (ADR 0028). The latest run is from `4086ba2`, the code after the review fixes: cold start 357 ms, first result 480 ms, idle memory 305 MB, keystroke to result 349 ms (300 ms of it live mode's pause). The numbers are in `docs/measurements.json`, the README and the landing page's Table 2, labelled with machine and date
+- [x] Budgets met (`full: budgets`): installer 7.4 MB of 15, start-up JavaScript 0.78 MB of 1.5, transform p95 0.127 ms of 5
+- [x] Release workflow and guide written: `.github/workflows/release.yml` builds four targets on a `v*` tag and creates a draft release only; `docs/how-to/cut-a-release.md` and `docs/reference/ci.md` describe it (ADR 0029). The updater is scaffolded behind the off-by-default `updater` feature, and `full: updater scaffold compiles` lints it
+- [x] Independent review of the whole repository by a fresh Claude subagent (T-035, `sonnet`) and by `agy` (T-036, `gemini-4-hydrogen-high`, plan mode): 23 distinct findings, 18 fixed, 1 hardened, 1 partly agreed, 3 recorded on the roadmap (`docs/ai/REVIEW_M8.md`)
+- [x] `pnpm verify --full` green on a clean checkout: a fresh worktree of `ec6f4fe`, frozen-lockfile install, 36 checks: 35 passed, 0 failed, 1 skipped (desktop smoke, ADR 0019), `VERIFY: PASS`, exit code 0. The table is in `docs/FINAL_REPORT.md`
+- [x] `HANDOFF.md` (every human-only step in order, with commands) and the final report (`docs/FINAL_REPORT.md`) written
+- [x] Gate: `pnpm verify --full` PASS on `main` after the merge (printed in the gate report)
 
 ## Decisions and assumptions
 

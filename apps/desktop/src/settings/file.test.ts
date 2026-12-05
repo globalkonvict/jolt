@@ -31,6 +31,12 @@ describe('settings.json', () => {
     expect(loaded.extra).toEqual({ 'future.thing': [1, 2] });
   });
 
+  it('keeps unknown keys that share a name with an object method', () => {
+    const loaded = parseSettings('{"toString": 1, "constructor": "x"}');
+    expect(loaded.invalid).toEqual([]);
+    expect(loaded.extra).toEqual({ toString: 1, constructor: 'x' });
+  });
+
   it('writes only changed values, then unknown keys, and reads them back', () => {
     const settings = { ...defaults(), 'run.mode': 'manual', 'editor.fontSize': 16 };
     const text = serializeSettings(settings, { 'future.thing': true });

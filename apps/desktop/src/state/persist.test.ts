@@ -71,6 +71,25 @@ describe('persist', () => {
     expect(storage.getItem('jolt-file:env.json')).toBe('A="b c"\n');
   });
 
+  it('never saves over a file it could not read, and says so', async () => {
+    const storage = memoryStorage();
+    storage.setItem('jolt-file:session.json', '{"tabs": []}');
+    const ipc = fakeIpc({ storage });
+    const load = ipc.loadFile.bind(ipc);
+    ipc.loadFile = (name) => (name === 'session.json' ? Promise.reject('locked') : load(name));
+    const stored = await loadStored(ipc);
+    expect(stored.session).toBeNull();
+    expect(stored.unreadable).toEqual(['session.json']);
+    expect(stored.notice).toBe(strings.settings.readFailed('session.json', 'locked'));
+    const controller = createController(ipc, { tabs: [newTab('a', 'a.ts')], activeId: 'a' });
+    const stop = autosave(ipc, controller, {}, stored.unreadable);
+    controller.edit('a', 'new');
+    controller.setSetting('editor.vim', true);
+    stop();
+    expect(storage.getItem('jolt-file:session.json')).toBe('{"tabs": []}');
+    expect(storage.getItem('jolt-file:settings.json')).toContain('editor.vim');
+  });
+
   it('shows a notice when a save fails', async () => {
     const ipc = fakeIpc();
     ipc.saveFile = () => Promise.reject(new Error('disk full'));

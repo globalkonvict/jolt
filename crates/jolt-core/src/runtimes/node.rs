@@ -32,7 +32,11 @@ impl RuntimeAdapter for Node {
         &["--version"]
     }
     fn parse_version(&self, output: &str) -> Option<Version> {
-        Version::find_in(output)
+        // Node prints only `v22.12.0`. Requiring the `v` refuses another program's
+        // number, such as a version manager's shim resolved to the manager itself.
+        let rest = output.lines().next()?.trim().strip_prefix('v')?;
+        rest.starts_with(|c: char| c.is_ascii_digit())
+            .then(|| Version::find_in(rest))?
     }
 
     fn known_locations(&self, env: &LocationEnv) -> Vec<KnownLocation> {
@@ -196,6 +200,12 @@ mod tests {
             Node.parse_version("v22.12.0\n"),
             Some(Version::new(22, 12, 0))
         );
+        // A version manager's shim resolved to the manager prints the manager's version.
+        assert_eq!(
+            Node.parse_version("2025.12.1 macos-arm64 (2025-12-01)\n"),
+            None
+        );
+        assert_eq!(Node.parse_version("deno 2.1.4\n"), None);
         assert_eq!(Node.minimum_version(), Version::new(22, 12, 0));
         assert!(!Node.capabilities().permissions);
         let cmd = Node.run_command(Path::new("/x/node"), Path::new("/h.js"), &Grant::all());

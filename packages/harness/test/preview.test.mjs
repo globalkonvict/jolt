@@ -63,6 +63,23 @@ test('deep values are truncated with a handle that expands one level further', (
   });
 });
 
+test('holes in an array are shown as empty, not as undefined', () => {
+  // Indexes 0 and 3 are holes; index 2 holds a real `undefined`.
+  const holey = new Array(4);
+  holey[1] = 1;
+  holey[2] = undefined;
+  const result = show(holey);
+  assert.equal(result.kind, 'array');
+  if (result.kind !== 'array') return;
+  assert.equal(result.length, 4);
+  assert.deepEqual(result.items, [
+    { kind: 'other', description: 'empty' },
+    { kind: 'number', value: '1' },
+    { kind: 'undefined' },
+    { kind: 'other', description: 'empty' },
+  ]);
+});
+
 test('big arrays show the first items and a handle', () => {
   const result = show(Array.from({ length: LIMITS.items + 1 }, (_, i) => i));
   assert.equal(result.kind, 'array');

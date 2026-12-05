@@ -50,7 +50,7 @@ async function start() {
   const themes = startThemes(ipc, controller.settings);
   applyCodeFont(controller.settings.get());
   controller.settings.subscribe(() => applyCodeFont(controller.settings.get()));
-  const stopSaving = autosave(ipc, controller, stored.extraSettings);
+  const stopSaving = autosave(ipc, controller, stored.extraSettings, stored.unreadable);
   window.addEventListener('pagehide', stopSaving);
   createRoot(document.getElementById('root') as HTMLElement).render(
     <StrictMode>
@@ -60,6 +60,11 @@ async function start() {
     </StrictMode>,
   );
   await controller.init();
+  // `JOLT_MEASURE` (ADR 0028): timings for scripts/measure. The module loads only then.
+  if (ipc.kind === 'desktop') {
+    const { invoke } = await import('@tauri-apps/api/core');
+    if (await invoke<boolean>('measuring')) void (await import('./measure')).measure();
+  }
 }
 
 void start();

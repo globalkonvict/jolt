@@ -46,7 +46,7 @@ export function responsePreview(response, body) {
  * @param {string} text
  */
 function clip(text) {
-  return text.length > MAX_BODY_CHARS ? `${text.slice(0, MAX_BODY_CHARS)}…` : text;
+  return text.length > MAX_BODY_CHARS ? `${text.slice(0, MAX_BODY_CHARS).toWellFormed()}…` : text;
 }
 
 /**
@@ -92,5 +92,7 @@ export async function readBody(response) {
  * @returns {ResponseBody}
  */
 function cut(text, complete) {
-  return { state: 'text', value: text.slice(0, MAX_BODY_CHARS), length: text.length, complete };
+  // A cut through an emoji leaves half of it, which JSON carries but Rust cannot read.
+  const value = text.slice(0, MAX_BODY_CHARS).toWellFormed();
+  return { state: 'text', value, length: text.length, complete };
 }

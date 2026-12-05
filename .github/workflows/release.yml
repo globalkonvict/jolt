@@ -1,0 +1,156 @@
+name: Release
+
+# Builds the installers for every platform when a version tag is pushed, and
+# gathers them into a draft GitHub release. Nothing is published: the owner
+# reviews the draft and publishes it (docs/how-to/cut-a-release.md). Signing
+# and the updater stay off until the owner adds keys (docs/HANDOFF.md, ADR 0029).
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The tag must name the version in Cargo.toml, or the installers would carry another number.
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check the tag matches Cargo.toml
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)"
+          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "The tag $GITHUB_REF_NAME does not match version $version in Cargo.toml."
+            exit 1
+          fi
+
+  build:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-latest
+            target: x86_64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          # The oldest supported Ubuntu, so the AppImage runs on older glibc too.
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+    runs-on: ${{ matrix.os }}
+    env:
+      JOLT_BUNDLE_DIR: ${{ github.workspace }}/target/${{ matrix.target }}/release/bundle
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install Rust toolchain and target
+        run: |
+          rustup toolchain install
+          rustup target add ${{ matrix.target }}
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      # Tauri's system libraries: https://tauri.app/start/prerequisites/
+      - name: Install Tauri system libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The updater is built only when the owner sets the repository variable
+      # JOLT_UPDATER to "on" and adds the signing key secrets (ADR 0029).
+      - name: Build the installers
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          args=(--target "${{ matrix.target }}")
+          if [ "${{ vars.JOLT_UPDATER }}" = "on" ]; then
+            args+=(--features updater --config src-tauri/tauri.updater.conf.json)
+          fi
+          pnpm --filter desktop run build:release "${args[@]}"
+
+      - name: Check the budgets
+        run: node scripts/check-budgets.mjs
+
+      - name: Upload the installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            ${{ env.JOLT_BUNDLE_DIR }}/dmg/*.dmg
+            ${{ env.JOLT_BUNDLE_DIR }}/macos/*.app.tar.gz
+            ${{ env.JOLT_BUNDLE_DIR }}/msi/*.msi
+            ${{ env.JOLT_BUNDLE_DIR }}/nsis/*.exe
+            ${{ env.JOLT_BUNDLE_DIR }}/appimage/*.AppImage
+            ${{ env.JOLT_BUNDLE_DIR }}/deb/*.deb
+            ${{ env.JOLT_BUNDLE_DIR }}/rpm/*.rpm
+            ${{ env.JOLT_BUNDLE_DIR }}/**/*.sig
+
+  # A draft only: the owner checks the installers on clean machines, then publishes.
+  draft:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    # A job's permissions replace the workflow's, so `actions: read` (for
+    # `gh run download`) must be named again beside `contents: write`.
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Create the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run download "${{ github.run_id }}" --dir installers
+          version="${GITHUB_REF_NAME#v}"
+          name="$(node -p "require('./product.json').name")"
+          # This version's section of CHANGELOG.md becomes the release notes.
+          awk -v v="$version" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "CHANGELOG.md has no section for $version."
+            exit 1
+          fi
+          # Installers only. Updater archives and signatures stay workflow artifacts
+          # until the updater is turned on and publishes latest.json (ADR 0029).
+          find installers -type f \( -name '*.dmg' -o -name '*.msi' -o -name '*.exe' \
+            -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) -print0 |
+            xargs -0 gh release create "$GITHUB_REF_NAME" \
+              --draft --title "$name $version" --notes-file notes.md

@@ -40,7 +40,9 @@ Syntax errors prevent the run and mark the offending line in red. Uncaught runti
 
 Each run executes in a fresh child process of your chosen runtime. Click **Stop** or press Cmd+. (Ctrl+. on Windows and Linux) to stop a run immediately; Jolt kills the entire process group, including any child processes your code started.
 
-A configurable time limit (default 5000 ms) stops runaway loops or unsettled promises automatically. Output flood protection also stops a run if it writes output faster than Jolt can display it (more than 4 MiB in one second).
+A configurable time limit (default 5000 ms) stops your code automatically if it has not finished by then: a loop that never ends, or a top-level `await` on a promise that never settles. Output flood protection also stops a run if it writes output faster than Jolt can display it (more than 4 MiB in one second).
+
+The limit ends when your code finishes. Timers it started, such as a `setInterval`, keep running and reporting after that, until the next run, **Stop**, or closing the tab. The `jolt` command is different: its time limit covers timers too.
 
 ## Runtimes per tab
 

@@ -51,7 +51,8 @@ export function parseSettings(text: string | null): LoadedSettings {
   }
   const values = result.settings as Record<string, unknown>;
   for (const [key, value] of Object.entries(stored)) {
-    if (!(key in SETTINGS)) result.extra[key] = value;
+    // Own keys only: `in` would also find `toString` and the rest of Object.prototype.
+    if (!Object.hasOwn(SETTINGS, key)) result.extra[key] = value;
     else if (isValid(SETTINGS[key as SettingId], value)) values[key] = value;
     else result.invalid.push(key as SettingId);
   }

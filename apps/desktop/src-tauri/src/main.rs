@@ -11,6 +11,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod files;
+mod measure;
 mod tools;
 
 use jolt_core::appdata::AppData;
@@ -96,10 +97,19 @@ fn close_tab(tab: String, app: State<'_, App>) {
 }
 
 fn main() {
-    let app = tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
+    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    // Off unless built with `--features updater` and tauri.updater.conf.json (ADR 0029).
+    // Nothing checks for updates on its own: the privacy rule allows only network
+    // calls the user starts, so turning it on also means adding a command for that.
+    #[cfg(feature = "updater")]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    let app = builder
         .setup(|app| {
-            let data = app.path().app_data_dir()?;
+            // Measurement mode keeps its data in its own folder, never the user's (ADR 0028).
+            let data = match measure::data_dir() {
+                Some(folder) => folder,
+                None => app.path().app_data_dir()?,
+            };
             // Runs live inside the package folder, so imports find its packages (ADR 0020).
             let session = Session::new(Vec::new(), PackageFolder::open(&data)?)?;
             app.manage(App {
@@ -108,7 +118,10 @@ fn main() {
                 install_lock: Mutex::new(()),
                 install_cancel: AtomicBool::new(false),
             });
-            let documents = app.path().document_dir().unwrap_or_else(|_| data.clone());
+            let documents = match measure::data_dir() {
+                Some(_) => data.clone(),
+                None => app.path().document_dir().unwrap_or_else(|_| data.clone()),
+            };
             app.manage(files::Folders {
                 snippets: documents.join(format!("{} Snippets", product().name)),
                 data: AppData::new(data),
@@ -141,6 +154,8 @@ fn main() {
             tools::remove_managed,
             tools::project_runtime,
             tools::open_link,
+            measure::measuring,
+            measure::measure_report,
         ])
         .build(tauri::generate_context!())
         .unwrap_or_else(|error| {

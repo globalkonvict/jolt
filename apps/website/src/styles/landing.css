@@ -381,6 +381,39 @@ h2 {
   line-height: var(--line);
 }
 
+/* Table 2: measured numbers, each with its unit and what it includes. */
+.measured {
+  margin: 2rem 0 0;
+}
+
+.measured table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: var(--line);
+}
+
+.measured th,
+.measured td {
+  padding: 0.75rem 1rem 0.75rem 0;
+  border-top: 1px solid var(--color-rule);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.measured th {
+  font-weight: 400;
+}
+
+.measured .value {
+  font-family: var(--font-code);
+  white-space: nowrap;
+}
+
+.measured .note-cell {
+  color: var(--color-ink-muted);
+}
+
 /* A listing: code in the main column, each result in the margin on the same line. */
 .listing,
 .differences {
@@ -596,6 +629,25 @@ pre {
 
   .narrow-figure {
     display: block;
+  }
+
+  /* Table 2: the note goes under the name and the number. */
+  .measured tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    border-top: 1px solid var(--color-rule);
+    padding-block: 0.75rem;
+  }
+
+  .measured th,
+  .measured td {
+    padding: 0;
+    border: 0;
+  }
+
+  .measured .note-cell {
+    grid-column: 1 / -1;
   }
 
   /* Table 1 as one block per line, each answer labelled with its runtime, so all three show. */

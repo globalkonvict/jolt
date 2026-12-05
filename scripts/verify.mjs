@@ -183,6 +183,12 @@ const checks = [
     skip: noPackageDefines('build:release'),
   },
   {
+    // The updater is off by default, so the normal clippy row never compiles it (ADR 0029).
+    name: 'full: updater scaffold compiles',
+    cmd: 'cargo clippy -p jolt-desktop --all-targets --locked --features updater -- -D warnings',
+    fullOnly: true,
+  },
+  {
     name: 'full: budgets',
     cmd: 'node scripts/check-budgets.mjs',
     fullOnly: true,

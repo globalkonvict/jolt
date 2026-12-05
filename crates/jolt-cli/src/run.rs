@@ -162,6 +162,13 @@ fn drive(
             emit(runner.stop(StopReason::User));
             stopped = true;
         }
+        // Checked on every turn, so a steady stream of events can never outrun the limit.
+        if !stopped && Instant::now() >= deadline {
+            emit(runner.stop(StopReason::Timeout {
+                limit_ms: timeout.as_millis() as u32,
+            }));
+            stopped = true;
+        }
         // Short steps keep Ctrl+C responsive; after a stop only the exit is awaited.
         let soon = Instant::now() + Duration::from_millis(50);
         let step = if stopped { soon } else { soon.min(deadline) };
@@ -173,12 +180,6 @@ fn drive(
                 emit(event);
             }
             Next::Exited { .. } => return Ok(()),
-            Next::Deadline if !stopped && Instant::now() >= deadline => {
-                emit(runner.stop(StopReason::Timeout {
-                    limit_ms: timeout.as_millis() as u32,
-                }));
-                stopped = true;
-            }
             Next::Deadline => {}
         }
     }

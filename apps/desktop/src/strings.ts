@@ -587,7 +587,7 @@ export const strings = {
       },
       'run.timeoutMs': {
         label: 'Time limit per run',
-        help: 'Milliseconds. A run still going after this is stopped.',
+        help: 'Milliseconds. Code that has not finished by then is stopped. Timers it leaves running carry on until the next run.',
       },
       'run.loopCap': {
         label: 'Values shown per line',
@@ -679,6 +679,9 @@ export const strings = {
       `Some values in settings.json are not valid, so their defaults are in use: ${ids.join(', ')}.`,
     /** Notice when the settings file could not be saved. */
     saveFailed: (message: string) => `Could not save settings: ${message}`,
+    /** Notice when an app file exists but could not be read at start. */
+    readFailed: (name: string, message: string) =>
+      `Could not read ${name} (${message}), so ${name} is not saved over until ${PRODUCT_NAME} restarts and can read it.`,
   },
 } as const;
 

@@ -330,6 +330,7 @@ The landing page is the cover of a technical report.
 - **Live demo.** "Try it in this page" swaps Figure 1 for the demo iframe in the same 16:10 box, so nothing shifts. Without JavaScript it is a link to the demo page.
 - **Listings.** Code is in the main column in the mono at 14px. Each result is in the margin on the same line. Errors use error red. Counts are 12px muted ink.
 - **Table 1.** Runtimes side by side. A plum change bar (3px) marks each line where they differ, as the app does.
+- **Table 2.** The measured numbers from `docs/measurements.json`: name, the number in the mono, and a muted note on what it includes. Its caption carries the machine, date, runtime and commit, because the site shows no figure without them.
 - **Actions.** "Try it in this page" is the one solid control, with the strip fill and strip ink. The other actions are outlined with a strong rule. All are 44px tall with a 3px curve.
 
 ### Website type
