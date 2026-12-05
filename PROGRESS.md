@@ -5,8 +5,8 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 ## Current state
 
 - **Run scope:** this run covers milestones M5, M6, M7 and M8, in order (ADR 0026). Earlier runs: M0 and M1 (ADR 0002), M2 to M4 (ADR 0017).
-- **Active milestone:** M6, documentation, on branch `milestone/m6`.
-- **Next action:** the M6 gate: `pnpm verify` on the branch, merge to `main`, `pnpm verify` on `main`.
+- **Active milestone:** M7, the website, on branch `milestone/m7` (M6 merged to `main`).
+- **Next action:** start M7: re-read BUILD_BRIEF section 12 and the M7 entry in section 15, then the Impeccable shape brief for the website.
 
 ## Milestones
 
@@ -18,7 +18,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | M3 — Everyday features             | done        | `4cb9ed7`   |
 | M4 — Differentiators               | done        | `6714aee`   |
 | M5 — Design and accessibility pass | done        | `5a3ac9f`   |
-| M6 — Documentation                 | in progress |             |
+| M6 — Documentation                 | done        | `484666f`   |
 | M7 — Website                       | not started |             |
 | M8 — Release readiness and audit   | not started |             |
 
@@ -149,7 +149,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 - [x] Docs checks green (markdown lint, links, rustdoc, TypeDoc, Biome format of Markdown)
 - [x] `agy` whole-repo consistency read (T-030) done and its findings resolved
   - Read-only (`--mode plan`), strongest model at high effort; 28 findings, all checked: 27 true and fixed, 1 partly (`docs/ai/CONSISTENCY_READ.md`).
-- [ ] Gate: `pnpm verify` PASS after the last M6 commit, merged to `main`
+- [x] Gate: `pnpm verify` PASS after the last M6 commit, merged to `main` (last M6 work commit `484666f`)
 
 ## Decisions and assumptions
 
