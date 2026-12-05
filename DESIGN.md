@@ -314,6 +314,58 @@ A 3px plum bar at the left edge of the results column, inset 2px top and bottom,
 - It says what the run did and what to do next: finished, finished with an error at line N, stopped and why, syntax error, or edited since the last run.
 - Failures are set in error red. The runtime and the mode follow on the right.
 
+## Website
+
+The website uses the app's tokens and fonts and adds none (ADR 0027). `apps/website/src/lib/tokens.ts` writes the same colour properties from the app's theme files at build time. The landing page follows the system's dark or light setting with no script. Its direction contract is `apps/website/.impeccable/surfaces/src-pages-index-astro.md`.
+
+### Landing page
+
+The landing page is the cover of a technical report.
+
+- **The sheet.** A main column and a 20rem margin column, with a 2rem gutter on each side of a 1px hairline rule between them. The page is at most 80rem wide.
+- **Margin notes.** Results from recorded runs and short notes sit in the margin, on the same 24px lines as their code. They are the website's version of the results column.
+- **Running head.** The app's plum strip, with four links: Jolt, Docs, Download, Source. The foot is a panel-ground band with a top hairline.
+- **Parts.** Each part after the cover opens with a hairline rule across the sheet.
+- **Captions.** Figures, listings and Table 1 have numbered captions below them, in muted ink on the 24px line. Figure 1 is the real app screenshot. Figures 2 and 3 run one per row at near capture size so their text can be read.
+- **Live demo.** "Try it in this page" swaps Figure 1 for the demo iframe in the same 16:10 box, so nothing shifts. Without JavaScript it is a link to the demo page.
+- **Listings.** Code is in the main column in the mono at 14px. Each result is in the margin on the same line. Errors use error red. Counts are 12px muted ink.
+- **Table 1.** Runtimes side by side. A plum change bar (3px) marks each line where they differ, as the app does.
+- **Actions.** "Try it in this page" is the one solid control, with the strip fill and strip ink. The other actions are outlined with a strong rule. All are 44px tall with a 3px curve.
+
+### Website type
+
+- Body prose is 17px on 28px lines. This is a cited exception to the 24px line: reading text needs the extra leading (surface brief amendments). Notes, listings, captions and results stay on 24px.
+- The title is 700 and runs from 40px to 68px, with tight leading (1.04) and -0.025em tracking, in at most 15 characters per line.
+- The lede is 20px on 32px lines. Section heads are 30px on 36px lines.
+- Notes and captions are 15px. Note and table heads use the label style: 12px, 0.08em tracking, capitals.
+- Numbers are tabular, as in the app.
+
+### Narrow screens
+
+Under 60rem the page is one column, and the margin rule is hidden.
+
+- Notes follow the text they annotate. Each result follows its code line.
+- Figure 1 becomes the welcome listing, because the screenshot cannot be read at phone width. The live demo opens as its own page.
+- Table 1 becomes one block per line, with a change bar on the block. Each answer is labelled with its runtime.
+
+### Motion
+
+The one animation is the live demo fading in from 40% opacity over 320 ms. It runs only when the visitor has not asked for reduced motion. Everything else is instant.
+
+### Docs pages
+
+The Starlight docs pages take their colours from the app's tokens. `apps/website/src/styles/starlight.css` maps each Starlight variable by role, once, so both themes are right.
+
+- Greys run from ink to the ground. The accent is the plum strip, and links and accent text use plum ink.
+- The header is the plum strip, and everything in it reads the strip's inks.
+- The current sidebar item uses the strip, the way the app selects a tab.
+- Notes, tips and asides use plum ink. Cautions use warning amber and dangers use error red.
+- Focus is a 2px plum ink ring, and strip ink inside the header.
+
+### Not canonized
+
+The note and table heads set in capitals follow the app's label style and are not a new kicker. No kicker, eyebrow or glyph icon is part of this system.
+
 ## Do's and Don'ts
 
 ### Do
