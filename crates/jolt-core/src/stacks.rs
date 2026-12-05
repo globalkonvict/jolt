@@ -7,6 +7,7 @@
 //! Node.js and Deno write module positions as `file://` URLs, Bun as plain paths.
 
 use crate::protocol::{ErrorInfo, Event, Preview};
+use std::fmt::Write;
 use std::path::Path;
 
 /// Looks up the original 1-based (line, column) for a 1-based position in the module.
@@ -147,12 +148,35 @@ fn references(module: &Path) -> Vec<String> {
             } else {
                 format!("/{slashed}")
             };
-            [format!("file://{}", rooted.replace(' ', "%20")), path]
+            // Node.js encodes every byte but letters, digits and a few marks; Deno only
+            // what URLs must; Bun prints the plain path. A user name like `José` differs.
+            [
+                percent_encode(&rooted, |b| {
+                    b.is_ascii_alphanumeric() || b"-._!$&'()*+,;=:@/".contains(&b)
+                }),
+                percent_encode(&rooted, |b| {
+                    b.is_ascii_graphic() && !b"\"#<>?`{}%".contains(&b)
+                }),
+                path,
+            ]
         })
         .collect();
     refs.sort_by_key(|r| std::cmp::Reverse(r.len()));
     refs.dedup();
     refs
+}
+
+/// `file://` and `path`, with every byte that `keep` refuses written as `%XX`.
+fn percent_encode(path: &str, keep: fn(u8) -> bool) -> String {
+    let mut url = String::from("file://");
+    for byte in path.bytes() {
+        if keep(byte) {
+            url.push(char::from(byte));
+        } else {
+            let _ = write!(url, "%{byte:02X}");
+        }
+    }
+    url
 }
 
 /// Reads `:<line>:<column>` at `at`, returning the numbers and where they end.
@@ -235,6 +259,22 @@ mod tests {
         let refs = references(Path::new(r"C:\Users\A B\run-1.mjs"));
         assert!(refs.contains(&"file:///C:/Users/A%20B/run-1.mjs".to_string()));
         assert!(refs.contains(&r"C:\Users\A B\run-1.mjs".to_string()));
+    }
+
+    #[test]
+    fn urls_as_each_runtime_prints_them() {
+        // Printed by Node.js 26, Deno 2.9 and Bun 1.4 for the same file.
+        let refs = references(Path::new("/Users/José #1/x[a]^~.mjs"));
+        for printed in [
+            "file:///Users/Jos%C3%A9%20%231/x%5Ba%5D%5E%7E.mjs",
+            "file:///Users/Jos%C3%A9%20%231/x[a]^~.mjs",
+            "/Users/José #1/x[a]^~.mjs",
+        ] {
+            assert!(
+                refs.contains(&printed.to_string()),
+                "{printed} not in {refs:?}"
+            );
+        }
     }
 
     #[test]

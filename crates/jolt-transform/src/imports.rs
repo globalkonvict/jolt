@@ -61,7 +61,8 @@ pub(crate) fn collect<'a>(
 /// Sorts a specifier into the kinds the supervisor treats differently.
 pub(crate) fn classify(spec: &str) -> ImportKind {
     let starts_with_any = |prefixes: &[&str]| prefixes.iter().any(|p| spec.starts_with(p));
-    if starts_with_any(&["node:", "bun:"]) || NODE_BUILTINS.contains(&spec) {
+    // `bun` alone is Bun's own module (`import { sleep } from "bun"`), not an npm package.
+    if starts_with_any(&["node:", "bun:"]) || spec == "bun" || NODE_BUILTINS.contains(&spec) {
         ImportKind::Builtin
     } else if starts_with_any(&["./", "../", "/", "file:"])
         || spec == "."
@@ -102,7 +103,7 @@ struct Collector<'a, 'b> {
 }
 
 impl<'a> Collector<'a, '_> {
-    /// Adds `literal` to the list and, for `./` and `../`, rewrites it in place:
+    /// Adds `literal` to the list and, for `./`, `../`, `.` and `..`, rewrites it in place:
     /// to a filesystem path for `require`, to a `file://` URL for ES imports.
     fn record(&mut self, literal: &mut StringLiteral<'a>, is_require: bool) {
         // A specifier with lone surrogates cannot name a file; leave it alone.
@@ -117,7 +118,8 @@ impl<'a> Collector<'a, '_> {
         let Some(base_dir) = self.base_dir else {
             return;
         };
-        if !(spec.starts_with("./") || spec.starts_with("../")) {
+        let relative = spec.starts_with("./") || spec.starts_with("../");
+        if !(relative || spec == "." || spec == "..") {
             return;
         }
         let rewritten = if is_require {
@@ -195,6 +197,7 @@ mod tests {
         for spec in [
             "node:fs",
             "bun:sqlite",
+            "bun",
             "fs",
             "fs/promises",
             "node:test",

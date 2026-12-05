@@ -121,6 +121,17 @@ fn relative_specifiers_resolve_against_base_dir() {
 }
 
 #[test]
+fn the_folder_itself_resolves_against_base_dir() {
+    let out = with_base(
+        "/work/proj",
+        "const here = require('.');\nimport up from '..';\nup;",
+    )
+    .code;
+    assert!(out.contains("require(\"/work/proj\")"), "{out}");
+    assert!(out.contains("from \"file:///work\""), "{out}");
+}
+
+#[test]
 fn relative_specifiers_resolve_on_windows_drive_paths() {
     let out = with_base(
         r"C:\Users\Ana\proj",
