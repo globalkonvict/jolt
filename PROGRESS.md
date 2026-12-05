@@ -5,8 +5,8 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 ## Current state
 
 - **Run scope:** this run covers milestones M5, M6, M7 and M8, in order (ADR 0026). Earlier runs: M0 and M1 (ADR 0002), M2 to M4 (ADR 0017).
-- **Active milestone:** M7, the website, on branch `milestone/m7` (M6 merged to `main`).
-- **Next action:** run the M7 gate (`pnpm verify --full` on `milestone/m7`, then merge to `main` and `pnpm verify` there), then start M8.
+- **Active milestone:** M8, release readiness and audit, on branch `milestone/m8` (M7 merged to `main`).
+- **Next action:** start M8: re-read BUILD_BRIEF sections 9, 14, 15 (M8) and 16, then write `scripts/measure`. The landing page gains a measured part once its numbers exist, labelled with machine and date.
 
 ## Milestones
 
@@ -19,7 +19,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | M4 — Differentiators               | done        | `6714aee`   |
 | M5 — Design and accessibility pass | done        | `5a3ac9f`   |
 | M6 — Documentation                 | done        | `484666f`   |
-| M7 — Website                       | in progress |             |
+| M7 — Website                       | done        | `a42bec7`   |
 | M8 — Release readiness and audit   | not started |             |
 
 ## M0 checklist (BUILD_BRIEF section 15)
@@ -162,7 +162,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 - [x] Works without JavaScript and meets WCAG 2.2 AA, in `pnpm verify --full` (`full: website e2e (axe, no JS, demo)`, 28 tests): axe on 12 kinds of page in both schemes, content with JavaScript off, and the demo on wide and narrow screens under the real CSP. It found two faults Lighthouse missed, both fixed: Starlight's search button name (WCAG 2.5.3) and code blocks that scrolled but could not be focused (WCAG 2.1.1).
 - [x] Deployment guide written (`docs/how-to/deploy-website.md`) with Cloudflare Pages config (`wrangler.jsonc`, `public/_headers`); nothing deployed
 - [x] Checks extended to the website: links in website content resolve against its pages, and the hard-coded colour check scans `apps/website/src`
-- [ ] Gate: `pnpm verify` PASS after the last M7 commit, merged to `main`
+- [x] Gate: `pnpm verify --full` PASS after the last M7 work commit (`a42bec7`, 34 passed, 1 skipped with its reason), merged to `main`
 
 ## Decisions and assumptions
 
