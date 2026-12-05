@@ -211,3 +211,18 @@ fn a_killed_parent_leaves_no_runner_behind() {
         "grandchild {grandchild} outlived its parent"
     );
 }
+
+#[test]
+fn a_runner_killed_while_it_waits_is_seen_as_exited() {
+    // The warm spare checks this before handing a runner to a run.
+    let user = UserDir::new("killed");
+    let dir = RunDir::create().unwrap();
+    let mut runner = Runner::start(command(node(), &dir), &RunnerOptions::new(&user.0)).unwrap();
+    assert!(!runner.has_exited());
+    runner.stop(StopReason::User);
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while !runner.has_exited() {
+        assert!(Instant::now() < deadline, "the runner never exited");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
