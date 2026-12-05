@@ -290,7 +290,7 @@ No pills, no large rounded cards.
 
 - **Error line:** the error ground across the line, and a wavy error underline from the first character to the end.
 - **Missing package:** an amber wavy underline under the import's specifier, titled with where to install it.
-- **Kept benchmark selection:** the selection plum, until the benchmark sheet closes.
+- **Kept benchmark selection:** the selection plum, until the benchmark sheet closes or the command runs again with nothing selected.
 - **Empty editor:** one muted line saying what to type.
 
 ### Margin change bar (signature)

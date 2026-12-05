@@ -302,7 +302,7 @@ The M5 critique covered every surface in both themes. It was dual-agent: T-019 (
 - **Benchmark selections from the keyboard (F1).**
   - Run > Keep selection for benchmark (Cmd/Ctrl+Shift+B) keeps the current selection, marked in the selection plum.
   - The kept marks follow edits. They join the live selections when the benchmark sheet opens.
-  - They stay marked while the table shows which selection is which, and are cleared when the sheet closes.
+  - They stay marked while the table shows which selection is which, and are cleared when the sheet closes. The command with nothing selected forgets them, so a stray press can be taken back (T-021).
 - **Muted means outdated (F2).** Console output beside its line is ink, like a value. Muted ink is left for rows from older code and for compare cells that agree.
 - **The console opens on its newest entry (F3)** and stays there as entries arrive, unless it was scrolled up.
 - **The editor and results keys are in the reference (F7, F5).** The shortcuts sheet and `docs/reference/shortcuts.md` carry an "Editor and results" table: leaving the editor, moving between results, the inspector tree, closing a tab, the mouse gesture and window zoom. On macOS it also notes Option+Tab and the Keyboard navigation setting.
