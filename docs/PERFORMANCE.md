@@ -36,6 +36,17 @@ node scripts/measure.mjs --write
 ```
 
 <!-- measure:start -->
+Measured on 2026-12-05 from commit `75c0585`: Apple M4, 16 GB, macOS 27.0.1 (arm64), Node.js 26.9.0. Produced by `node scripts/measure.mjs --write`; the same numbers are in `docs/measurements.json`.
+
+| Measure                                     | Result                                                                            |
+| ------------------------------------------- | --------------------------------------------------------------------------------- |
+| Installer                                   | 7.4 MB (`dmg/Jolt_0.1.0_aarch64.dmg`)                                             |
+| JavaScript loaded at start-up, uncompressed | 0.78 MB                                                                           |
+| Transform p95, 200-line reference snippet   | 0.123 ms over 2000 runs                                                           |
+| Cold start to an interactive window         | 352 ms median of 5 launches (731, 352, 356, 345, 341 ms)                          |
+| Start to the first result on screen         | 468 ms median                                                                     |
+| Idle memory, resident                       | 304.2 MB (app 104.0 MB, webview 104.1 MB, Node.js runners 96.1 MB)                |
+| Keystroke to result, live mode              | 350 ms median, 351 ms p95 over 150 edits, including the 300 ms pause after typing |
 <!-- measure:end -->
 
 ## Why it is fast and small
