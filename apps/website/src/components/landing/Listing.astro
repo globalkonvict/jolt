@@ -1,0 +1,45 @@
+---
+// Listing.astro: a recorded snippet set as a listing, each line's result in the margin.
+//
+// Why it exists: the page's margin column is the app's results column. Each row
+// holds one line of code and, on the same 24px line, what the app shows for it
+// (DESIGN.md, The Shared Baseline Rule). The rows come from runs recorded from
+// the real engine, through the app's own code (`src/lib/listing.ts`).
+// Talks to: `src/lib/listing.ts`.
+import { listing } from '../../lib/listing';
+
+interface Props {
+  /** The recorded snippet's name, such as `inspect`. */
+  name: string;
+}
+
+const lines = listing(Astro.props.name);
+---
+
+<figure class="listing">
+  <table>
+    <colgroup><col class="c-n" /><col /><col class="c-result" /></colgroup>
+    <thead class="visually-hidden">
+      <tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">Result</th></tr>
+    </thead>
+    <tbody>
+      {
+        lines.map(({ number, code, results: [result] }) => (
+          <tr class:list={[result?.kind, { comment: code.trimStart().startsWith('//') }]}>
+            <td class="n">{number}</td>
+            <td class="code"><code>{code}</code></td>
+            <td class="result">
+              {result && <span class="text">{result.text}</span>}
+              {result?.count && (
+                <span class="count" title={`${result.count} values from this line`}>
+                  ×{result.count}
+                </span>
+              )}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  {Astro.slots.has('default') && <figcaption><slot /></figcaption>}
+</figure>

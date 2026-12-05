@@ -1,0 +1,56 @@
+---
+// Differences.astro: the lines of a snippet where Node.js, Bun and Deno answered differently.
+//
+// Why it exists: runtime compare is something only Jolt shows (BUILD_BRIEF section 3.3).
+// The table is built from the three runs recorded from the real engine, compared by
+// the app's own rules, so every cell is real output.
+// Talks to: `src/lib/listing.ts`.
+import { listing, recordedRuntime } from '../../lib/listing';
+
+interface Props {
+  /** The recorded snippet's name, such as `compare`. */
+  name: string;
+}
+
+const runtimes = ['node', 'bun', 'deno'].map(recordedRuntime);
+const lines = listing(
+  Astro.props.name,
+  runtimes.map((r) => r.id),
+);
+const differing = lines.filter((line) => line.differs);
+const agreeing = lines.filter((line) => !line.differs && line.results.some(Boolean)).length;
+---
+
+<figure class="differences">
+  <div class="scroll" role="region" aria-label="Table 1" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Line</th>
+          <th scope="col">Code</th>
+          {runtimes.map((r) => <th scope="col">{`${r.name} ${r.version}`}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          differing.map((line) => (
+            <tr>
+              <td class="n">{line.number}</td>
+              <td><code>{line.code}</code></td>
+              {line.results.map((result, i) => (
+                <td data-runtime={runtimes[i].name}>
+                  <code>{result?.text ?? 'nothing'}</code>
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <figcaption>
+    <strong>Table 1.</strong> The lines of <code>{Astro.props.name}.ts</code> where the three runtimes
+    answered differently, as Jolt’s compare view marks them. On the other {agreeing} lines with a
+    result, all three agree.
+  </figcaption>
+</figure>

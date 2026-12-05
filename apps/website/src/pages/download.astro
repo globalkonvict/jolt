@@ -1,0 +1,108 @@
+---
+// download.astro: the download page, one button per platform.
+//
+// Why it exists: BUILD_BRIEF section 12. Every button points at the releases
+// page, the one address in product.json `releasesUrl`. Until CHANGELOG.md has a
+// version section, the page says plainly that installers are coming soon.
+// Talks to: product.json, CHANGELOG.md, `src/lib/release.ts`, Starlight's page layout.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import changelog from '../../../../CHANGELOG.md?raw';
+import product from '../../../../product.json';
+import { latestRelease } from '../lib/release';
+
+const release = latestRelease(changelog);
+const platforms = [
+  { name: 'macOS', detail: 'macOS 13 or later, Apple silicon and Intel', files: '.dmg' },
+  { name: 'Windows', detail: 'Windows 10 (1803 or later) and 11, x64', files: '.msi or .exe' },
+  { name: 'Linux', detail: 'WebKitGTK 4.1, x64', files: '.AppImage, .deb or .rpm' },
+];
+const description = release
+  ? `Download ${product.name} ${release} for macOS, Windows and Linux.`
+  : `${product.name} installers for macOS, Windows and Linux are coming soon. Until then, build it from source.`;
+---
+
+<StarlightPage frontmatter={{ title: 'Download', description }}>
+  {
+    release ? (
+      <p>
+        The latest release is {`${product.name} ${release}`}. Each button opens the releases page, which lists
+        the installer for every platform and its checksum.
+      </p>
+    ) : (
+      <p>
+        <strong>Coming soon.</strong> There is no release yet. Installers for macOS, Windows and Linux
+        will appear on the releases page; until then, <a href="/docs/install/#build-from-source">{`build ${product.name} from source`}</a>.
+      </p>
+    )
+  }
+  <ul class="platforms">
+    {
+      platforms.map((p) => (
+        <li>
+          <a class="platform" href={product.releasesUrl}>
+            <span class="name">
+              {product.name} for {p.name}
+              {!release && <span class="soon">coming soon</span>}
+            </span>
+            <span class="detail">
+              {p.detail}. {p.files}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p>
+    Every installer needs one JavaScript runtime on the computer: Node.js 22.12 or newer, Bun 1.2 or
+    newer, or Deno 2.0 or newer. Without one, {product.name} offers to download Node.js for itself only.
+    The <a href="/docs/install/">install guide</a> has the details.
+  </p>
+</StarlightPage>
+
+<style>
+  .platforms {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .platforms li {
+    margin: 0;
+  }
+
+  .platform {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-rule-strong);
+    border-radius: 3px;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .platform:hover {
+    background: var(--color-panel);
+  }
+
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-weight: 700;
+  }
+
+  .soon {
+    color: var(--color-ink-muted);
+    font-size: var(--sl-text-xs);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .detail {
+    color: var(--color-ink-muted);
+    font-size: var(--sl-text-sm);
+  }
+</style>

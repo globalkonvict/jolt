@@ -25,6 +25,9 @@ export const ALLOWED = new Set([
   'Unlicense',
 ]);
 
+const LIBVIPS_REASON =
+  'LGPL-3.0 libvips, used by the website build (Astro, through sharp) to resize screenshots; it never ships in the app or the website';
+
 /**
  * Packages allowed despite their licence, each with the reason. An exception
  * only holds while the package is a development tool that never ships.
@@ -34,6 +37,20 @@ export const DEV_ONLY_EXCEPTIONS = new Map([
     'argparse',
     'PSF-2.0 is permissive; pulled in by markdownlint-cli2 (a docs lint tool) and never shipped',
   ],
+  // sharp's libvips binary for each platform CI and contributors build on (ADR 0027).
+  ...[
+    'darwin-arm64',
+    'darwin-x64',
+    'linux-arm64',
+    'linux-x64',
+    'linuxmusl-arm64',
+    'linuxmusl-x64',
+  ].map((platform) => [`@img/sharp-libvips-${platform}`, LIBVIPS_REASON]),
+  // On Windows libvips is inside sharp's own platform package.
+  ...['win32-arm64', 'win32-ia32', 'win32-x64'].map((platform) => [
+    `@img/sharp-${platform}`,
+    LIBVIPS_REASON,
+  ]),
 ]);
 
 /**

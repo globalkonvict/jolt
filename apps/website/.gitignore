@@ -1,0 +1,11 @@
+# Build output and Astro's generated types.
+dist/
+.astro/
+# The desktop frontend in browser-preview mode, built by `pnpm run demo`.
+public/demo/
+# Copied from the repository by scripts/sync-docs.mjs before each build (ADR 0027).
+src/content/docs/changelog.md
+src/content/docs/roadmap.md
+src/content/docs/docs/settings.md
+src/content/docs/docs/shortcuts.md
+src/content/docs/contribute/

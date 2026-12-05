@@ -1,0 +1,14 @@
+---
+// MarkdownContent.astro: Starlight's page body, with every code block made focusable.
+//
+// Why it exists: a code block with a long line scrolls sideways, and a keyboard
+// can only scroll what it can focus (WCAG 2.1.1; axe scrollable-region-focusable,
+// caught by `e2e/site.e2e.ts`). Doing it here, at build time, works without
+// JavaScript. Code inside a block is HTML-escaped, so only real tags match.
+// Talks to: Starlight's own MarkdownContent component, rendered unchanged.
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+
+const html = (await Astro.slots.render('default')).replace(/<pre(?=[\s>])/g, '<pre tabindex="0"');
+---
+
+<Default><Fragment set:html={html} /></Default>

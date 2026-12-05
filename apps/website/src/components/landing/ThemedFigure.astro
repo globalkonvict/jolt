@@ -1,0 +1,54 @@
+---
+// ThemedFigure.astro: one screenshot of the real app, in the reader's theme, at the right size.
+//
+// Why it exists: the landing page shows the real product (BUILD_BRIEF section 12).
+// Each screenshot exists in dark and light; the browser picks the one that matches
+// the system theme, at the width the layout needs, as WebP. Width and height are
+// always set, so the page does not move while images load.
+// Talks to: `docs/screenshots` (through the imports in the page) and Astro's image service.
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  /** The dark screenshot. */
+  dark: ImageMetadata;
+  /** The light screenshot, the same size as the dark one. */
+  light: ImageMetadata;
+  /** Text alternative. */
+  alt: string;
+  /** The `sizes` attribute: how wide the image is shown. */
+  sizes: string;
+  /** Widths to offer, in pixels. */
+  widths: number[];
+  /** True for the first figure on the page, which is loaded first. */
+  eager?: boolean;
+}
+
+const { dark, light, alt, sizes, widths, eager = false } = Astro.props;
+
+/** A `srcset` of WebP files for one screenshot. */
+async function srcset(image: ImageMetadata): Promise<string> {
+  const sizesWanted = widths.filter((width) => width <= image.width);
+  const files = await Promise.all(
+    sizesWanted.map((width) => getImage({ src: image, width, format: 'webp' })),
+  );
+  return files.map((file, i) => `${file.src} ${sizesWanted[i]}w`).join(', ');
+}
+
+const [darkSet, lightSet] = await Promise.all([srcset(dark), srcset(light)]);
+const fallback = await getImage({ src: dark, width: Math.min(1280, dark.width), format: 'webp' });
+---
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset={lightSet} sizes={sizes} type="image/webp" />
+  <source srcset={darkSet} sizes={sizes} type="image/webp" />
+  <img
+    src={fallback.src}
+    alt={alt}
+    width={dark.width}
+    height={dark.height}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    decoding={eager ? 'sync' : 'async'}
+  />
+</picture>
