@@ -10,17 +10,17 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 
 ## Milestones
 
-| Milestone                          | Status      | Gate commit |
-| ---------------------------------- | ----------- | ----------- |
-| M0 — Foundations                   | done        | `831cf12`   |
-| M1 — Engine without UI             | done        | `0aeff2a`   |
-| M2 — App shell and live loop       | done        | `1c26a69`   |
-| M3 — Everyday features             | done        | `4cb9ed7`   |
-| M4 — Differentiators               | done        | `6714aee`   |
-| M5 — Design and accessibility pass | done        | `5a3ac9f`   |
-| M6 — Documentation                 | done        | `484666f`   |
-| M7 — Website                       | done        | `a42bec7`   |
-| M8 — Release readiness and audit   | in progress |             |
+| Milestone                          | Status | Gate commit |
+| ---------------------------------- | ------ | ----------- |
+| M0 — Foundations                   | done   | `831cf12`   |
+| M1 — Engine without UI             | done   | `0aeff2a`   |
+| M2 — App shell and live loop       | done   | `1c26a69`   |
+| M3 — Everyday features             | done   | `4cb9ed7`   |
+| M4 — Differentiators               | done   | `6714aee`   |
+| M5 — Design and accessibility pass | done   | `5a3ac9f`   |
+| M6 — Documentation                 | done   | `484666f`   |
+| M7 — Website                       | done   | `a42bec7`   |
+| M8 — Release readiness and audit   | done   | `73f98b0`   |
 
 ## M0 checklist (BUILD_BRIEF section 15)
 

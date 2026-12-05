@@ -6,17 +6,17 @@ The build of Jolt from `BUILD_BRIEF.md`, milestones M0 to M8, ended on 2026-12-0
 
 Each milestone was finished, gated with `pnpm verify` (`--full` from M7), merged to `main` and ticked in `PROGRESS.md` before the next one began. The gate commit is the last work commit on the milestone's branch.
 
-| Milestone                          | Gate commit       | What it delivered                                                                                                                                          |
-| ---------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M0 — Foundations                   | `831cf12`         | Toolchain preflight, workspace, `pnpm verify` with its table, CI, ADRs 0001 to 0012, the naming check, `PRODUCT.md` and `DESIGN.md`, `agy` preflight       |
-| M1 — Engine without UI             | `0aeff2a`         | `jolt-transform`, the harness, runtime detection, the protocol, process supervision, `jolt run`; conformance on Node.js, Bun and Deno                      |
-| M2 — App shell and live loop       | `1c26a69`         | The Tauri app: editor, aligned results, console, inspector, errors, live and manual modes, stop and timeout, browser preview                               |
-| M3 — Everyday features             | `4cb9ed7`         | Tabs and session restore, packages, project mode, environment variables, snippets, settings, themes, formatting, palette, onboarding                       |
-| M4 — Differentiators               | `6714aee`         | Runtime compare, rich viewers, the full console API, Deno permissions, benchmark mode, value history, VS Code themes                                       |
-| M5 — Design and accessibility pass | `5a3ac9f`         | Impeccable critique, audit and polish of every surface in both themes; accessibility checks; final screenshots                                             |
-| M6 — Documentation                 | `484666f`         | Section 11's documents, five newcomer tests passed, docs checks, the `agy` consistency read with every finding resolved                                    |
-| M7 — Website                       | `a42bec7`         | The Astro and Starlight site, Lighthouse 100/100/100/100 on the landing page, WCAG 2.2 AA end-to-end tests, the deployment guide                           |
-| M8 — Release readiness and audit   | see `PROGRESS.md` | Release build, `scripts/measure` and `docs/PERFORMANCE.md`, the release workflow, the disabled updater, two independent reviews, `HANDOFF.md`, this report |
+| Milestone                          | Gate commit | What it delivered                                                                                                                                          |
+| ---------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0 — Foundations                   | `831cf12`   | Toolchain preflight, workspace, `pnpm verify` with its table, CI, ADRs 0001 to 0012, the naming check, `PRODUCT.md` and `DESIGN.md`, `agy` preflight       |
+| M1 — Engine without UI             | `0aeff2a`   | `jolt-transform`, the harness, runtime detection, the protocol, process supervision, `jolt run`; conformance on Node.js, Bun and Deno                      |
+| M2 — App shell and live loop       | `1c26a69`   | The Tauri app: editor, aligned results, console, inspector, errors, live and manual modes, stop and timeout, browser preview                               |
+| M3 — Everyday features             | `4cb9ed7`   | Tabs and session restore, packages, project mode, environment variables, snippets, settings, themes, formatting, palette, onboarding                       |
+| M4 — Differentiators               | `6714aee`   | Runtime compare, rich viewers, the full console API, Deno permissions, benchmark mode, value history, VS Code themes                                       |
+| M5 — Design and accessibility pass | `5a3ac9f`   | Impeccable critique, audit and polish of every surface in both themes; accessibility checks; final screenshots                                             |
+| M6 — Documentation                 | `484666f`   | Section 11's documents, five newcomer tests passed, docs checks, the `agy` consistency read with every finding resolved                                    |
+| M7 — Website                       | `a42bec7`   | The Astro and Starlight site, Lighthouse 100/100/100/100 on the landing page, WCAG 2.2 AA end-to-end tests, the deployment guide                           |
+| M8 — Release readiness and audit   | `73f98b0`   | Release build, `scripts/measure` and `docs/PERFORMANCE.md`, the release workflow, the disabled updater, two independent reviews, `HANDOFF.md`, this report |
 
 ## 2. `pnpm verify --full`, final run
 
