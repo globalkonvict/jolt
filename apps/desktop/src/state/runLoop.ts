@@ -21,7 +21,7 @@ import { apply, begin, emptyTab, failed, reveal, started, type TabRun } from './
 import { comparedRuntimes, compareKey, type Tab } from './session';
 import type { Store } from './store';
 
-/** A pending run stays off screen at most this long, then shows what it has so far. */
+/** A started run stays off screen at most this long after the backend answers, then shows what it has so far. */
 export const REVEAL_AFTER_MS = 150;
 /** Events arriving within this window are applied in one update. */
 const BATCH_MS = 8;
@@ -138,6 +138,11 @@ export function createRunLoop(
     ipc.run(spec, onEvent).then(
       (start) => {
         updateRun(key, (r) => started(r, token, start));
+        // Timed from the start, not the request: a run revealed before the backend
+        // answers would lose its run id, its warnings and its missing packages.
+        if (start.status === 'started') {
+          setTimeout(() => updateRun(key, (r) => reveal(r, token)), REVEAL_AFTER_MS);
+        }
         if (!own) return;
         notice(warning);
         if (start.status === 'started' && start.missingPackages.length > 0) {
@@ -177,10 +182,7 @@ export function createRunLoop(
     // Keyed by the first target, so a job and the tab's own run never cancel each other.
     const first = targets[0].key;
     latest.set(first, token);
-    for (const { key } of targets) {
-      updateRun(key, (r) => begin(r, token));
-      setTimeout(() => updateRun(key, (r) => reveal(r, token)), REVEAL_AFTER_MS);
-    }
+    for (const { key } of targets) updateRun(key, (r) => begin(r, token));
     const sendAll = (env: EnvVars, warning: string | null = null) => {
       for (const { key, runtime } of targets) send(tab, key, token, runtime, env, warning, job);
     };
@@ -217,6 +219,8 @@ export function createRunLoop(
     },
     cancel(tabId) {
       clearTimeout(debounce.get(tabId));
+      // A run still reading its .env file must not start after Stop or closing the tab.
+      latest.delete(tabId);
     },
     updateRun,
   };

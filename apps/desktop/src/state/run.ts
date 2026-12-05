@@ -116,12 +116,17 @@ export function begin(tab: TabRun, token: number): TabRun {
 }
 
 /**
- * Applies the backend's answer to a run request.
+ * Applies the backend's answer to a run request. The run may already be on
+ * screen: a fast run's `finished` can arrive before the answer does.
  * @param tab the tab's runs
  * @param token the request's token
  * @param start what the backend said
  */
 export function started(tab: TabRun, token: number, start: RunStart): TabRun {
+  if (start.status === 'started' && tab.shown?.token === token) {
+    const shown = { ...tab.shown, runId: start.runId };
+    return { ...tab, shown, warnings: start.warnings, missing: start.missingPackages };
+  }
   if (tab.pending?.token !== token) return tab;
   if (start.status === 'syntaxError') {
     return { ...tab, pending: null, problems: start.problems, warnings: [], stale: true };

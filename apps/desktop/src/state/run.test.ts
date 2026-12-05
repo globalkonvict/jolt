@@ -61,6 +61,17 @@ describe('a run', () => {
     expect(tab.shown?.values.size).toBe(0);
   });
 
+  it('takes the start reply even when the run finished and swapped in first', () => {
+    let tab = begin(emptyTab(), 1);
+    tab = apply(tab, 1, [value(10, 1, num(1)), finished(10)]);
+    expect(tab.shown?.runId).toBeNull();
+    tab = started(tab, 1, { ...ok(10), missingPackages: ['left-pad'] });
+    // The run id is what lets the inspector expand this run's values.
+    expect(tab.shown?.runId).toBe(10);
+    expect(tab.missing).toEqual(['left-pad']);
+    expect(started(tab, 2, ok(11))).toBe(tab);
+  });
+
   it('reveals a slow run after the timer, keeping later events', () => {
     let tab = startedTab();
     tab = apply(tab, 1, [{ type: 'runStarted', runId: 10 }, value(10, 1, num(1))]);
