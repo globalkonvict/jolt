@@ -32,10 +32,6 @@ const INSTALLERS = {
 };
 
 /**
- * Runs the transform budget example and checks its p95.
- * @returns {boolean} whether the budget is met
- */
-/**
  * Measures the transform of the 200-line reference snippet with the release build.
  * @returns {{ p95Ms: number, runs: number } | { error: string }}
  */

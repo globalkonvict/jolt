@@ -24,12 +24,12 @@ Settings are kept in `settings.json` in the app data folder (the settings page s
 
 ## Running code
 
-| Key              | Value                       | Default  | What it does                                                                                                    |
-| ---------------- | --------------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
-| `run.mode`       | `"live"`, `"manual"`        | `"live"` | When code runs. Live runs shortly after you stop typing. Manual waits for Run.                                  |
-| `run.debounceMs` | whole number, 0 to 5000     | `300`    | Pause before a live run. Milliseconds after the last keystroke.                                                 |
-| `run.timeoutMs`  | whole number, 500 to 600000 | `5000`   | Time limit per run. Milliseconds. A run still going after this is stopped.                                      |
-| `run.loopCap`    | whole number, 1 to 10000    | `100`    | Values shown per line. How many values one line may show in a run, such as inside a loop. The rest are counted. |
+| Key              | Value                       | Default  | What it does                                                                                                                           |
+| ---------------- | --------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `run.mode`       | `"live"`, `"manual"`        | `"live"` | When code runs. Live runs shortly after you stop typing. Manual waits for Run.                                                         |
+| `run.debounceMs` | whole number, 0 to 5000     | `300`    | Pause before a live run. Milliseconds after the last keystroke.                                                                        |
+| `run.timeoutMs`  | whole number, 500 to 600000 | `5000`   | Time limit per run. Milliseconds. Code that has not finished by then is stopped. Timers it leaves running carry on until the next run. |
+| `run.loopCap`    | whole number, 1 to 10000    | `100`    | Values shown per line. How many values one line may show in a run, such as inside a loop. The rest are counted.                        |
 
 ## Formatting
 

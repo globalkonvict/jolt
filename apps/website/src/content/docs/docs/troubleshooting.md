@@ -32,7 +32,7 @@ description: Solutions for common problems with runtimes, packages, imports, tim
 
 ## `Stopped: still running after <limitMs> ms.` or output flood
 
-**Cause:** A loop never ended, an unsettled promise or open timer kept the runner alive past `run.timeoutMs` (5,000 ms by default), or your code wrote output faster than 4 MiB per second (`Stopped: the code wrote output faster than Jolt can show it. Print less, or print less often.`).
+**Cause:** Your code had not finished after `run.timeoutMs` (5,000 ms by default), because a loop never ended or a top-level `await` waited on a promise that never settled. Or your code wrote output faster than 4 MiB per second (`Stopped: the code wrote output faster than Jolt can show it. Print less, or print less often.`).
 
 **Fix:** Fix the loop or settle the promise, or press Stop with Cmd+. (Ctrl+. on Windows and Linux). If your code legitimately needs more time, increase **Time limit per run** in [Settings](/docs/settings/) up to 600,000 ms. If output was flooded, reduce `console.*` calls, especially inside loops or benchmark selections.
 

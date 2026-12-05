@@ -587,7 +587,7 @@ export const strings = {
       },
       'run.timeoutMs': {
         label: 'Time limit per run',
-        help: 'Milliseconds. A run still going after this is stopped.',
+        help: 'Milliseconds. Code that has not finished by then is stopped. Timers it leaves running carry on until the next run.',
       },
       'run.loopCap': {
         label: 'Values shown per line',
