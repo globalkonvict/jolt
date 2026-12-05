@@ -10,6 +10,8 @@
   },
   "scripts": {
     "prepare": "node scripts/install-hooks.mjs",
+    "dev": "pnpm --filter desktop dev",
+    "dev:web": "pnpm --filter desktop dev:web",
     "verify": "node scripts/verify.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test scripts/test/",

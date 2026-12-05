@@ -1,6 +1,6 @@
 # AGENTS.md — rules for AI coding agents
 
-This is the single rules file for every AI agent working in this repository (Claude Code, `agy`, or any other). `CLAUDE.md` imports it and `GEMINI.md` points to it. Human contributors will find the same rules in `CONTRIBUTING.md` once it is written.
+This is the single rules file for every AI agent working in this repository (Claude Code, `agy`, or any other). `CLAUDE.md` imports it and `GEMINI.md` points to it. Human contributors start at `CONTRIBUTING.md`, which points back here for the code rules.
 
 ## What this repository is
 
