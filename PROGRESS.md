@@ -17,7 +17,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | M2 — App shell and live loop       | done        | `1c26a69`   |
 | M3 — Everyday features             | done        | `4cb9ed7`   |
 | M4 — Differentiators               | done        | `6714aee`   |
-| M5 — Design and accessibility pass | done        | `104a1ea`   |
+| M5 — Design and accessibility pass | done        | `5a3ac9f`   |
 | M6 — Documentation                 | not started |             |
 | M7 — Website                       | not started |             |
 | M8 — Release readiness and audit   | not started |             |
@@ -134,7 +134,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 - [x] Final screenshots captured in `docs/screenshots/` (both themes, three window sizes): 26 pictures, recaptured by `pnpm screenshots`
 - [x] Ponytail review of the M5 diff, findings acted on
   - 9 findings (T-021), all fixed; five with tests that fail without the fix.
-- [x] Gate: `pnpm verify` PASS after the last M5 commit, merged to `main` (last M5 work commit `104a1ea`)
+- [x] Gate: `pnpm verify` PASS after the last M5 commit, merged to `main` (last M5 work commit `5a3ac9f`)
 
 ## Decisions and assumptions
 
