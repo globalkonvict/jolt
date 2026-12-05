@@ -32,7 +32,12 @@ impl RuntimeAdapter for Bun {
         &["--version"]
     }
     fn parse_version(&self, output: &str) -> Option<Version> {
-        Version::find_in(output)
+        // Bun prints only the version (`1.2.4`, or `1.2.4-canary.1+abc`): one word
+        // that starts with a digit, so another program's version line is refused.
+        let line = output.lines().next()?.trim();
+        let one_word = !line.contains(char::is_whitespace);
+        (one_word && line.starts_with(|c: char| c.is_ascii_digit()))
+            .then(|| Version::find_in(line))?
     }
 
     fn known_locations(&self, env: &LocationEnv) -> Vec<KnownLocation> {
@@ -111,6 +116,15 @@ mod tests {
             ("bun", "Bun", "bun")
         );
         assert_eq!(Bun.parse_version("1.2.4\n"), Some(Version::new(1, 2, 4)));
+        assert_eq!(
+            Bun.parse_version("1.3.0-canary.12+abc\n"),
+            Some(Version::new(1, 3, 0))
+        );
+        assert_eq!(
+            Bun.parse_version("2025.12.1 macos-arm64 (2025-12-01)\n"),
+            None
+        );
+        assert_eq!(Bun.parse_version("v22.12.0\n"), None);
         assert_eq!(Bun.minimum_version(), Version::new(1, 2, 0));
         assert!(!Bun.capabilities().permissions);
         let cmd = Bun.run_command(Path::new("/x/bun"), Path::new("/h.js"), &Grant::all());
