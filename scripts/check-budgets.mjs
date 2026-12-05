@@ -7,6 +7,7 @@
 // Talks to: cargo (the transform budget example in crates/jolt-transform), the
 // desktop frontend build (apps/desktop/dist) and the host installer
 // (target/release/bundle, made by the "full: host release build" row).
+// `scripts/measure.mjs` reuses the measure* functions, so both report the same numbers.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -34,19 +35,17 @@ const INSTALLERS = {
  * Runs the transform budget example and checks its p95.
  * @returns {boolean} whether the budget is met
  */
-function transformBudget() {
+/**
+ * Measures the transform of the 200-line reference snippet with the release build.
+ * @returns {{ p95Ms: number, runs: number } | { error: string }}
+ */
+export function measureTransform() {
   const run = spawnSync(
     'cargo',
     ['run', '--release', '--quiet', '--locked', '-p', 'jolt-transform', '--example', 'budget'],
-    {
-      encoding: 'utf8',
-      maxBuffer: 16 * 1024 * 1024,
-    },
+    { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
   );
-  if (run.error) {
-    console.log(`transform: could not run cargo: ${run.error.message}`);
-    return false;
-  }
+  if (run.error) return { error: `could not run cargo: ${run.error.message}` };
   process.stdout.write(run.stderr);
   const line = run.stdout.trim().split('\n').at(-1) ?? '';
   /** @type {{ runs?: number, p95_ms?: number }} */
@@ -54,13 +53,23 @@ function transformBudget() {
   try {
     result = JSON.parse(line);
   } catch {
-    console.log(`transform: the budget example printed no JSON result: ${line}`);
+    return { error: `the budget example printed no JSON result: ${line}` };
+  }
+  if (run.status !== 0 || typeof result.p95_ms !== 'number' || typeof result.runs !== 'number') {
+    return { error: `the budget example failed: ${line}` };
+  }
+  return { p95Ms: result.p95_ms, runs: result.runs };
+}
+
+function transformBudget() {
+  const result = measureTransform();
+  if ('error' in result) {
+    console.log(`transform: ${result.error}`);
     return false;
   }
-  const ok =
-    run.status === 0 && typeof result.p95_ms === 'number' && result.p95_ms <= TRANSFORM_P95_MS;
+  const ok = result.p95Ms <= TRANSFORM_P95_MS;
   console.log(
-    `transform: p95 ${result.p95_ms} ms over ${result.runs} runs, budget ${TRANSFORM_P95_MS} ms: ${ok ? 'met' : 'EXCEEDED'}`,
+    `transform: p95 ${result.p95Ms} ms over ${result.runs} runs, budget ${TRANSFORM_P95_MS} ms: ${ok ? 'met' : 'EXCEEDED'}`,
   );
   return ok;
 }
@@ -82,52 +91,71 @@ export function initialFiles(manifest) {
   return [...seen].map((key) => manifest[key].file).filter((file) => file.endsWith('.js'));
 }
 
-/** @returns {boolean} whether the initial-load JavaScript fits */
-function frontendBudget() {
+/**
+ * Builds the frontend and measures the JavaScript it loads at start-up, uncompressed.
+ * @returns {{ bytes: number } | { error: string }}
+ */
+export function measureFrontend() {
   const app = join(root, 'apps/desktop');
   const build = spawnSync('pnpm', ['run', 'build'], {
     cwd: app,
     encoding: 'utf8',
     shell: process.platform === 'win32',
   });
-  if (build.status !== 0) {
-    console.log(`frontend: the build failed:\n${build.stdout}${build.stderr}`);
-    return false;
-  }
+  if (build.status !== 0) return { error: `the build failed:\n${build.stdout}${build.stderr}` };
   const manifest = JSON.parse(readFileSync(join(app, 'dist/.vite/manifest.json'), 'utf8'));
   const bytes = initialFiles(manifest).reduce(
     (sum, file) => sum + statSync(join(app, 'dist', file)).size,
     0,
   );
-  const ok = bytes <= FRONTEND_JS_BYTES;
+  return { bytes };
+}
+
+/** @returns {boolean} whether the initial-load JavaScript fits */
+function frontendBudget() {
+  const result = measureFrontend();
+  if ('error' in result) {
+    console.log(`frontend: ${result.error}`);
+    return false;
+  }
+  const ok = result.bytes <= FRONTEND_JS_BYTES;
   console.log(
-    `frontend JavaScript: ${(bytes / MB).toFixed(2)} MB at start-up, budget ${FRONTEND_JS_BYTES / MB} MB: ${ok ? 'met' : 'EXCEEDED'}`,
+    `frontend JavaScript: ${(result.bytes / MB).toFixed(2)} MB at start-up, budget ${FRONTEND_JS_BYTES / MB} MB: ${ok ? 'met' : 'EXCEEDED'}`,
   );
   return ok;
 }
 
-/** @returns {boolean} whether every host installer fits the hard limit */
-function installerBudget() {
-  const bundle = join(root, 'target/release/bundle');
-  const found = Object.entries(INSTALLERS).flatMap(([folder, ext]) => {
-    const dir = join(bundle, folder);
+/** Where the release build puts the host installers. */
+export const BUNDLE = join(root, 'target/release/bundle');
+
+/**
+ * The host installers the release build made, with their sizes.
+ * @returns {{ name: string, bytes: number }[]} names relative to the bundle folder
+ */
+export function measureInstallers() {
+  return Object.entries(INSTALLERS).flatMap(([folder, ext]) => {
+    const dir = join(BUNDLE, folder);
     return existsSync(dir)
       ? readdirSync(dir)
           .filter((f) => f.endsWith(ext))
-          .map((f) => join(dir, f))
+          .map((f) => ({ name: `${folder}/${f}`, bytes: statSync(join(dir, f)).size }))
       : [];
   });
+}
+
+/** @returns {boolean} whether every host installer fits the hard limit */
+function installerBudget() {
+  const found = measureInstallers();
   if (found.length === 0) {
-    console.log(`installer: none in ${bundle}. Run \`pnpm --filter desktop build:release\` first.`);
+    console.log(`installer: none in ${BUNDLE}. Run \`pnpm --filter desktop build:release\` first.`);
     return false;
   }
-  return found.every((path) => {
-    const size = statSync(path).size;
-    const ok = size <= INSTALLER_LIMIT_BYTES;
+  return found.every(({ name, bytes }) => {
+    const ok = bytes <= INSTALLER_LIMIT_BYTES;
     const target =
-      size <= INSTALLER_TARGET_BYTES ? 'within the 15 MB target' : 'over the 15 MB target';
+      bytes <= INSTALLER_TARGET_BYTES ? 'within the 15 MB target' : 'over the 15 MB target';
     console.log(
-      `installer: ${path.slice(bundle.length + 1)} ${(size / MB).toFixed(1)} MB, ${target}, limit 25 MB: ${ok ? 'met' : 'EXCEEDED'}`,
+      `installer: ${name} ${(bytes / MB).toFixed(1)} MB, ${target}, limit 25 MB: ${ok ? 'met' : 'EXCEEDED'}`,
     );
     return ok;
   });

@@ -30,3 +30,5 @@ Each significant decision has one file here in [MADR](https://adr.github.io/madr
 | [0024](0024-m4-compare-viewers-permissions.md) | Runtime compare, output viewers, fetch responses and Deno permissions              | accepted |
 | [0025](0025-m4-should-items.md)                | The SHOULD items of M4: two built, two moved to the roadmap, VS Code themes read   | accepted |
 | [0026](0026-run-scope-m5-through-m8.md)        | Read the goal "milestone M5-8" as M5, M6, M7 then M8                               | accepted |
+| [0027](0027-website-stack.md)                  | Website stack, and how the website shares the app instead of copying it            | accepted |
+| [0028](0028-measuring-the-release-build.md)    | Measure start-up, memory and typing latency inside the release app                 | accepted |

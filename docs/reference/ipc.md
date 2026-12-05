@@ -55,6 +55,15 @@ These are in [`tools.rs`](../../apps/desktop/src-tauri/src/tools.rs). Only one p
 | `project_runtime` | `folder`                                              | `[ProjectRuntime, Installed \| null] \| null` | What the project asks for (`.nvmrc`, `.node-version`, `.tool-versions`, `package.json` `volta` or `engines`) and the newest detected runtime that satisfies it. Null when it asks for nothing. |
 | `open_link`       | `url`                                                 | nothing                                       | Opens a runtime's install page in the default browser. Only the three pages in `tools::INSTALL_PAGES` are accepted.                                                                            |
 
+### Measurement mode
+
+Only for `scripts/measure.mjs`, which starts the release app with `JOLT_MEASURE=<folder>` (ADR 0028). The app then keeps its data in that folder instead of the user's. The frontend calls these from `src/measure.ts` directly, not through the `Ipc` interface, because the browser preview never measures.
+
+| Command          | Arguments                       | Returns              | What it does                                                                                                 |
+| ---------------- | ------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `measuring`      | none                            | `boolean`            | Whether `JOLT_MEASURE` is set. The frontend asks once at start and loads `measure.ts` only if it is.         |
+| `measure_report` | `line: string`, `done: boolean` | nothing, or an error | Prints `JOLT_MEASURE <line>` to stdout, and exits the app when `done`. Refused when measurement mode is off. |
+
 Every command except `cancel_install` runs off the main thread (`#[tauri::command(async)]`), so a slow runtime scan never freezes the window. `cancel_install` only sets a flag, so it runs at once.
 
 ### `RunSpec`

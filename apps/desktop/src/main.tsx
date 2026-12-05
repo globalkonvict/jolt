@@ -60,6 +60,11 @@ async function start() {
     </StrictMode>,
   );
   await controller.init();
+  // `JOLT_MEASURE` (ADR 0028): timings for scripts/measure. The module loads only then.
+  if (ipc.kind === 'desktop') {
+    const { invoke } = await import('@tauri-apps/api/core');
+    if (await invoke<boolean>('measuring')) void (await import('./measure')).measure();
+  }
 }
 
 void start();
