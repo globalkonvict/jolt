@@ -4,9 +4,9 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 
 ## Current state
 
-- **Run scope:** this run covers milestones M2, M3 and M4, in order (ADR 0017). Earlier run: M0 and M1 (ADR 0002). M5 and later are not started.
-- **Active milestone:** none. M2, M3 and M4 are done and merged into `main`, which completes this run's scope (ADR 0017).
-- **Next action:** M5, the design and accessibility pass, in a later run. Its first inputs are the "Left for M5" items in the surface brief's after-critique sections (`apps/desktop/.impeccable/surfaces/src-app-tsx.md`) and `docs/ROADMAP.md`.
+- **Run scope:** this run covers milestones M5, M6, M7 and M8, in order (ADR 0026). Earlier runs: M0 and M1 (ADR 0002), M2 to M4 (ADR 0017).
+- **Active milestone:** M5, the design and accessibility pass, on branch `milestone/m5`.
+- **Next action:** the dual-agent Impeccable critique of every surface (T-019, T-020) and the audit; then fix, polish and capture the final screenshots.
 
 ## Milestones
 
@@ -17,7 +17,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | M2 — App shell and live loop       | done        | `1c26a69`   |
 | M3 — Everyday features             | done        | `4cb9ed7`   |
 | M4 — Differentiators               | done        | `6714aee`   |
-| M5 — Design and accessibility pass | not started |             |
+| M5 — Design and accessibility pass | in progress |             |
 | M6 — Documentation                 | not started |             |
 | M7 — Website                       | not started |             |
 | M8 — Release readiness and audit   | not started |             |
@@ -119,6 +119,18 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
   - screenshots in both schemes at 1440×900, 1200×760 and 800×600.
 - [x] Ponytail review of the M4 diff (T-018): 9 findings, all fixed with tests that fail without the fix
 - [x] Gate: `pnpm verify` PASS after the last M4 commit, merged to `main` (last M4 work commit `6714aee`)
+
+## M5 checklist (BUILD_BRIEF section 15)
+
+- [ ] Run scope recorded (ADR 0026)
+- [ ] Full Impeccable critique across every surface in both themes (dual-agent, T-019 and T-020)
+- [ ] Impeccable audit across every surface
+- [ ] Findings fixed, including the items the M3 and M4 briefs left for M5
+- [ ] Polish, and `DESIGN.md` plus the surface brief updated from the build
+- [ ] Accessibility checks green (axe in every e2e flow, contrast test, keyboard walk-through)
+- [ ] Final screenshots captured in `docs/screenshots/` (both themes, three window sizes)
+- [ ] Ponytail review of the M5 diff, findings acted on
+- [ ] Gate: `pnpm verify` PASS after the last M5 commit, merged to `main`
 
 ## Decisions and assumptions
 

@@ -21,6 +21,7 @@ What the owner needs to know: assumptions made without asking, and steps only a 
 | 13  | The goal "milestone M2-4" means M2, M3 then M4.                                                                                                                                                                                  | ADR 0017                                       |
 | 14  | Browser-preview recordings were made on this machine with Node 26.9, Bun 1.4 and Deno 2.9; home and temporary folders are replaced by `~` and `/tmp` before they are committed.                                                  | `crates/jolt-core/examples/record_fixtures.rs` |
 | 15  | The desktop smoke test is SKIPPED on macOS and first runs in CI on Linux and Windows.                                                                                                                                            | ADR 0019                                       |
+| 16  | The goal "milestone M5-8" means M5, M6, M7 then M8.                                                                                                                                                                              | ADR 0026                                       |
 
 ## Human-only steps (in order)
 
