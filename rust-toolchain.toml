@@ -1,5 +1,5 @@
 # Pinned so clippy and rustfmt behave the same locally and in CI.
-# Bump deliberately (see docs/how-to/updating-dependencies.md once written).
+# Bump deliberately (see docs/how-to/update-dependencies.md).
 [toolchain]
 channel = "1.100.1"
 components = ["rustfmt", "clippy", "llvm-tools-preview"]
