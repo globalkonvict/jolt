@@ -6,7 +6,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 
 - **Run scope:** this run covers milestones M5, M6, M7 and M8, in order (ADR 0026). Earlier runs: M0 and M1 (ADR 0002), M2 to M4 (ADR 0017).
 - **Active milestone:** M7, the website, on branch `milestone/m7` (M6 merged to `main`).
-- **Next action:** start M7: re-read BUILD_BRIEF section 12 and the M7 entry in section 15, then the Impeccable shape brief for the website.
+- **Next action:** run the M7 gate (`pnpm verify --full` on `milestone/m7`, then merge to `main` and `pnpm verify` there), then start M8.
 
 ## Milestones
 
@@ -19,7 +19,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | M4 — Differentiators               | done        | `6714aee`   |
 | M5 — Design and accessibility pass | done        | `5a3ac9f`   |
 | M6 — Documentation                 | done        | `484666f`   |
-| M7 — Website                       | not started |             |
+| M7 — Website                       | in progress |             |
 | M8 — Release readiness and audit   | not started |             |
 
 ## M0 checklist (BUILD_BRIEF section 15)
@@ -150,6 +150,19 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 - [x] `agy` whole-repo consistency read (T-030) done and its findings resolved
   - Read-only (`--mode plan`), strongest model at high effort; 28 findings, all checked: 27 true and fixed, 1 partly (`docs/ai/CONSISTENCY_READ.md`).
 - [x] Gate: `pnpm verify` PASS after the last M6 commit, merged to `main` (last M6 work commit `484666f`)
+
+## M7 checklist (BUILD_BRIEF section 15)
+
+- [x] Section 12 complete: Astro 7 and Starlight 0.43 in `apps/website` (ADR 0027)
+  - pages: landing, features, download (one card per platform, linking to `releasesUrl`, "coming soon" until `CHANGELOG.md` has a version), the user guide, contributor docs and changelog and roadmap synced from the repository at build time, and an honest compare page (sources read 2026-12-05);
+  - the landing page shares the app's tokens and fonts, shows real screenshots and results recorded from the real engine through the app's own code, and opens the real frontend in browser-preview mode in place of Figure 1. No testimonials, counts, logos or benchmark numbers; measured figures wait for `scripts/measure` (M8);
+  - SEO: titles, descriptions, canonical URLs, Open Graph images, sitemap, `robots.txt`, `llms.txt`.
+- [x] Landing page designed with Impeccable: direction contract, first-viewport checks at 390 and 1440, detector clean (8 type-size advisories, judged right for the page), finish review T-033 (fix with 8 material fixes, all applied, then ship), and `DESIGN.md` updated (T-034)
+- [x] Lighthouse thresholds met, in `pnpm verify --full` (`full: lighthouse`): landing 100/100/100/100 and the docs page 99/100/100/100 (plus Agentic Browsing 100 on both), with layout shift exactly 0, now enforced. `font-display: optional` with preloaded faces removed a 0.035 shift from the title's font swap.
+- [x] Works without JavaScript and meets WCAG 2.2 AA, in `pnpm verify --full` (`full: website e2e (axe, no JS, demo)`, 28 tests): axe on 12 kinds of page in both schemes, content with JavaScript off, and the demo on wide and narrow screens under the real CSP. It found two faults Lighthouse missed, both fixed: Starlight's search button name (WCAG 2.5.3) and code blocks that scrolled but could not be focused (WCAG 2.1.1).
+- [x] Deployment guide written (`docs/how-to/deploy-website.md`) with Cloudflare Pages config (`wrangler.jsonc`, `public/_headers`); nothing deployed
+- [x] Checks extended to the website: links in website content resolve against its pages, and the hard-coded colour check scans `apps/website/src`
+- [ ] Gate: `pnpm verify` PASS after the last M7 commit, merged to `main`
 
 ## Decisions and assumptions
 
