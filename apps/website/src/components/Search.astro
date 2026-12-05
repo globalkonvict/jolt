@@ -1,0 +1,22 @@
+---
+// Search.astro: Starlight's search button and dialog, with the shortcut hint in the button's name.
+//
+// Why it exists: the button is named "Search", but once Starlight's script shows
+// the "⌘K" or "Ctrl K" hint, the visible text is "Search ⌘K", which the name
+// does not contain (WCAG 2.5.3 Label in Name; axe label-content-name-mismatch,
+// caught by `e2e/site.e2e.ts`). Adding the hint to the name fixes that and keeps
+// the hint. Hiding the hint instead would lose it; naming the button from its
+// text would leave the icon-only mobile button nameless. Starlight's script runs
+// first (module scripts run in order), so the hint already shows the platform key.
+// Without JavaScript the hint stays hidden and "Search" is right as it is.
+// Talks to: Starlight's own Search component, rendered unchanged.
+import Default from '@astrojs/starlight/components/Search.astro';
+---
+
+<Default />
+
+<script>
+  const button = document.querySelector('button[data-open-modal]');
+  const hint = button?.querySelector('kbd')?.textContent;
+  if (button && hint) button.setAttribute('aria-label', `${button.getAttribute('aria-label')} ${hint}`);
+</script>

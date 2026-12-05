@@ -1,0 +1,276 @@
+---
+// index.astro: the landing page, set as the first pages of Jolt's own technical report.
+//
+// Why it exists: BUILD_BRIEF section 12. The first screen shows the product
+// working; every claim after it sits in the margin beside the listing or figure
+// that proves it. Screenshots and results are real (ADR 0027). The direction is
+// recorded in `apps/website/.impeccable/surfaces/src-pages-index-astro.md`.
+// Talks to: product.json, the app's tokens, screenshots and recordings, the
+// demo at /demo/.
+import { Font } from 'astro:assets';
+import heroDark from '../../../../docs/screenshots/hero-dark@2x.png';
+import heroLight from '../../../../docs/screenshots/hero-light@2x.png';
+import inspectorDark from '../../../../docs/screenshots/inspector-dark-medium.png';
+import inspectorLight from '../../../../docs/screenshots/inspector-light-medium.png';
+import consoleDark from '../../../../docs/screenshots/console-dark-medium.png';
+import consoleLight from '../../../../docs/screenshots/console-light-medium.png';
+import product from '../../../../product.json';
+import icon from '../../../desktop/assets/app-icon.svg?raw';
+import Differences from '../components/landing/Differences.astro';
+import Listing from '../components/landing/Listing.astro';
+import ThemedFigure from '../components/landing/ThemedFigure.astro';
+import SocialImage from '../components/SocialImage.astro';
+import { recordedRuntime } from '../lib/listing';
+import { tokensCss } from '../lib/tokens';
+import '../styles/landing.css';
+
+const title = `${product.name}: JavaScript and TypeScript, run as you type`;
+const description = `${product.description} Each line's result appears beside it, from the Node.js, Bun or Deno already on your computer.`;
+const canonical = new URL('/', Astro.site).href;
+const [node, bun, deno] = ['node', 'bun', 'deno'].map(recordedRuntime);
+const recorded = `${node.name} ${node.version}, ${bun.name} ${bun.version} and ${deno.name} ${deno.version}`;
+const nav = [
+  { href: '/docs/', label: 'Docs' },
+  { href: '/download/', label: 'Download' },
+  { href: product.repositoryUrl, label: 'Source' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={product.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <SocialImage />
+    <Font
+      cssVariable="--font-ui"
+      preload={[
+        { weight: 400, style: 'normal' },
+        { weight: 700, style: 'normal' },
+      ]}
+    />
+    <Font cssVariable="--font-code" preload={[{ weight: 400, style: 'normal' }]} />
+    <style is:inline set:html={tokensCss('system')}></style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="head">
+      <div class="head-inner">
+        <a class="brand" href="/" aria-label={`${product.name}, home`}>
+          <span class="mark" set:html={icon} aria-hidden="true" />
+          {product.name}
+        </a>
+        <nav aria-label="Site">
+          <ul>{nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="page">
+      <section class="cover" aria-labelledby="title">
+        <h1 id="title">Type a line. Its result appears beside it.</h1>
+        <p class="lede">
+          {product.name} is a desktop scratchpad for JavaScript and TypeScript. Code runs as you
+          type, in the Node.js, Bun or Deno already on your computer. No project, no build step, no
+          account.
+        </p>
+        <div class="actions">
+          <a class="action primary" href="/demo/" data-demo>Try it in this page</a>
+          <a class="action" href="/docs/">Read the docs</a>
+        </div>
+        <dl class="notes">
+          <div class="note n1"><dt>Runs in</dt><dd>Node.js 22.12+, Bun 1.2+ or Deno 2.0+, the one you already have</dd></div>
+          <div class="note n2"><dt>Runs on</dt><dd>macOS 13+, Windows 10 and 11, Linux with WebKitGTK 4.1</dd></div>
+          <div class="note n3"><dt>Status</dt><dd>No release yet. Installers are <a href="/download/">coming soon</a>; MIT licence</dd></div>
+        </dl>
+      </section>
+
+      <figure class="figure wide" id="figure-1">
+        <div class="frame" id="demo-frame">
+          <ThemedFigure
+            dark={heroDark}
+            light={heroLight}
+            alt="The Jolt window. On the left, a short TypeScript file; on the right, beside each line, its value: HELLO, WORLD, 5, a Map of two entries, 30 three times from a loop, a console message and done."
+            sizes="(min-width: 80rem) 76rem, calc(100vw - 2rem)"
+            widths={[640, 960, 1280, 1600, 1920, 2560]}
+            eager
+          />
+        </div>
+        <div class="narrow-figure"><Listing name="welcome" /></div>
+        <figcaption>
+          <span data-still><strong>Figure 1.</strong> The workspace, replaying a run recorded on {`${node.name} ${node.version}`}: each line with its result, and a loop’s last value with its count.</span>
+          <span data-live hidden><strong>Figure 1, running.</strong> The real {product.name} window in this page.
+          It replays runs recorded on {recorded}; code you type yourself needs the app.{' '}
+          <a href="/demo/">Open it full size</a>.</span>
+        </figcaption>
+      </figure>
+
+      <section class="part" aria-labelledby="results">
+        <div class="text">
+          <h2 id="results">Each result sits on its line</h2>
+          <p>
+            After a short pause, {product.name} rewrites your code so that each line reports its value, and runs it in
+            a fresh process of your runtime. The result lands beside the line that made it, the way the
+            results of Listing 1 sit in this page’s margin. Click one to open it in the inspector.
+          </p>
+        </div>
+        <p class="aside">End a line with <code>//?</code> to see its value inside a loop or a function; the count says how many times it ran.</p>
+        <Listing name="inspect">
+          <strong>Listing 1.</strong> <code>inspect.ts</code> with what {product.name} shows beside each line on {`${node.name} ${node.version}`}. Recorded from the real engine; long values are cut at the margin, as in the app.
+        </Listing>
+      </section>
+
+      <section class="part" aria-labelledby="runtimes">
+        <div class="text">
+          <h2 id="runtimes">Your runtime, or all three</h2>
+          <p>
+            Each tab runs in the Node.js, Bun or Deno you pick, found wherever nvm, fnm, Volta, Homebrew or
+            Scoop put it. Compare runs one tab on up to three runtimes at once and marks the lines where
+            they disagree: Table 1 lists them for one snippet.
+          </p>
+        </div>
+        <p class="aside">{product.name} ships no runtime. With none installed, it offers to download Node.js for itself only, checked against its published SHA-256.</p>
+        <Differences name="compare" />
+      </section>
+
+      <section class="part" aria-labelledby="errors">
+        <div class="text">
+          <h2 id="errors">Errors where they happen</h2>
+          <p>
+            An uncaught error appears on the line that threw it, with the stack mapped back to your code.
+            A syntax error stops the run and dims the last results until the code parses again.
+            Listing 2 shows an error thrown inside a function.
+          </p>
+        </div>
+        <p class="aside">A loop that never ends is stopped after five seconds, and everything it started is stopped with it.</p>
+        <Listing name="errors">
+          <strong>Listing 2.</strong> <code>errors.ts</code> on {`${node.name} ${node.version}`}. The call on line 10
+          fails inside <code>domain</code>, so the error is shown on line 7.
+        </Listing>
+      </section>
+
+      <section class="part" aria-labelledby="inspect">
+        <div class="text">
+          <h2 id="inspect">Look inside a value</h2>
+          <p>
+            The inspector opens any result as a tree, a table, a JSON view or an HTTP response (Figure 2). The
+            console lists every message with the line it came from, including tables and groups (Figure 3).
+          </p>
+        </div>
+        <div class="pair wide">
+          <figure class="figure">
+            <ThemedFigure
+              dark={inspectorDark}
+              light={inspectorLight}
+              alt="The inspector open on a nested order object, its customer, address and items expanded as a tree."
+              sizes="(min-width: 80rem) 76rem, calc(100vw - 2rem)"
+              widths={[640, 960, 1280]}
+            />
+            <figcaption><strong>Figure 2.</strong> A deep value open in the inspector.</figcaption>
+          </figure>
+          <figure class="figure">
+            <ThemedFigure
+              dark={consoleDark}
+              light={consoleLight}
+              alt="The console panel listing log, info, warning and error messages, a group and a table, each with its line number."
+              sizes="(min-width: 80rem) 76rem, calc(100vw - 2rem)"
+              widths={[640, 960, 1280]}
+            />
+            <figcaption><strong>Figure 3.</strong> The console, with the line each message came from.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="part" aria-labelledby="scope">
+        <div class="text">
+          <h2 id="scope">What it needs, and what it does not do yet</h2>
+          <dl class="scope">
+            <dt>A runtime</dt>
+            <dd>Node.js 22.12 or newer, Bun 1.2 or newer, or Deno 2.0 or newer.</dd>
+            <dt>A desktop</dt>
+            <dd>macOS 13 or later, Windows 10 or 11, or Linux with WebKitGTK 4.1.</dd>
+            <dt>Not yet</dt>
+            <dd>Type checking, a browser pane for code that needs the DOM, and installers.</dd>
+            <dt>Never</dt>
+            <dd>An account, telemetry, or network use you did not ask for.</dd>
+          </dl>
+        </div>
+        <p class="aside">
+          <a href="/compare/">How {product.name} compares</a> with REPLs, playgrounds and editor
+          extensions, and the <a href="/roadmap/">roadmap</a>.
+        </p>
+      </section>
+
+      <section class="part close" aria-labelledby="get">
+        <div class="text">
+          <h2 id="get">Get {product.name}</h2>
+          <p>
+            There is no release yet. Installers for macOS, Windows and Linux are coming; until then, build
+            it from source with Rust, Node.js and pnpm:
+          </p>
+          <pre><code>pnpm install
+pnpm dev</code></pre>
+          <div class="actions">
+            <a class="action primary" href="/download/">Download page</a>
+            <a class="action" href="/docs/install/">Install guide</a>
+            <a class="action" href={product.repositoryUrl}>Source code</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <nav aria-label="More">
+          <ul>
+            <li><a href="/features/">Features</a></li>
+            <li><a href="/compare/">Compare</a></li>
+            <li><a href="/changelog/">Changelog</a></li>
+            <li><a href="/roadmap/">Roadmap</a></li>
+            <li><a href="/contribute/">Contribute</a></li>
+          </ul>
+        </nav>
+        <p>
+          “{product.name}” is a working name. MIT licence. Every screenshot and result on this page comes from the
+          real app, replaying runs recorded on {recorded}.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      // "Try it in this page": on a wide screen, the demo replaces Figure 1 in the same box.
+      // On a narrow screen, and without JavaScript, the link opens the demo page instead.
+      const link = document.querySelector<HTMLAnchorElement>('[data-demo]');
+      const frame = document.getElementById('demo-frame');
+      link?.addEventListener('click', (event) => {
+        if (!frame || !matchMedia('(min-width: 60rem)').matches) return;
+        event.preventDefault();
+        let demo = frame.querySelector('iframe');
+        if (!demo) {
+          demo = document.createElement('iframe');
+          demo.src = link.href;
+          demo.title = 'Jolt, running in this page';
+          frame.replaceChildren(demo);
+          frame.classList.add('live');
+          for (const el of document.querySelectorAll<HTMLElement>('[data-still], [data-live]')) {
+            el.hidden = !el.hidden;
+          }
+        }
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        frame.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+        demo.focus();
+      });
+    </script>
+  </body>
+</html>

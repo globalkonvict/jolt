@@ -1,0 +1,87 @@
+/* starlight.css: Starlight's colours and fonts, taken from the app's tokens.
+ *
+ * Why it exists: the docs share the app's identity (BUILD_BRIEF section 12; ADR 0027).
+ * The tokens themselves come from the app's theme files through Head.astro and flip
+ * between dark and light, so each Starlight variable is mapped by role once and is
+ * right in both themes. This file is not in a cascade layer, so it wins over
+ * Starlight's layered defaults.
+ * Talks to: Starlight's CSS variables and the `--color-*` and `--font-*` properties. */
+
+:root {
+  --sl-font: var(--font-ui);
+  --sl-font-mono: var(--font-code);
+
+  /* Starlight's greys run from the strongest ink to the ground in both themes. */
+  --sl-color-white: var(--color-ink);
+  --sl-color-gray-1: var(--color-ink);
+  --sl-color-gray-2: var(--color-ink);
+  --sl-color-gray-3: var(--color-ink-muted);
+  --sl-color-gray-4: var(--color-rule-strong);
+  --sl-color-gray-5: var(--color-rule);
+  --sl-color-gray-6: var(--color-panel);
+  --sl-color-gray-7: var(--color-panel);
+  --sl-color-black: var(--color-ground);
+
+  --sl-color-accent-low: var(--color-selection);
+  --sl-color-accent: var(--color-strip);
+  --sl-color-accent-high: var(--color-accent);
+  --sl-color-text-accent: var(--color-accent);
+  --sl-color-text-invert: var(--color-ground);
+  --sl-color-bg-inline-code: var(--color-panel);
+
+  /* Asides: notes and tips in the one ink, cautions and dangers in the app's warning and error. */
+  --sl-color-blue-low: var(--color-selection);
+  --sl-color-blue: var(--color-accent);
+  --sl-color-blue-high: var(--color-ink);
+  --sl-color-purple-low: var(--color-selection);
+  --sl-color-purple: var(--color-accent);
+  --sl-color-purple-high: var(--color-ink);
+  --sl-color-green-low: var(--color-selection);
+  --sl-color-green: var(--color-accent);
+  --sl-color-green-high: var(--color-ink);
+  --sl-color-orange-low: var(--color-warning-ground);
+  --sl-color-orange: var(--color-warning);
+  --sl-color-orange-high: var(--color-ink);
+  --sl-color-red-low: var(--color-error-ground);
+  --sl-color-red: var(--color-error);
+  --sl-color-red-high: var(--color-ink);
+}
+
+/* The header is the app's plum strip; everything in it reads the strip's inks. */
+header.header {
+  --sl-color-bg-nav: var(--color-strip);
+  --sl-color-white: var(--color-strip-ink);
+  --sl-color-gray-1: var(--color-strip-ink);
+  --sl-color-gray-2: var(--color-strip-ink);
+  --sl-color-gray-3: var(--color-strip-ink-muted);
+  --sl-color-gray-4: var(--color-strip-ink-muted);
+  --sl-color-gray-5: var(--color-strip-ink-muted);
+  --sl-color-gray-6: var(--color-strip-hover);
+  --sl-color-black: var(--color-strip);
+  --sl-color-text-accent: var(--color-strip-ink);
+  --sl-color-hairline-shade: var(--color-strip);
+}
+
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The current page in the sidebar is selected the way the app selects: the plum strip. */
+.sidebar-content a[aria-current="page"] {
+  background-color: var(--color-strip);
+  color: var(--color-strip-ink);
+}
+
+::selection {
+  background: var(--color-selection);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+header.header :focus-visible {
+  outline-color: var(--color-strip-ink);
+}

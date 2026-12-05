@@ -1,0 +1,701 @@
+/* landing.css: the landing page, set like a technical report with a margin column.
+ *
+ * Why it exists: the page's margin column is the app's results column. Claims and
+ * results sit in it, on the lines they belong to; a hairline rule runs down the page
+ * between the two columns. Colours are only the app's tokens (set by tokens.ts), with
+ * plum as the one ink (DESIGN.md); the head is the app's plum strip.
+ * Talks to: index.astro and the landing components. */
+
+:root {
+  --edge: clamp(1rem, 4vw, 2rem);
+  --margin: 20rem;
+  --gutter: 2rem;
+  --page: 80rem;
+  --line: 1.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-selection);
+  color: var(--color-ink);
+}
+
+code,
+pre {
+  font-family: var(--font-code);
+}
+
+code {
+  font-size: 0.9em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 2;
+  padding: 0.5rem 1rem;
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+
+.skip:focus {
+  top: 0.5rem;
+}
+
+/* The running head: the app's plum strip. */
+.head {
+  background: var(--color-strip);
+  color: var(--color-strip-ink);
+}
+
+.head-inner,
+.foot-inner {
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: var(--edge);
+}
+
+.head-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--color-strip-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mark svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.head ul,
+.foot ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.head nav a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 3px;
+  color: var(--color-strip-ink);
+  text-decoration: none;
+}
+
+.head nav a:hover {
+  background: var(--color-strip-hover);
+}
+
+.head :focus-visible {
+  outline-color: var(--color-strip-ink);
+}
+
+/* The sheet: a main column, then the margin, with the rule between them. */
+.page,
+.cover,
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--margin);
+  column-gap: calc(2 * var(--gutter));
+}
+
+.page {
+  position: relative;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: 0 var(--edge) 6rem;
+}
+
+.page::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  right: calc(var(--edge) + var(--margin) + var(--gutter));
+  border-left: 1px solid var(--color-rule);
+}
+
+.cover,
+.part,
+.wide {
+  grid-column: 1 / -1;
+}
+
+/* Full-width figures cover the rule. */
+.wide {
+  position: relative;
+  background: var(--color-ground);
+}
+
+.cover {
+  align-items: baseline;
+  padding-block: 4.5rem 3rem;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+h1 {
+  grid-column: 1;
+  grid-row: 1;
+  max-width: 15ch;
+  font-size: clamp(2.5rem, 1.25rem + 4vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.lede {
+  grid-column: 1;
+  grid-row: 2;
+  max-width: 34em;
+  margin: 1.5rem 0 0;
+  font-size: 1.25rem;
+  line-height: 2rem;
+}
+
+.notes {
+  display: contents;
+}
+
+.note {
+  grid-column: 2;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: var(--line);
+}
+
+.n1 {
+  grid-row: 1;
+}
+
+.n2 {
+  grid-row: 2;
+}
+
+.n3 {
+  grid-row: 3;
+}
+
+.note dt {
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.note dd {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.cover .actions {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 3px;
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.action:hover {
+  background: var(--color-panel);
+}
+
+.action.primary {
+  border-color: var(--color-strip);
+  background: var(--color-strip);
+  color: var(--color-strip-ink);
+}
+
+.action.primary:hover {
+  background: var(--color-strip-hover);
+}
+
+.action.primary:focus-visible {
+  outline-color: var(--color-accent);
+}
+
+/* Figures. */
+.figure {
+  margin: 0;
+}
+
+.frame,
+.pair img {
+  border: 1px solid var(--color-rule);
+  border-radius: 3px;
+  background: var(--color-panel);
+}
+
+.frame {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+}
+
+.figure img,
+.frame iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.frame iframe {
+  height: 100%;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .frame.live iframe {
+    animation: appear 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0.4;
+  }
+}
+
+figcaption {
+  max-width: 46rem;
+  margin-top: 0.75rem;
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+  line-height: var(--line);
+}
+
+figcaption strong {
+  color: var(--color-ink);
+}
+
+/* The parts after the cover, each opened by a hairline rule across the sheet, as in a report. */
+.part {
+  align-items: start;
+  margin-top: 3rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+/* Figure 1's narrow form: the same run as a listing, because the screenshot is unreadable that small. */
+.narrow-figure {
+  display: none;
+}
+
+.part .text {
+  grid-column: 1;
+}
+
+h2 {
+  margin-bottom: 1rem;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  letter-spacing: -0.01em;
+}
+
+.text p {
+  max-width: 40rem;
+  margin: 0 0 1rem;
+}
+
+.aside {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 3.25rem 0 0;
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+  line-height: var(--line);
+}
+
+/* A listing: code in the main column, each result in the margin on the same line. */
+.listing,
+.differences {
+  grid-column: 1 / -1;
+  margin: 2rem 0 0;
+}
+
+.listing table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: var(--font-code);
+  font-size: 0.875rem;
+  line-height: var(--line);
+}
+
+.listing .c-n {
+  width: 3rem;
+}
+
+.listing .c-result {
+  width: calc(var(--margin) + var(--gutter));
+}
+
+.listing td {
+  padding: 0;
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+
+.listing .n {
+  padding-right: 1rem;
+  color: var(--color-ink-muted);
+  text-align: right;
+}
+
+.listing code {
+  font-size: inherit;
+}
+
+.listing .comment .code {
+  color: var(--color-ink-muted);
+  font-style: italic;
+}
+
+.listing .result {
+  padding-left: var(--gutter);
+}
+
+.listing .error .result {
+  color: var(--color-error);
+}
+
+.count {
+  margin-left: 0.5ch;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+/* Table 1: runtimes side by side. */
+.scroll {
+  overflow-x: auto;
+  scrollbar-color: var(--color-rule-strong) transparent;
+}
+
+.differences table {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: var(--line);
+}
+
+.differences th {
+  padding: 0 1rem 0.5rem 0;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.differences td {
+  padding: 0.75rem 1rem 0.75rem 0;
+  border-top: 1px solid var(--color-rule);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+/* The line number and the code stay whole; only the runtimes' answers wrap. */
+.differences td.n,
+.differences td:nth-child(2) {
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+/* The app marks a line where runtimes differ with a plum change bar. */
+.differences td.n {
+  padding-left: 0.75rem;
+  box-shadow: inset 3px 0 0 var(--color-accent);
+  color: var(--color-ink-muted);
+  font-family: var(--font-code);
+}
+
+.differences code {
+  font-size: 0.875rem;
+}
+
+/* One screenshot per row, near the size it was captured at, so its text can be read. */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem;
+  margin-top: 2rem;
+}
+
+.scope {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0.75rem 1.5rem;
+  max-width: 40rem;
+  margin: 0;
+}
+
+.scope dt {
+  font-weight: 700;
+}
+
+.scope dd {
+  margin: 0;
+}
+
+pre {
+  max-width: 30rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: 3px;
+  background: var(--color-panel);
+  font-size: 0.875rem;
+  line-height: var(--line);
+}
+
+/* The running foot. */
+.foot {
+  border-top: 1px solid var(--color-rule);
+  background: var(--color-panel);
+  font-size: 0.9375rem;
+  line-height: var(--line);
+}
+
+.foot-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-block: 2rem;
+}
+
+.foot ul {
+  gap: 0.25rem 1.5rem;
+}
+
+.foot p {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+/* Narrow screens: one column. Notes follow what they annotate, results follow their line. */
+@media (max-width: 59.99rem) {
+  .page,
+  .cover,
+  .part {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page::before {
+    display: none;
+  }
+
+  .cover {
+    padding-block: 3rem 1.5rem;
+  }
+
+  h1,
+  .lede,
+  .cover .actions,
+  .note,
+  .aside {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .note {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .note dt {
+    line-height: var(--line);
+  }
+
+  .frame {
+    display: none;
+  }
+
+  .narrow-figure {
+    display: block;
+  }
+
+  /* Table 1 as one block per line, each answer labelled with its runtime, so all three show. */
+  .differences table {
+    min-width: 0;
+  }
+
+  .differences thead {
+    display: none;
+  }
+
+  .differences table,
+  .differences tbody,
+  .differences tr,
+  .differences td {
+    display: block;
+  }
+
+  .differences tr {
+    padding: 0.75rem 0 0.75rem 0.75rem;
+    border-top: 1px solid var(--color-rule);
+    box-shadow: inset 3px 0 0 var(--color-accent);
+  }
+
+  .differences td,
+  .differences td.n {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .differences td.n {
+    display: inline;
+    padding-right: 1ch;
+  }
+
+  .differences td:nth-child(2) {
+    display: inline;
+  }
+
+  .differences td[data-runtime] {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  .differences td[data-runtime]::before {
+    content: attr(data-runtime);
+    color: var(--color-ink-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .head nav a {
+    padding-inline: 0.5rem;
+  }
+
+  .cover .actions {
+    margin-bottom: 1rem;
+  }
+
+  .aside {
+    margin: 0;
+  }
+
+  .listing table,
+  .listing tbody {
+    display: block;
+  }
+
+  .listing colgroup {
+    display: none;
+  }
+
+  .listing tr {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+
+  .listing .n {
+    padding-right: 0.75rem;
+  }
+
+  .listing .result {
+    grid-column: 2;
+    padding-left: 0;
+  }
+
+  .listing .result:empty {
+    display: none;
+  }
+
+  .scope {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+
+  .scope dd {
+    margin-bottom: 0.75rem;
+  }
+}

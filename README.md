@@ -8,6 +8,8 @@ A small, fast desktop scratchpad for JavaScript and TypeScript. Code runs as you
 
 ## Install
 
+The full user guide (install, features, settings, troubleshooting and a FAQ) is on the [website](https://jolt.example/docs/), written in [`apps/website/src/content/docs`](apps/website/src/content/docs/docs/index.md).
+
 Installers will be on the releases page. You also need one JavaScript runtime: [Node.js](https://nodejs.org) 22.12 or newer, [Bun](https://bun.sh) 1.2 or newer, or [Deno](https://deno.com) 2.0 or newer. If none is installed, Jolt offers to download Node.js for itself only, with no administrator rights. Supported systems: macOS 13+, Windows 10 and 11, and Linux with WebKitGTK 4.1 ([support matrix](docs/SUPPORT_MATRIX.md)).
 
 ## Quick start

@@ -1,6 +1,6 @@
 # Jolt documentation
 
-The docs are arranged the [Diátaxis](https://diataxis.fr) way: a tutorial to learn, how-to guides to get a job done, references to look things up, and explanations to understand. Documentation for people who use Jolt lives on the website; this folder is for people who change it.
+The docs are arranged the [Diátaxis](https://diataxis.fr) way: a tutorial to learn, how-to guides to get a job done, references to look things up, and explanations to understand. Documentation for people who use Jolt lives on the website, written in `apps/website/src/content/docs`; this folder is for people who change Jolt.
 
 ## Start here
 
@@ -23,6 +23,7 @@ Look after Jolt:
 - [Debug Jolt](how-to/debug.md)
 - [Update dependencies](how-to/update-dependencies.md)
 - [Cut a release](how-to/cut-a-release.md)
+- [Deploy the website](how-to/deploy-website.md)
 
 ## Reference
 

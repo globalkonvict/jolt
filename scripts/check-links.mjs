@@ -4,14 +4,19 @@
 // Why it exists: docs must not point at files or headings that do not exist
 // (BUILD_BRIEF section 10, docs checks). It works offline: external http(s)
 // links are not fetched, so `pnpm verify` never depends on the network.
+// Links in website content (`/docs/install/`) are checked against the website's pages.
 // Talks to: git (to list files that are not ignored) and the file system.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pageUrl, SYNCED } from '../apps/website/scripts/sync-docs.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+
+/** Markdown here is website content, whose `/…/` links are website addresses. */
+const WEBSITE_CONTENT = 'apps/website/src/content/docs/';
 
 /** Folders whose Markdown we do not own (vendored tools). */
 const IGNORED_PREFIXES = ['.claude/'];
@@ -66,6 +71,26 @@ export function linksOf(markdown) {
 }
 
 /**
+ * The source file of a website page, such as `/docs/install/`, or null when there is none.
+ * A page is a Markdown file in the content folder, a file copied there from the
+ * repository by `sync-docs.mjs`, or an Astro page or endpoint.
+ * @param {string} urlPath  The link's path, without its anchor.
+ */
+export function websitePage(urlPath) {
+  const path = urlPath.replace(/^\/+|\/+$/g, '');
+  const synced = SYNCED.find((file) => pageUrl(file.to) === (path ? `/${path}/` : '/'));
+  if (synced) return join(root, synced.from);
+  const pages = 'apps/website/src/pages/';
+  const candidates = [
+    ...['.md', '.mdx', '/index.md', '/index.mdx'].map((end) => `${WEBSITE_CONTENT}${path}${end}`),
+    `${pages}${path || 'index'}.astro`,
+    `${pages}${path}/index.astro`,
+    `${pages}${path}.ts`,
+  ];
+  return candidates.map((file) => join(root, file)).find((file) => existsSync(file)) ?? null;
+}
+
+/**
  * Problems with the relative links in one file.
  * @param {string} file  Path relative to the repository root.
  * @returns {string[]}
@@ -77,7 +102,16 @@ export function checkFile(file) {
   for (const link of linksOf(text)) {
     if (/^[a-z][a-z0-9+.-]*:/i.test(link)) continue; // http:, https:, mailto: and similar
     const [pathPart, anchor] = link.split('#');
-    const target = pathPart ? resolve(dirname(abs), decodeURIComponent(pathPart)) : abs;
+    const onWebsite = file.startsWith(WEBSITE_CONTENT) && pathPart.startsWith('/');
+    const target = onWebsite
+      ? websitePage(decodeURIComponent(pathPart))
+      : pathPart
+        ? resolve(dirname(abs), decodeURIComponent(pathPart))
+        : abs;
+    if (target === null) {
+      problems.push(`${file}: link to missing website page "${link}"`);
+      continue;
+    }
     if (!existsSync(target)) {
       problems.push(`${file}: link to missing file "${link}"`);
       continue;

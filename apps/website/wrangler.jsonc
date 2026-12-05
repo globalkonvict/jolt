@@ -1,0 +1,7 @@
+// Cloudflare Pages settings for a direct upload with `wrangler pages deploy`
+// (docs/how-to/deploy-website.md). Nothing in this repository deploys.
+{
+  "name": "jolt",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-05"
+}

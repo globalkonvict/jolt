@@ -1,0 +1,24 @@
+---
+// Head.astro: Starlight's <head>, plus the app's tokens and fonts and the social image.
+//
+// Why it exists: Starlight's head cannot load local assets, and the docs must
+// use the app's tokens and fonts (ADR 0027). Overriding the component is the
+// documented way to add them; Starlight's own head is kept whole.
+// Talks to: Starlight's Head, `src/lib/tokens.ts`, `SocialImage.astro`.
+import Default from '@astrojs/starlight/components/Head.astro';
+import { Font } from 'astro:assets';
+import { tokensCss } from '../lib/tokens';
+import SocialImage from './SocialImage.astro';
+---
+
+<Default />
+<Font
+      cssVariable="--font-ui"
+      preload={[
+        { weight: 400, style: 'normal' },
+        { weight: 700, style: 'normal' },
+      ]}
+    />
+<Font cssVariable="--font-code" preload={[{ weight: 400, style: 'normal' }]} />
+<style is:inline set:html={tokensCss('starlight')}></style>
+<SocialImage />

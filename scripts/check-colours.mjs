@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// scripts/check-colours.mjs — fails if the desktop frontend hard-codes a colour.
+// scripts/check-colours.mjs — fails if the desktop frontend or the website hard-codes a colour.
 //
 // Why it exists: BUILD_BRIEF section 8 and ADR 0005: colours come only from
 // theme tokens (`var(--color-…)`, `var(--syntax-…)`), so a theme file can
 // restyle everything and both themes keep their measured contrast. Theme JSON
 // files are where colours live, so they are not scanned.
-// Talks to: the files under apps/desktop/src.
+// Talks to: the files under apps/desktop/src and apps/website/src.
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -42,15 +42,21 @@ function files(dir) {
     const path = join(dir, entry.name);
     if (entry.isDirectory())
       return entry.name === 'fixtures' || entry.name === 'test' ? [] : files(path);
-    return /\.(css|tsx?)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [path] : [];
+    return /\.(css|tsx?|astro)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)
+      ? [path]
+      : [];
   });
 }
 
 function main() {
-  const scanned = files(join(root, 'apps/desktop/src'));
+  // The website shares the app's tokens (ADR 0027), so the same rule holds there.
+  const scanned = ['apps/desktop/src', 'apps/website/src'].flatMap((dir) => files(join(root, dir)));
   let problems = 0;
   for (const path of scanned) {
-    const found = colourLiterals(readFileSync(path, 'utf8'), path.endsWith('.css') ? 'css' : 'ts');
+    const found = colourLiterals(
+      readFileSync(path, 'utf8'),
+      /\.(css|astro)$/.test(path) ? 'css' : 'ts',
+    );
     for (const hit of found) console.error(`${relative(root, path)}:${hit}`);
     problems += found.length;
   }

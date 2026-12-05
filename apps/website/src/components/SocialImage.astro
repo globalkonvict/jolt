@@ -1,0 +1,28 @@
+---
+// SocialImage.astro: the Open Graph and Twitter image tags, from the real app.
+//
+// Why it exists: BUILD_BRIEF section 12 asks for Open Graph images. The image
+// is the README's screenshot of the workspace, cropped by Astro to the 1200 by
+// 630 size link previews use, so it is never a drawing of the product.
+// Starlight pages already carry `twitter:card`, so the landing page adds its own.
+// Talks to: `docs/screenshots/hero-dark@2x.png` and Astro's image service.
+import { getImage } from 'astro:assets';
+import hero from '../../../../docs/screenshots/hero-dark@2x.png';
+
+const image = await getImage({
+  src: hero,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  position: 'top',
+  format: 'png',
+});
+const url = new URL(image.src, Astro.site).href;
+const alt = 'The Jolt window: code on the left, each line’s result on the right.';
+---
+
+<meta property="og:image" content={url} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={alt} />
+<meta name="twitter:image" content={url} />

@@ -196,6 +196,12 @@ const checks = [
     skip: () => !existsSync(join(root, 'apps', 'website', 'package.json')) && 'website lands in M7',
   },
   {
+    name: 'full: website e2e (axe, no JS, demo)',
+    cmd: 'pnpm --filter website run e2e:site',
+    fullOnly: true,
+    skip: noPackageDefines('e2e:site'),
+  },
+  {
     name: 'full: lighthouse',
     cmd: 'pnpm --filter website run lighthouse',
     fullOnly: true,
