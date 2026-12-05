@@ -82,11 +82,18 @@ Registry order is the order the UI lists runtimes. That one line is all detectio
 In `apps/desktop/src/strings.ts`:
 
 - Add `foo: 'Foo'` to `RUNTIME_NAMES` (near the top).
-- Add `foo: 'npm or Bun'` (what installs packages for it) to `strings.packages.managers`, beside `deno:`.
+- Add `foo: 'npm or Bun'` (what installs packages for it) to `strings.packages.managers`, after `deno:`.
+
+A runtime without its own package manager returns `None` from `package_command`, as Deno does. Jolt then installs packages with the npm of an installed Node.js, or with Bun (`PackageFolder::command` in `crates/jolt-core/src/packages.rs`), which is what the `'npm or Bun'` label says.
 
 ## 4. Add a conformance row (optional, recommended)
 
-`pnpm verify` runs the real-code tests once per runtime and shows `SKIPPED` if it is not installed. Add `'foo'` to `RUNTIMES` in `scripts/run-runtime-tests.mjs`, and copy the `test: conformance (deno)` entry in `scripts/verify.mjs` with `foo` in the name and command.
+`pnpm verify` runs the real-code tests once per runtime and shows `SKIPPED` if it is not installed. Two files change:
+
+- `scripts/run-runtime-tests.mjs`: add `'foo'` to `RUNTIMES`.
+- `scripts/verify.mjs`: copy the `test: conformance (deno)` entry, with `foo` in the name and the command.
+
+On a machine without Foo, the new row says `SKIPPED`. That is expected and still ends in `VERIFY: PASS`.
 
 ## 5. Check
 
@@ -102,4 +109,9 @@ pnpm verify
 
 It prints a table ending in `VERIFY: PASS`. On `VERIFY: FAIL`, open the log named in the failing row, `target/verify/<check>.log`. If `contracts: generated types up to date` fails, run `cargo test --workspace` once and look at `git status` in `packages/protocol/`.
 
-Cosmetic, not needed to pass: the runtime lists in `crates/jolt-cli/src/text.rs`, the `runtimes.preferred` options in `apps/desktop/src/settings/registry.ts`, and project-file detection in `runtimes/project.rs`. Changing the setting options also means running `pnpm reference` in `apps/desktop`.
+Not needed to pass, but worth doing:
+
+- `crates/jolt-cli/src/text.rs` names the runtimes in the `--runtime` help and in the "not a runtime Jolt knows" message. People read these, so add Foo. (`--runtime foo` already works: the CLI looks runtimes up in `registry()`.)
+- The `runtimes.preferred` options in `apps/desktop/src/settings/registry.ts`. Changing them also means running `pnpm reference` in `apps/desktop`.
+- Project-file detection in `runtimes/project.rs`.
+- Doc comments that list the runtime ids, which `grep -rn '"deno"' crates` finds.

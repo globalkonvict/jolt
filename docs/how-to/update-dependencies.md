@@ -37,13 +37,13 @@ pnpm verify --full
 
 `pnpm verify` must end with `VERIFY: PASS`. `--full` adds the release build and the budget check. These matter most for updates:
 
-| Check                                                         | Why                                                                                  |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `licences: rust (cargo deny)` (`cargo deny check licenses`)   | Only licences compatible with MIT may ship (`deny.toml`).                            |
-| `licences: npm` (`node scripts/check-npm-licenses.mjs`)       | The same rule for npm packages.                                                      |
-| `full: budgets` (`node scripts/check-budgets.mjs`)            | The first-load JavaScript and the installer must stay within their size budgets.     |
-| `contracts: generated types up to date`                       | A `ts-rs` or `serde` update can change `packages/protocol/`; commit what it changes. |
-| `contracts: third-party notices up to date`                   | A new or changed package needs `THIRD_PARTY_NOTICES.md` regenerated (step 2 below).  |
+| Check                                                       | Why                                                                                  |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `licences: rust (cargo deny)` (`cargo deny check licenses`) | Only licences compatible with MIT may ship (`deny.toml`).                            |
+| `licences: npm` (`node scripts/check-npm-licenses.mjs`)     | The same rule for npm packages.                                                      |
+| `full: budgets` (`node scripts/check-budgets.mjs`)          | The first-load JavaScript and the installer must stay within their size budgets.     |
+| `contracts: generated types up to date`                     | A `ts-rs` or `serde` update can change `packages/protocol/`; commit what it changes. |
+| `contracts: third-party notices up to date`                 | A new or changed package needs `THIRD_PARTY_NOTICES.md` regenerated (step 2 below).  |
 
 If a licence check fails, do not edit the allowlist. Pick another version or package, or ask the owner.
 
