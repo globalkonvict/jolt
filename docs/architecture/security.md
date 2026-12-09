@@ -42,6 +42,7 @@ Set in [`tauri.conf.json`](../../apps/desktop/src-tauri/tauri.conf.json):
 | `import_snippet`, `export_snippet`, `pick_folder`, `pick_env_file` | Each opens a native dialog; the person chooses the file or folder.                                                                                                                                                                                                           |
 | `read_env_file`                                                    | Reads only files named like a `.env` file, so it cannot be used to read other files. Values are never logged.                                                                                                                                                                |
 | `packages`, `change_packages`                                      | Names are checked against npm's name rules first, so a flag (`--global`), a path or a URL never reaches npm or Bun. Install scripts are off unless the user turns them on (`--ignore-scripts`).                                                                              |
+| `search_packages`                                                  | Sends only the query, URL-encoded, to the fixed address `https://registry.npmjs.org/-/v1/search` over HTTPS, with no redirects and an 8-second limit. The answer is read as data and never run (ADR 0030).                                                                   |
 | `format_code`                                                      | Runs the project's own formatter from its `node_modules` only when the user opened that folder and left "Use the project's formatter" on.                                                                                                                                    |
 | `install_node`, `cancel_install`, `remove_managed`                 | Downloads only from `https://nodejs.org/dist/`, with no redirects, checks SHA-256 before unpacking, and deletes only folders inside the app's runtimes folder (ADR 0022).                                                                                                    |
 | `project_runtime`                                                  | Reads only `.nvmrc`, `.node-version`, `.tool-versions` and `package.json` in the folder the user opened. Runs nothing.                                                                                                                                                       |
@@ -49,7 +50,9 @@ Set in [`tauri.conf.json`](../../apps/desktop/src-tauri/tauri.conf.json):
 
 ## Telemetry and network
 
-The app makes no network calls of its own. Two kinds of download happen, and only after a click, or for packages only, after the user turns on automatic installs:
+The app makes no network calls of its own. A package search happens only while the user types in the packages panel, and two kinds of download happen only after a click, or for packages only, after the user turns on automatic installs:
+
+- **Package search** (the packages panel's add field): after a pause in typing, the last name typed is sent to `https://registry.npmjs.org/-/v1/search`. Nothing else is sent: no account, key, or other code (ADR 0030).
 
 - **Node.js for Jolt only** (onboarding, or Settings): `https://nodejs.org/dist/index.json`, `SHASUMS256.txt` and the archive for the host, over HTTPS with the operating system's certificates. The archive's SHA-256 must match before it is unpacked (ADR 0022).
 - **Packages** (the packages panel, or a missing import): npm or Bun fetch from the registry they are configured for, preferring their offline cache (ADR 0020). An automatic install waits until the code has not changed for two seconds, so a half-typed import name is not installed.

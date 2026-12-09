@@ -33,4 +33,5 @@ Each significant decision has one file here in [MADR](https://adr.github.io/madr
 | [0027](0027-website-stack.md)                         | Website stack, and how the website shares the app instead of copying it                       | accepted |
 | [0028](0028-measuring-the-release-build.md)           | Measure start-up, memory and typing latency inside the release app                            | accepted |
 | [0029](0029-release-workflow-and-disabled-updater.md) | A tag-triggered release workflow that drafts, and an updater behind an off-by-default feature | accepted |
+| [0030](0030-package-search.md)                        | Suggest packages from the npm registry's public search endpoint                               | accepted |
 | [0031](0031-theme-folders-and-fonts.md)               | Themes can bring fonts, from the app or from a theme folder                                   | accepted |

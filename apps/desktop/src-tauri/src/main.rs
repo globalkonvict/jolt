@@ -149,6 +149,7 @@ fn main() {
             files::read_env_file,
             tools::packages,
             tools::change_packages,
+            tools::search_packages,
             tools::format_code,
             tools::install_node,
             tools::cancel_install,

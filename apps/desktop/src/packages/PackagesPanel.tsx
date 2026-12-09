@@ -4,7 +4,7 @@
 // updates and removes packages. They live in the app's own folder, installed
 // with the package manager of the tab's runtime, never globally, and install
 // scripts stay off unless the user turns them on (ADR 0020). The footnote says
-// so where it matters.
+// so where it matters. The add field suggests packages from npm (`PackageSearch`).
 // Talks to: the controller's package actions, `ipc.appPaths`.
 
 import type { EditorView } from '@codemirror/view';
@@ -14,6 +14,7 @@ import type { Tab } from '../state/controller';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
 import { MissingPrompt } from './MissingPrompt';
+import { PackageSearch } from './PackageSearch';
 import styles from './Packages.module.css';
 
 /** Props for {@link PackagesPanel}. */
@@ -80,15 +81,7 @@ export function PackagesPanel({ tab, view }: PackagesPanelProps) {
         <label htmlFor={PACKAGES_INPUT_ID} className={styles.addLabel}>
           {strings.packages.addLabel}
         </label>
-        <input
-          id={PACKAGES_INPUT_ID}
-          className={styles.input}
-          placeholder={strings.packages.addPlaceholder}
-          spellCheck={false}
-          autoCapitalize="off"
-          value={names}
-          onChange={(event) => setNames(event.target.value)}
-        />
+        <PackageSearch id={PACKAGES_INPUT_ID} value={names} onChange={setNames} />
         <button
           type="submit"
           className={styles.button}

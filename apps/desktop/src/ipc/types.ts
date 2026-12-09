@@ -13,6 +13,7 @@ import type {
   Installed,
   InstalledPackage,
   PackageAction,
+  PackageHit,
   Progress,
   ProjectRuntime,
   RunSpec,
@@ -82,6 +83,11 @@ export interface Ipc {
     runScripts: boolean,
     runtime: string,
   ): Promise<void>;
+  /**
+   * Packages on the npm registry matching `query` (ADR 0030). Asks the network,
+   * so call it only for what the user typed. Rejects with what to do next.
+   */
+  searchPackages(query: string): Promise<PackageHit[]>;
   /** Formats code, with the project's formatter when `folder` has one and `useProject` is on. */
   formatCode(
     code: string,

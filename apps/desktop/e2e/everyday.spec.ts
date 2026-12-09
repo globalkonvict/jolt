@@ -158,7 +158,7 @@ test('settings apply at once, narrow by search and close with Escape', async ({ 
 test('packages install, list and remove, and the panel says where they go', async ({ page }) => {
   await open(page, 'welcome');
   await palette(page, 'show packages');
-  const add = page.getByRole('textbox', { name: 'Packages to install' });
+  const add = page.getByRole('combobox', { name: 'Packages to install' });
   await add.fill('zod lodash@4');
   await add.press('Enter');
   await expect(
@@ -177,10 +177,30 @@ test('packages install, list and remove, and the panel says where they go', asyn
   await expect(page.getByText('never globally. Install scripts are off.')).toBeVisible();
 });
 
+test('the add field suggests packages from npm, chosen by keyboard', async ({ page }) => {
+  await open(page, 'welcome');
+  await palette(page, 'show packages');
+  const add = page.getByRole('combobox', { name: 'Packages to install' });
+  const found = page.getByRole('listbox', { name: 'Packages found on npm' });
+  await add.fill('zod loda');
+  await expect(found.getByRole('option')).toHaveCount(2);
+  await expectAccessible(page);
+  await add.press('ArrowDown');
+  await expect(found.getByRole('option', { name: /^lodash 4/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await add.press('Enter');
+  await expect(add).toHaveValue('zod lodash');
+  await expect(found).toBeHidden();
+  await add.press('Enter');
+  await expect(page.getByRole('rowheader')).toHaveText(['lodash', 'zod']);
+});
+
 test('a slow removal leaves focus where the person moved it', async ({ page }) => {
   await open(page, 'welcome');
   await palette(page, 'show packages');
-  const add = page.getByRole('textbox', { name: 'Packages to install' });
+  const add = page.getByRole('combobox', { name: 'Packages to install' });
   await add.fill('zod lodash');
   await add.press('Enter');
   await expect(page.getByRole('rowheader')).toHaveText(['lodash', 'zod']);

@@ -22,6 +22,13 @@ describe('previewTools', () => {
     expect((await tools.packages()).map((p) => p.name)).toEqual(['lodash']);
   });
 
+  it('finds packages by part of their name', async () => {
+    const tools = previewTools([runtime()], memoryStorage(), false, 0);
+    const found = tools.searchPackages(' LODA ');
+    await vi.runAllTimersAsync();
+    expect((await found).map((p) => p.name)).toEqual(['lodash', 'lodash-es']);
+  });
+
   it('plays the install phases, then reports the runtimes', async () => {
     const tools = previewTools([runtime()], memoryStorage(), true, 10);
     expect(await tools.runtimes([])).toEqual([]);
