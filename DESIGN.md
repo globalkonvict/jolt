@@ -301,9 +301,10 @@ A 3px plum bar at the left edge of the results column, inset 2px top and bottom,
 
 ### Bottom panel
 
-- Panel tabs (Console, Inspector, Packages) use the label type; the selected tab is ink with a plum underline.
+- Panel tabs (Console, Inspector, Packages, Terminal) use the label type; the selected tab is ink with a plum underline.
 - **Collapsed:** the bar shows the latest console entry or syntax error with its line, in its tone, muted italic when outdated.
 - **Inspector:** starts with a "LINE N" label head and a muted source note, then viewer tabs (Table, JSON, Response, Tree; only those that apply) over the chosen viewer, by default a WAI-ARIA tree on the 24px grid. An open node shows a short summary (`Array(120)`, `Map(2)`) instead of repeating its children.
+- **Terminal:** a quiet toolbar in body-small type (a labelled shell select, Restart and Clear as hairline buttons, and the way out, "`` Ctrl+` `` returns to the code", in muted ink at the right) over the terminal on the code ground, in the code font. Its colours are the theme's tokens: ink on ground, the selection token, and ANSI colours from the error, warning and syntax tokens, so every theme dresses it. A shell that ended or failed is said in a line under the toolbar, failures in error red on the error ground. Focus shows as the plum ring inside the terminal's edge. The shell keeps Escape and Tab; `` Ctrl+` `` is the one way out.
 
 ### Tab strip
 

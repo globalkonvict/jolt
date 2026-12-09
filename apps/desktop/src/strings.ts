@@ -42,6 +42,7 @@ const COMMAND_KEYWORDS: Partial<Record<CommandId, string>> = {
   'view.toggleGlow': 'neon shadow brightness static off on',
   'view.brighterGlow': 'neon shadow brightness more increase',
   'view.dimmerGlow': 'neon shadow brightness less decrease',
+  'view.terminal': 'shell terminal command line bash zsh powershell',
 };
 
 /** Text shown by the app, grouped by where it appears. */
@@ -93,6 +94,7 @@ export const strings = {
   panel: {
     console: 'Console',
     inspector: 'Inspector',
+    terminal: 'Terminal',
     expand: 'Show panel',
     collapse: 'Hide panel',
     emptyConsole:
@@ -101,6 +103,34 @@ export const strings = {
       'Select a result to inspect it. Use the arrow keys in the results column, then Enter.',
     /** A console row's line-number button. */
     lineLink: (line: number) => `Go to line ${line}`,
+  },
+  terminal: {
+    /** The toolbar's shell select. */
+    shell: 'Shell',
+    /** The choice stored as an empty path: the user's own shell, named when it is known. */
+    loginShell: (name: string | null) => (name ? `Your login shell (${name})` : 'Your login shell'),
+    restart: 'Restart',
+    clear: 'Clear',
+    /** The toolbar's reminder of the way out, since the shell keeps Tab and Escape. */
+    leaveHint: (keys: string) => `${keys} returns to the code`,
+    /** The accessible name of xterm.js's input. */
+    inputLabel: 'Terminal input',
+    /** Said under the toolbar once the shell has exited. */
+    ended: (code: number | null) =>
+      `The shell ended${code === null ? '' : ` with exit code ${code}`}. Press Enter or Restart to start it again.`,
+    /** The backend's message says what to do next. */
+    failed: (message: string) =>
+      `The shell could not start: ${message} Press Enter or Restart to try again.`,
+    /** The browser preview's stand-in (`ipc/previewTerminal.ts`). */
+    preview: {
+      shell: 'Preview stand-in',
+      banner: [
+        'This is the browser preview of the terminal. Real shells run in the desktop app.',
+        'Here, what you type is echoed and nothing runs.',
+      ],
+      /** The stand-in's answer to Enter: what the desktop app would do, never made-up output. */
+      wouldRun: (command: string) => `The desktop app would run: ${command}`,
+    },
   },
   inspector: {
     /** The inspector tree's accessible name. */
@@ -333,6 +363,7 @@ export const strings = {
     'view.console': 'Show the console',
     'view.inspector': 'Show the inspector',
     'view.packages': 'Show packages',
+    'view.terminal': 'Show or hide the terminal',
     'view.toggleGlow': 'Toggle glow',
     'view.brighterGlow': 'Brighter glow',
     'view.dimmerGlow': 'Dimmer glow',
@@ -424,7 +455,7 @@ export const strings = {
   },
   /** Keys that belong to one part of the window rather than to a command. */
   keysInPlace: {
-    title: 'Editor and results',
+    title: 'Editor, results and terminal',
     /** Each row: what it does, the macOS keys, the Windows and Linux keys. */
     rows: [
       ['Leave the code for the results', 'Esc, then ⇥', 'Esc, then Tab'],
@@ -434,6 +465,12 @@ export const strings = {
       ['Close the focused tab', '⌦', 'Delete'],
       ['Add a selection for a benchmark with the mouse', '⌘-drag', 'Ctrl-drag'],
       ['Zoom the window in, out, back to 100%', '⌘= ⌘- ⌘0', 'Ctrl+= Ctrl+- Ctrl+0'],
+      ['Leave the terminal for the code', '⌃`', 'Ctrl+`'],
+      [
+        'Keys the terminal leaves to the app; the shell gets the rest, Esc and Tab too',
+        '⌃`, ⇧⌘P and every ⌘ shortcut',
+        'Ctrl+` and Ctrl+Shift+P',
+      ],
     ] as const satisfies readonly (readonly [string, string, string])[],
   },
   /** Shown once in the status line on the first start, until the first edit (BUILD_BRIEF section 4.4). */
@@ -600,6 +637,7 @@ export const strings = {
       appearance: 'Appearance',
       runtimes: 'Runtimes',
       packages: 'Packages',
+      terminal: 'Terminal',
       advanced: 'Advanced',
     } satisfies Record<SectionId, string>,
     /** Each setting's label, help shown under it, and other words search finds it by. */
@@ -715,6 +753,32 @@ export const strings = {
         label: 'Let packages run install scripts',
         help: 'Install scripts run with your permissions and can do anything you can. Leave this off unless a package needs it.',
       },
+      'terminal.shell': {
+        label: 'Shell',
+        help: 'The shell the terminal starts. A change applies the next time it starts; Restart in the terminal starts it now.',
+        keywords: 'terminal bash zsh fish powershell cmd command line',
+      },
+      'terminal.fontSize': { label: 'Terminal font size', help: 'In pixels.' },
+      'terminal.cursorStyle': { label: 'Terminal cursor shape' },
+      'terminal.cursorBlink': {
+        label: 'Blinking terminal cursor',
+        help: 'Off by default: a still cursor is calmer and easier on anyone who finds motion distracting.',
+      },
+      'terminal.scrollback': {
+        label: 'Terminal lines kept',
+        help: 'How many lines of past output you can scroll back to.',
+        keywords: 'scrollback history buffer',
+      },
+      'terminal.cwd': {
+        label: 'Terminal starts in',
+        help: 'Where a new shell starts. A tab without a project folder starts it in your home folder.',
+        keywords: 'working directory cwd folder',
+      },
+      'terminal.screenReader': {
+        label: 'Terminal screen reader support',
+        help: 'Lets a screen reader read the terminal’s output as it arrives. Turn it on if you use one.',
+        keywords: 'accessibility voiceover nvda jaws orca',
+      },
       'advanced.snippetsFolder': {
         label: 'Snippets folder',
         help: 'A folder you can see and keep in git. Leave empty for the default.',
@@ -728,6 +792,11 @@ export const strings = {
       node: 'Node.js',
       bun: 'Bun',
       deno: 'Deno',
+      block: 'Block',
+      bar: 'Bar',
+      underline: 'Underline',
+      folder: 'The tab’s project folder',
+      home: 'Your home folder',
     } as Record<string, string>,
     unreadable:
       'settings.json is not valid JSON, so the defaults are in use. Fix the file, or change any setting to replace it.',

@@ -72,7 +72,7 @@ export interface AppState {
   /** The result open in the inspector. */
   selection: { tab: string; line: number } | null;
   /** Which bottom panel shows. */
-  panel: 'console' | 'inspector' | 'packages';
+  panel: 'console' | 'inspector' | 'packages' | 'terminal';
   /** Whether the bottom panel is expanded. */
   panelOpen: boolean;
   /** A message for the status line, or null. */

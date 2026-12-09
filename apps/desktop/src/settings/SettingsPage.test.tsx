@@ -1,6 +1,6 @@
 // SettingsPage.test.tsx: settings are found, changed and left from the keyboard.
 
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { strings } from '../strings';
 import { renderWindow } from '../test/renderWindow';
@@ -46,6 +46,29 @@ describe('SettingsPage', () => {
     await user.keyboard('{Escape}');
     // Back to the code, like switching tabs: the Settings tab stays open.
     expect(controller.app.get()).toMatchObject({ screen: 'workspace', settingsOpen: true });
+  });
+
+  it('has a Terminal section whose shell setting lists the detected shells', async () => {
+    const { controller, user } = await renderWindow();
+    act(() => controller.showScreen('settings'));
+    const section = screen.getByRole('region', { name: strings.settings.sections.terminal });
+    const shell = within(section).getByRole('combobox', { name: 'Shell' });
+    await waitFor(() =>
+      expect(
+        within(shell)
+          .getAllByRole('option')
+          .map((o) => o.getAttribute('value')),
+      ).toEqual(['', 'preview']),
+    );
+    await user.selectOptions(shell, 'preview');
+    expect(controller.settings.get()['terminal.shell']).toBe('preview');
+    await user.selectOptions(
+      within(section).getByRole('combobox', { name: 'Terminal cursor shape' }),
+      'bar',
+    );
+    expect(controller.settings.get()['terminal.cursorStyle']).toBe('bar');
+    await user.click(within(section).getByText('Terminal screen reader support'));
+    expect(controller.settings.get()['terminal.screenReader']).toBe(true);
   });
 
   it('lists the detected runtimes with their full paths', async () => {

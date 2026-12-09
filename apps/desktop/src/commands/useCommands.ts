@@ -2,12 +2,14 @@
 //
 // Why it exists: ADR 0023. One capture-phase key listener on the window runs
 // every registered shortcut before the editor sees the key, so shortcuts work
-// the same inside the editor and out. In the desktop app the native menu bar
-// is built from the same registry.
-// Talks to: `registry.ts`, `keys.ts`, `menu.ts` (desktop only).
+// the same inside the editor and out, except in the terminal, where the shell
+// keeps most keys (`terminal/keyboard.ts`). In the desktop app the native menu
+// bar is built from the same registry.
+// Talks to: `registry.ts`, `keys.ts`, `menu.ts` (desktop only), `terminal/keyboard.ts`.
 
 import { useCallback, useEffect, useRef } from 'react';
-import { matches } from './keys';
+import { appKeyInTerminal, inShell } from '../terminal/keyboard';
+import { IS_MAC, matches } from './keys';
 import {
   COMMAND_IDS,
   COMMANDS,
@@ -52,11 +54,17 @@ export function useCommands(
     const onKey = (event: KeyboardEvent) => {
       // A sheet is modal: its keys are its own (Cmd/Ctrl+Enter saves there, not runs).
       if (event.target instanceof Element && event.target.closest('dialog')) return;
-      const id = COMMAND_IDS.find((c) => keysOf(c).some((k) => matches(event, k)));
-      if (!id || !current.current) return;
-      event.preventDefault();
-      event.stopPropagation();
-      run(id, 'key');
+      for (const id of COMMAND_IDS) {
+        const key = keysOf(id).find((k) => matches(event, k));
+        if (key === undefined) continue;
+        if (!current.current) return;
+        // In the terminal most shortcuts belong to the shell (Ctrl+W, Ctrl+R, Ctrl+K…).
+        if (inShell(event.target) && !appKeyInTerminal(key, IS_MAC)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        run(id, 'key');
+        return;
+      }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
