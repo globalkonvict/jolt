@@ -57,6 +57,20 @@ These are in [`tools.rs`](../../apps/desktop/src-tauri/src/tools.rs). Only one p
 | `project_runtime` | `folder`                                              | `[ProjectRuntime, Installed \| null] \| null` | What the project asks for (`.nvmrc`, `.node-version`, `.tool-versions`, `package.json` `volta` or `engines`) and the newest detected runtime that satisfies it. Null when it asks for nothing. |
 | `open_link`       | `url`                                                 | nothing                                       | Opens a runtime's install page in the default browser. Only the three pages in `tools::INSTALL_PAGES` are accepted.                                                                            |
 
+### Terminal
+
+These are in [`terminal.rs`](../../apps/desktop/src-tauri/src/terminal.rs); the rules are in `jolt_core::terminal`. Each terminal is a shell in a pseudo-terminal (Unix pty or Windows ConPTY, through `portable-pty`).
+
+| Command           | Arguments                                              | Returns   | What it does                                                                                                                                                                                                                                                        |
+| ----------------- | ------------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `terminal_shells` | none                                                   | `Shell[]` | The shells found: on macOS and Linux, `/etc/shells` plus `$SHELL` (executable files only, one entry per real file); on Windows, PowerShell 7, Windows PowerShell, Command Prompt and Git Bash. The default (`$SHELL`, or PowerShell) comes first, then by name.     |
+| `terminal_open`   | `spec: TerminalSpec`, `events: Channel<TerminalEvent>` | id        | Starts a shell and returns its id. `shell` must be a path `terminal_shells` lists, or empty for the default; `cwd` must be an existing folder, or null for the home folder. `cols` and `rows` are clamped to 1–1000. Output and then one `exit` stream on `events`. |
+| `terminal_write`  | `id`, `data`                                           | nothing   | Sends typed or pasted text. It is queued for the shell, so it never waits.                                                                                                                                                                                          |
+| `terminal_resize` | `id`, `cols`, `rows`                                   | nothing   | Sets the terminal's size in cells, clamped to 1–1000.                                                                                                                                                                                                               |
+| `terminal_close`  | `id`                                                   | nothing   | Ends the shell: SIGHUP on Unix, as when a terminal window closes, or terminated on Windows. An unknown id is ignored.                                                                                                                                               |
+
+`terminal_write` and `terminal_resize` reject an id that is not open with a message saying to open a new terminal. On macOS and Linux, `sh`-family shells and fish start as login shells (`-l`), so the user's `PATH` and prompt load even when the app was opened from the Dock. Every shell gets `TERM=xterm-256color` and `COLORTERM=truecolor`, and a UTF-8 `LANG` when neither `LANG` nor `LC_ALL` is set. Output is sent in events of up to about 64 KB, joining what arrives within 5 ms, and a UTF-8 character split between two reads is sent whole.
+
 ### Measurement mode
 
 Only for `scripts/measure.mjs`, which starts the release app with `JOLT_MEASURE=<folder>` (ADR 0028). The app then keeps its data in that folder instead of the user's. The frontend calls these from `src/measure.ts` directly, not through the `Ipc` interface, because the browser preview never measures.
@@ -66,7 +80,7 @@ Only for `scripts/measure.mjs`, which starts the release app with `JOLT_MEASURE=
 | `measuring`      | none                            | `boolean`            | Whether `JOLT_MEASURE` is set. The frontend asks once at start and loads `measure.ts` only if it is.         |
 | `measure_report` | `line: string`, `done: boolean` | nothing, or an error | Prints `JOLT_MEASURE <line>` to stdout, and exits the app when `done`. Refused when measurement mode is off. |
 
-Every command except `cancel_install` runs off the main thread (`#[tauri::command(async)]`), so a slow runtime scan never freezes the window. `cancel_install` only sets a flag, so it runs at once.
+Every command except `cancel_install`, `terminal_write` and `terminal_resize` runs off the main thread (`#[tauri::command(async)]`), so a slow runtime scan never freezes the window. `cancel_install` only sets a flag, so it runs at once. `terminal_write` and `terminal_resize` only queue the text or set the size, and they run on the main thread on purpose: commands there run in the order they were sent, so keystrokes cannot swap and the last size sent is the one that sticks.
 
 ### `RunSpec`
 
@@ -95,4 +109,4 @@ A rejected `run` (for example, the runtime was uninstalled) carries a message th
 
 - **A new run replaces the old one.** `run` on a tab stops that tab's previous run first. Its late events still arrive on the old channel; the frontend drops them because each request has its own token and channel (`apps/desktop/src/state/run.ts`).
 - **Lines are original lines.** Values, errors, console calls and stack frames are mapped back to the code as typed before they are sent.
-- **The app cleans up.** Closing the window stops every runner (`RunEvent::Exit`), and runners are killed with their whole process group (ADR 0016).
+- **The app cleans up.** Closing the window stops every runner and closes every terminal (`RunEvent::Exit`), and runners are killed with their whole process group (ADR 0016).
