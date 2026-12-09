@@ -14,7 +14,9 @@ import type {
   Progress,
   ProjectRuntime,
   RunStart,
+  Shell,
   Snippet,
+  TerminalEvent,
   UserTheme,
 } from '@jolt/protocol/ipc';
 import { Channel, invoke } from '@tauri-apps/api/core';
@@ -61,4 +63,13 @@ export const tauriIpc: Ipc = {
   projectRuntime: (folder) =>
     invoke<[ProjectRuntime, Installed | null] | null>('project_runtime', { folder }),
   openLink: (url) => invoke('open_link', { url }),
+  terminalShells: () => invoke<Shell[]>('terminal_shells'),
+  terminalOpen(spec, onEvent) {
+    const events = new Channel<TerminalEvent>();
+    events.onmessage = onEvent;
+    return invoke<number>('terminal_open', { spec, events });
+  },
+  terminalWrite: (id, data) => invoke('terminal_write', { id, data }),
+  terminalResize: (id, cols, rows) => invoke('terminal_resize', { id, cols, rows }),
+  terminalClose: (id) => invoke('terminal_close', { id }),
 };

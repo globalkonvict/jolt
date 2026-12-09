@@ -11,6 +11,7 @@ import type { Event } from '@jolt/protocol';
 import type { Installed, RunStart } from '@jolt/protocol/ipc';
 import { NotRecorded } from './errors';
 import recorded from './fixtures/recordings.json';
+import { previewTerminal } from './previewTerminal';
 import { previewTools } from './previewTools';
 import { storedFiles } from './storedFiles';
 import type { Ipc } from './types';
@@ -75,6 +76,7 @@ export function createPreviewIpc(
   return {
     ...storedFiles(storage),
     ...previewTools(recordings.runtimes, storage, noRuntimes),
+    ...previewTerminal(),
     kind: 'preview',
     async run(spec, onEvent) {
       const recording = recordings.runs.find(

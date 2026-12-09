@@ -281,6 +281,23 @@ missingPackages: Array<string>, } | { "status": "syntaxError",
 problems: Array<Problem>, };
 
 /**
+ * A shell the terminal panel can start.
+ */
+export type Shell = { 
+/**
+ * The name to show, such as `zsh` or `PowerShell`.
+ */
+name: string, 
+/**
+ * The executable's absolute path; this is what the settings store.
+ */
+path: string, 
+/**
+ * Whether it is the user's own shell (`$SHELL`, or the system's on Windows).
+ */
+default: boolean, };
+
+/**
  * One snippet file.
  */
 export type Snippet = { 
@@ -301,6 +318,40 @@ export type Support = { "status": "supported" } | { "status": "tooOld",
  * The oldest version Jolt supports.
  */
 minimum: Version, };
+
+/**
+ * What a running terminal sends to the window.
+ */
+export type TerminalEvent = { "kind": "output", 
+/**
+ * The text, with the shell's escape sequences for the terminal to draw.
+ */
+data: string, } | { "kind": "exit", 
+/**
+ * Its exit code, when it had one.
+ */
+code: number | null, };
+
+/**
+ * How to start a terminal.
+ */
+export type TerminalSpec = { 
+/**
+ * The path of one of the detected shells; empty for the default shell.
+ */
+shell: string, 
+/**
+ * The folder to start in; the home folder when null.
+ */
+cwd: string | null, 
+/**
+ * Width in character cells.
+ */
+cols: number, 
+/**
+ * Height in character cells.
+ */
+rows: number, };
 
 /**
  * A theme file from the user's themes folder, as text for the frontend to check.
