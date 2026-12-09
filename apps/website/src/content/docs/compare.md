@@ -29,5 +29,5 @@ Jolt is one of several ways to try a piece of JavaScript quickly. This page says
 - **It runs in the runtime you already have.** Jolt ships no JavaScript runtime. It finds Node.js, Bun and Deno where version managers put them, and each tab can use a different one. If none is installed, it offers to download Node.js for itself only.
 - **It compares runtimes.** One tab can run on up to three runtimes at once, and Jolt marks the lines where they answer differently.
 - **Each run starts fresh.** Every run is a new process, so a variable from an earlier attempt never leaks into this one, unlike a REPL session. Stopping a run stops everything the code started.
-- **It keeps to your computer.** No account, no telemetry, and no network use except what your code does, the packages you install, and a Node.js download you start.
+- **It keeps to your computer.** No account, no telemetry, and no network use except what your code does, the packages you search for and install, and a Node.js download you start.
 - **It is open source.** Jolt is MIT-licensed, and its [contributor guides](/contribute/) show how to add a runtime, a viewer, a theme, a setting or a command.
