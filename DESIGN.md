@@ -202,7 +202,7 @@ Dark and light are designed together as equals, and the app follows the system s
 
 **Character:** One family in two cuts. The mono's 0/O, 1/l/I and quote forms are distinct by design, so values are unambiguous. The sans, from the same family, makes chrome and code read as one system. Both are bundled as Latin subsets under the SIL OFL 1.1 (ADR 0018).
 
-**Theme fonts (ADR 0031).** A theme may swap the code or interface font. The neon themes (Afterglow, Synth Dusk, Ultraviolet, Night City) set the code font to JetBrains Mono, bundled for its ligatures, which the "Font ligatures" setting can turn off. Symbols Nerd Font Mono sits behind every code font only to draw Nerd Font icons the code prints; its `unicode-range` covers those icons alone, so it never replaces a letter. Whatever the font, the code line stays 24px, so results keep their baselines.
+**Theme fonts (ADR 0031).** A theme may swap the code or interface font. The neon themes (Afterglow, Synth Dusk, Ultraviolet, Night City, Retrowave) set the code font to JetBrains Mono, bundled for its ligatures, which the "Font ligatures" setting can turn off. Symbols Nerd Font Mono sits behind every code font only to draw Nerd Font icons the code prints; its `unicode-range` covers those icons alone, so it never replaces a letter. Whatever the font, the code line stays 24px, so results keep their baselines.
 
 ### Hierarchy
 

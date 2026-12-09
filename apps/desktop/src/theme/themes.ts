@@ -8,6 +8,7 @@
 // loaded when the theme is chosen (ADR 0031). Colour values must be plain
 // colours: a `url(...)` would make the window fetch from the network, so
 // anything else is dropped. Font files are read through IPC, never by URL.
+// The "Glow brightness" setting is applied here too, as `--glow-amount`.
 // Talks to: `theme.ts` (applying tokens), `ipc.userThemes`, `ipc.themeFont`,
 // the settings store.
 
@@ -205,6 +206,11 @@ export function startThemes(ipc: Ipc, settings: Store<Settings>): Themes {
   };
 
   const apply = () => {
+    // Scales the theme's glow behind code (`--code-glow` in global.css), for any theme.
+    document.documentElement.style.setProperty(
+      '--glow-amount',
+      `${settings.get()['appearance.glow']}%`,
+    );
     const id = settings.get()['appearance.theme'];
     const option = state.get().options.find((o) => o.id === id);
     const key = `${id}:${state.get().options.length}`;

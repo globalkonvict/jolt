@@ -46,8 +46,19 @@ Chosen option: font families plus font files in theme folders, read through IPC.
 ### Confirmation
 
 - `appdata.rs` tests: theme folders are listed, and `theme_font` refuses paths outside a theme folder, other file types and links.
-- `themes.test.ts`: `extends`, fonts, and font files only in a folder with safe names.
+- `themes.test.ts`: `extends`, fonts, and font files only in a folder with safe names; a `currentColor` glow; the glow brightness reaching `--glow-amount`.
+- `glow.test.ts`: Toggle glow, Brighter glow and Dimmer glow. `e2e/glow.spec.ts`: the computed shadow in Chromium and WebKit, on and off, per token, and with more contrast.
 - `theme.test.ts`: every built-in theme, the new ones included, passes the contrast checks.
+
+### Amendment, 2026-12-09: per-token glow and glow brightness
+
+People asked for a synthwave theme whose code glows like neon, each token in its own colour, and for a way to dim the glow or turn it off.
+
+- `glow` may be the keyword `currentColor`. The editor and the results column set the shadow on every element rather than letting it inherit: Chromium and WebKit both resolve `currentColor` inside `color-mix()` on the element that declares it, so an inherited shadow would take the line's colour, not the token's. Retrowave, a fifth neon theme, uses this.
+- The shadow is one shared custom property, `--code-glow` in `global.css`: a tight core (`0 0 1px`) and a soft halo (`0 0 0.6em`), both `color-mix(in srgb, var(--color-glow) var(--glow-amount), transparent)`. Mixing with `transparent` scales only the alpha, so a theme's glow keeps its hue at every brightness. The two layers were tuned on screenshots in Chromium and WebKit; they keep the single-colour themes close to how they looked with the old one-layer shadow.
+- A setting, "Glow brightness" (`appearance.glow`, 0 to 100 in steps of 10, default 100), becomes `--glow-amount`. 100 is the theme as its author made it, so nobody's theme changed when the setting arrived; 0 draws nothing, the static look. The palette has Toggle glow, Brighter glow and Dimmer glow.
+- With `prefers-contrast: more`, `--code-glow` is `none`.
+- `color-mix()` needs Safari 16.2. In Safari 16.0 and 16.1 the property's value is invalid when it is used, so `text-shadow` falls back to `none`: code shows with no glow, never broken. This was checked by replacing `color-mix` with an unknown function in both engines: the computed shadow was `none` and the editor drew the same pixels as with no glow.
 
 ## Pros and Cons of the Options
 

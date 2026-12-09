@@ -47,9 +47,10 @@ Settings are kept in `settings.json` in the app data folder (the settings page s
 
 ## Appearance
 
-| Key                | Value | Default    | What it does                                                                                                 |
-| ------------------ | ----- | ---------- | ------------------------------------------------------------------------------------------------------------ |
-| `appearance.theme` | text  | `"system"` | Theme. Add your own: drop a Jolt or VS Code colour theme (.json) into the themes folder, then reload themes. |
+| Key                | Value                  | Default    | What it does                                                                                                                         |
+| ------------------ | ---------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `appearance.theme` | text                   | `"system"` | Theme. Add your own: drop a Jolt or VS Code colour theme (.json) into the themes folder, then reload themes.                         |
+| `appearance.glow`  | whole number, 0 to 100 | `100`      | Glow brightness. How brightly code glows in themes with a neon glow, in percent. 100 is the theme as designed; 0 turns the glow off. |
 
 ## Runtimes
 

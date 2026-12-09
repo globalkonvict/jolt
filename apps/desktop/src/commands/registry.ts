@@ -12,6 +12,7 @@ import { keepSelection } from '../bench/kept';
 import { PACKAGES_INPUT_ID } from '../packages/PackagesPanel';
 import type { Controller, Tab } from '../state/controller';
 import { isRunning } from '../state/run';
+import { stepGlow, toggleGlow } from '../theme/glow';
 
 /** What a command can reach when it runs. */
 export interface CommandContext {
@@ -179,6 +180,10 @@ const DEFINITIONS = {
       requestAnimationFrame(() => document.getElementById(PACKAGES_INPUT_ID)?.focus());
     },
   },
+  // The "Glow brightness" setting, from the palette (`theme/glow.ts`).
+  'view.toggleGlow': { menu: 'view', run: ({ controller }) => toggleGlow(controller) },
+  'view.brighterGlow': { menu: 'view', run: ({ controller }) => stepGlow(controller, 1) },
+  'view.dimmerGlow': { menu: 'view', run: ({ controller }) => stepGlow(controller, -1) },
   'tab.next': { menu: 'view', keys: ['Ctrl-Tab'], run: ({ controller }) => controller.cycleTab(1) },
   'tab.previous': {
     menu: 'view',
