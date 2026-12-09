@@ -3,12 +3,12 @@
 //
 // Why it exists: the packages panel and onboarding must be designed, tested
 // and screenshotted in a browser (BUILD_BRIEF section 4.3), where nothing can
-// be installed. Packages are kept in `Storage`; the install plays its phases on
-// timers. `?runtimes=none` in the address starts with no runtime found, so the
+// be installed. Packages are kept in `Storage`; search filters a fixed list, so
+// it works offline; the install plays its phases on timers. `?runtimes=none` in the address starts with no runtime found, so the
 // onboarding screen shows. Formatting returns the code unchanged.
 // Talks to: a `Storage`. Used by `preview.ts`.
 
-import type { Installed, InstalledPackage, Progress } from '@jolt/protocol/ipc';
+import type { Installed, InstalledPackage, PackageHit, Progress } from '@jolt/protocol/ipc';
 import type { Ipc } from './types';
 
 /** The parts of `Ipc` this module provides. */
@@ -17,6 +17,7 @@ export type ToolIpc = Pick<
   | 'runtimes'
   | 'packages'
   | 'changePackages'
+  | 'searchPackages'
   | 'formatCode'
   | 'installNode'
   | 'cancelInstall'
@@ -26,6 +27,23 @@ export type ToolIpc = Pick<
 >;
 
 const PACKAGES = 'jolt-packages';
+/** What the preview's search can find. */
+const REGISTRY: PackageHit[] = [
+  { name: 'chalk', version: '5.4.1', description: 'Terminal string styling done right' },
+  { name: 'date-fns', version: '4.1.0', description: 'Modern JavaScript date utility library' },
+  { name: 'lodash', version: '4.17.21', description: 'Lodash modular utilities.' },
+  { name: 'lodash-es', version: '4.17.21', description: 'Lodash exported as ES modules.' },
+  {
+    name: 'nanoid',
+    version: '5.1.5',
+    description: 'A tiny, secure URL-friendly unique string ID generator',
+  },
+  {
+    name: 'zod',
+    version: '3.25.76',
+    description: 'TypeScript-first schema declaration and validation',
+  },
+];
 /** Pretend archive size, about the size of a real one. */
 const ARCHIVE_BYTES = 48_000_000;
 
@@ -58,6 +76,10 @@ export function previewTools(
       if (action === 'remove') return write(rest);
       const added = names.map((n) => ({ name: bare(n), wanted: '^1.0.0', version: '1.0.0' }));
       write([...rest, ...added].sort((a, b) => a.name.localeCompare(b.name)));
+    },
+    async searchPackages(query) {
+      await wait();
+      return REGISTRY.filter((p) => p.name.includes(query.trim().toLowerCase()));
     },
     formatCode: async (code) => code,
     installNode(onProgress) {

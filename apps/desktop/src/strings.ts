@@ -460,6 +460,10 @@ export const strings = {
     install: 'Install',
     addLabel: 'Packages to install',
     addPlaceholder: 'zod@3 lodash',
+    /** The accessible name of the list of packages found on npm. */
+    suggestions: 'Packages found on npm',
+    searching: 'Searching npm…',
+    noneFound: 'No packages found. Check the spelling, or install the name as typed.',
     empty:
       'No packages yet. Type a name above, or import one in your code and install it when asked.',
     name: 'Package',
@@ -475,7 +479,7 @@ export const strings = {
     removeOne: (name: string) => `Remove ${name}`,
     /** What the panel says about where packages go and how. */
     footnote: (manager: string, scripts: boolean) =>
-      `Installed with ${manager}, never globally. Install scripts are ${scripts ? 'on (change in Settings)' : 'off'}. Folder:`,
+      `Installed with ${manager}, never globally. Install scripts are ${scripts ? 'on (change in Settings)' : 'off'}. Names typed above are searched on registry.npmjs.org. Folder:`,
     /** The package manager each runtime's tab uses. */
     managers: {
       node: 'npm',

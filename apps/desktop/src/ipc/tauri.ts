@@ -10,6 +10,7 @@ import type {
   AppPaths,
   Installed,
   InstalledPackage,
+  PackageHit,
   Progress,
   ProjectRuntime,
   RunStart,
@@ -46,6 +47,7 @@ export const tauriIpc: Ipc = {
   packages: () => invoke<InstalledPackage[]>('packages'),
   changePackages: (action, names, runScripts, runtime) =>
     invoke('change_packages', { action, names, runScripts, runtime }),
+  searchPackages: (query) => invoke<PackageHit[]>('search_packages', { query }),
   formatCode: (code, filename, options, folder, useProject) =>
     invoke<string>('format_code', { code, filename, options, folder, useProject }),
   installNode(onProgress) {
