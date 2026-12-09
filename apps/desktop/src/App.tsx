@@ -26,7 +26,7 @@ import type { Themes } from './theme/themes';
 
 /** Props for {@link App}. */
 export interface AppProps {
-  /** The theme list, for the settings page. */
+  /** The theme list, for the settings page and the theme picker. */
   themes: Themes;
 }
 
@@ -91,7 +91,9 @@ export function App({ themes }: AppProps) {
         <BottomPanel tab={tab} view={view} />
       </div>
       <StatusLine tab={tab} />
-      {context && <Sheets context={context} onRun={(id) => runCommand(id, 'palette')} />}
+      {context && (
+        <Sheets context={context} onRun={(id) => runCommand(id, 'palette')} themes={themes} />
+      )}
     </div>
   );
 }

@@ -90,7 +90,13 @@ Dark, light, and follow-system themes are included. To add a custom theme, drop 
 
 ## The command palette
 
-Press Cmd+Shift+P (Ctrl+Shift+P on Windows and Linux) (or Cmd+K / `Ctrl+K`) to open the command palette and run any command by name or keyword. Press F1 or see [Keyboard shortcuts](/docs/shortcuts/) for the full shortcut list.
+Press Cmd+Shift+P (Ctrl+Shift+P on Windows and Linux) (or Cmd+K / `Ctrl+K`), or click **Commands** at the right end of the status line, to open the command palette and run any command by name or keyword. Each row shows every shortcut the command has.
+
+To find a command by its shortcut, type the shortcut: `cmd s`, `⌘S`, `ctrl+shift+p` and `f9` all work, in macOS symbols or in Ctrl, Alt and Shift words.
+
+Run **Change theme…** to list the themes: the system's, the built-in ones, then yours. Up and Down preview each theme on the whole window. Enter keeps it, and Escape goes back to the theme you had.
+
+Press F1 or see [Keyboard shortcuts](/docs/shortcuts/) for the full shortcut list.
 
 ## The `jolt` command
 

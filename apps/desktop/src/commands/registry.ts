@@ -178,6 +178,7 @@ const DEFINITIONS = {
       requestAnimationFrame(() => document.getElementById(SETTINGS_SEARCH_ID)?.focus());
     },
   },
+  'view.theme': { menu: 'view', run: ({ controller }) => controller.openSheet('themes') },
   'view.panel': { menu: 'view', keys: ['Mod-j'], run: ({ controller }) => controller.showPanel() },
   'view.console': { menu: 'view', run: ({ controller }) => controller.showPanel('console') },
   'view.inspector': { menu: 'view', run: ({ controller }) => controller.showPanel('inspector') },

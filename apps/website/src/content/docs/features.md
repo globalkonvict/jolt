@@ -117,7 +117,7 @@ Customize the code font (defaulting to bundled Atkinson Hyperlegible Mono), font
 
 ### Keyboard navigation and command palette
 
-Reach every action from the command palette with Cmd+Shift+P or Cmd+K (Ctrl+Shift+P or Ctrl+K on Windows and Linux), from the native menu bar, or via [keyboard shortcuts](/docs/shortcuts/). Navigate between the editor, results, and inspector with the keyboard, and zoom the window in or out with Cmd+=, Cmd+-, and Cmd+0 (Ctrl+=, Ctrl+-, and Ctrl+0 on Windows and Linux).
+Reach every action from the command palette with Cmd+Shift+P or Cmd+K (Ctrl+Shift+P or Ctrl+K on Windows and Linux) or the **Commands** button in the status line, from the native menu bar, or via [keyboard shortcuts](/docs/shortcuts/). Type a shortcut such as `cmd s` in the palette to find its command, or run **Change theme…** to preview themes as you move through them. Navigate between the editor, results, and inspector with the keyboard, and zoom the window in or out with Cmd+=, Cmd+-, and Cmd+0 (Ctrl+=, Ctrl+-, and Ctrl+0 on Windows and Linux).
 
 ### Readable settings file
 
