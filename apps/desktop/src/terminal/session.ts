@@ -173,12 +173,15 @@ export async function openTerminal(
         term.write(event.data);
         return;
       }
+      // The backend keeps an exited session (and, on Windows, its reader) until it is closed.
       ended = true;
+      if (id !== null) ipc.terminalClose(id).catch(ignore);
       id = null;
       setStatus({ kind: 'ended', code: event.code });
     };
     ipc.terminalOpen(spec, onEvent).then(
       (opened) => {
+        // Replaced, or exited before its id arrived: close it now.
         if (mine !== generation || ended) {
           ipc.terminalClose(opened).catch(ignore);
           return;
