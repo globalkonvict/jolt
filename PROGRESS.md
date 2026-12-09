@@ -6,7 +6,7 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 
 - **Run scope:** this run covers milestones M5, M6, M7 and M8, in order (ADR 0026). Earlier runs: M0 and M1 (ADR 0002), M2 to M4 (ADR 0017).
 - **Active milestone:** none. M8, release readiness and audit, is merged to `main`.
-- **Next action:** none. M8 is done and merged; the build of milestones M0 to M8 is complete. What is left is the owner's (`docs/HANDOFF.md`), summarised in `docs/FINAL_REPORT.md`.
+- **Next action:** review and merge branch `feat/editor-themes-search` (post-0.1.0 features, below). What is left of the 0.1.0 build is the owner's (`docs/HANDOFF.md`), summarised in `docs/FINAL_REPORT.md`.
 
 ## Milestones
 
@@ -21,6 +21,16 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 | M6 — Documentation                 | done   | `484666f`   |
 | M7 — Website                       | done   | `a42bec7`   |
 | M8 — Release readiness and audit   | done   | `73f98b0`   |
+
+## After 0.1.0: requested features (branch `feat/editor-themes-search`)
+
+- [x] Completions as you type, with an on/off setting (`editor.autocomplete`)
+- [x] Line history: every value or print of a loop line, listed under it; the editor makes room so results stay on their lines (e2e test in Chromium and WebKit)
+- [x] Package search from the npm registry's public endpoint, no key (ADR 0030)
+- [x] Extendable themes: fonts, `extends`, theme folders with font files, a `glow` token (ADR 0031)
+- [x] Four neon dark themes, JetBrains Mono with ligatures (setting `editor.ligatures`), Nerd Font symbols
+- [ ] Owner: confirm the CC BY 4.0 icon sets in the bundled Nerd Font (ADR 0031)
+- [ ] Recapture `docs/screenshots/` (`pnpm screenshots`) and an Impeccable critique of the new surfaces
 
 ## M0 checklist (BUILD_BRIEF section 15)
 

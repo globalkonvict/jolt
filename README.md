@@ -29,11 +29,13 @@ Installers are on the [releases page](https://github.com/globalkonvict/jolt/rele
 - **Compare runtimes:** run one tab on two or three runtimes and see the lines that differ.
 - **Benchmark** two selections against each other.
 - **A console** with the line each message came from, including `console.table` and groups.
-- **npm packages:** missing imports are detected and installed into a folder of Jolt's own, never into your project.
+- **Every pass of a loop:** open a line's history to list each value or print it produced.
+- **npm packages:** search the registry as you type; missing imports are detected and installed into a folder of Jolt's own, never into your project.
 - **Project mode:** open a folder, and its relative imports, `node_modules` and runtime version apply.
 - **Environment variables,** per tab or from a `.env` file, and Deno permission switches.
 - **Safe to experiment:** a time limit stops runaway loops, and everything your code started is stopped with it.
-- **Snippets, formatting, themes** (dark, light, your own, or VS Code themes), a command palette and a native menu.
+- **Completions as you type,** snippets, formatting, a command palette and a native menu.
+- **Themes:** dark, light, four neon dark themes, your own (with their own fonts), or VS Code themes. Ligatures and Nerd Font icons included.
 - **Private:** no account, no telemetry, and no network use except what you ask for.
 - **The `jolt` command** runs a file through the same engine in a terminal.
 

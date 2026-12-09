@@ -4,6 +4,19 @@ All notable changes to Jolt are recorded here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+
+- Completions as you type: names from your code, keywords, snippets and the JavaScript globals that Node.js, Bun and Deno share. "Suggest completions" in Settings turns them off.
+- A line that runs in a loop lists every value or print it produced: open it from the arrow beside its result, or with the Right arrow key in the results column. The code below moves down to make room, so other results stay on their lines.
+- The packages panel suggests packages from the npm registry as you type a name. Searching sends what you type to `registry.npmjs.org`, and only then (ADR 0030).
+- Four dark themes: Afterglow, Synth Dusk, Ultraviolet and Night City, three of them with a neon glow behind the code.
+- Themes can choose a code and interface font, build on any built-in theme with `extends`, and ship font files in a theme folder (ADR 0031).
+- JetBrains Mono is bundled for its ligatures, with a "Font ligatures" setting, and Nerd Font icons show in every code font.
+
+### Changed
+
+- Console output from a loop is counted (`×3`) like values, instead of showing only the last print.
+
 ## [0.1.0] - 2026-12-05
 
 The first release. The installers are not signed yet; the [install guide](https://jolt.sarthakwarlock.workers.dev/docs/install/#opening-an-unsigned-build) says how to open them.
