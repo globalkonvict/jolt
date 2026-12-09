@@ -68,6 +68,10 @@ Packages install into Jolt's own folder using npm or Bun—never globally and ne
 
 Press Cmd+O (Ctrl+O on Windows and Linux) to open a folder as the working directory. Relative imports, the project's `node_modules`, and the project's requested runtime version (`.nvmrc`, `.node-version`, `.tool-versions`, `package.json` `engines`, or Volta) apply automatically. Jolt never modifies a project folder unless you explicitly ask.
 
+## The terminal
+
+Press `` Ctrl+` `` (on every platform) to open a terminal in the bottom panel, beside the console, inspector and packages. It runs your login shell, or the one you pick in its toolbar, in the tab's project folder or your home folder. The shell keeps its keys, Escape and Tab included; `` Ctrl+` `` takes you back to the code. Its font size, cursor, scrollback and screen reader support are in [Settings](/docs/settings/).
+
 ## Environment variables and Deno permissions
 
 Set environment variables for the current tab with Cmd+Shift+E (Ctrl+Shift+E on Windows and Linux). For variables every tab gets, run **Environment variables for every tab…** from the command palette. You can also attach a `.env` file to a tab, which is read before each run. Variables are stored locally (mode 0600) and never logged; tab variables override `.env` files, which override global variables.

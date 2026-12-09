@@ -6,6 +6,7 @@ All notable changes to Jolt are recorded here. The format follows [Keep a Change
 
 ### Added
 
+- A terminal in the bottom panel, beside Console, Inspector and Packages: `` Ctrl+` `` opens it and takes you back to the code. It runs your login shell or one you choose, starts in the tab's project folder, and keeps running while hidden. Its settings are under Settings, Terminal.
 - Completions as you type: names from your code, keywords, snippets and the JavaScript globals that Node.js, Bun and Deno share. "Suggest completions" in Settings turns them off.
 - A line that runs in a loop lists every value or print it produced: open it from the arrow beside its result, or with the Right arrow key in the results column. The code below moves down to make room, so other results stay on their lines.
 - The packages panel suggests packages from the npm registry as you type a name. Searching sends what you type to `registry.npmjs.org`, and only then (ADR 0030).
