@@ -1,0 +1,38 @@
+{
+  "name": "Retrowave",
+  "kind": "dark",
+  "fonts": {
+    "code": "JetBrains Mono"
+  },
+  "colors": {
+    "ground": "#20163d",
+    "panel": "#271b49",
+    "raised": "#2f2255",
+    "ink": "#f6eeff",
+    "ink-muted": "#b6a8d8",
+    "rule": "#38295e",
+    "rule-strong": "#8b78bf",
+    "strip": "#51186a",
+    "strip-ink": "#fff0fa",
+    "strip-ink-muted": "#f1c7e7",
+    "strip-hover": "#62207f",
+    "accent": "#ff6ad5",
+    "selection": "#3d2865",
+    "active-line": "#281c4a",
+    "error": "#ff7d8d",
+    "error-ground": "#3a1431",
+    "warning": "#ffd35e",
+    "warning-ground": "#352617",
+    "glow": "currentColor"
+  },
+  "syntax": {
+    "keyword": "#ff6ad5",
+    "string": "#ffa45c",
+    "number": "#ffe066",
+    "comment": "#a092cc",
+    "function": "#4ff3ff",
+    "type": "#c895ff",
+    "property": "#fbd3ff",
+    "punctuation": "#b6a8d8"
+  }
+}

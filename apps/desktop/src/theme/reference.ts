@@ -29,7 +29,7 @@ const COLOR_USES: Record<keyof typeof dark.colors, string> = {
   'error-ground': 'The background behind an error.',
   warning: '`console.warn`, runtime warnings and missing packages.',
   'warning-ground': 'The background behind a warning, and lines that differ in compare mode.',
-  glow: 'A soft glow around code text, for neon themes. `transparent` turns it off.',
+  glow: 'A soft glow around code text, for neon themes. `currentColor` makes each token glow in its own colour; `transparent` turns it off. The "Glow brightness" setting scales it.',
 };
 
 const SYNTAX_USES: Record<keyof typeof dark.syntax, string> = {

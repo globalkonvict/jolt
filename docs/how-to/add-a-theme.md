@@ -38,7 +38,7 @@ If a file cannot be used, Settings lists it with the reason, for example "It has
 }
 ```
 
-The ids are `dark`, `light`, `afterglow`, `synthDusk`, `ultraviolet` and `nightCity`.
+The ids are `dark`, `light`, `afterglow`, `synthDusk`, `ultraviolet`, `nightCity` and `retrowave`.
 
 ### Choose fonts, and ship them with the theme
 
@@ -76,7 +76,13 @@ themes/
 
 ### Glow
 
-The `glow` colour draws a soft light behind code text, as the neon themes do. Use a colour with some transparency, such as `#b14dff59`, or `transparent` for none.
+The `glow` colour draws a soft light behind code text, as the neon themes do. It takes one of:
+
+- a colour with some transparency, such as `#b14dff59`, so all code glows in that one colour;
+- `currentColor`, so each token glows in its own colour: keywords in the keyword colour, strings in the string colour. Retrowave does this. The glow is as strong as the text, so check that your code still reads well;
+- `transparent`, for no glow.
+
+The "Glow brightness" setting (Settings, Appearance, and Toggle glow, Brighter glow and Dimmer glow in the command palette) scales whatever you choose, from 100 % (your theme as you made it) down to 0 % (no glow). There is no glow when the system asks for more contrast.
 
 ## Add a built-in theme
 

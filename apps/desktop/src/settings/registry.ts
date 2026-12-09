@@ -113,6 +113,15 @@ export const SETTINGS = {
   'format.singleQuotes': { section: 'formatting', kind: 'boolean', default: true },
   // User theme files add more values at run time, so this one is checked by `theme.ts`.
   'appearance.theme': { section: 'appearance', kind: 'text', default: 'system' },
+  // Percent of the theme's own glow; 100 is the theme as designed, 0 the static look.
+  'appearance.glow': {
+    section: 'appearance',
+    kind: 'number',
+    default: 100,
+    min: 0,
+    max: 100,
+    step: 10,
+  },
   'runtimes.preferred': {
     section: 'runtimes',
     kind: 'choice',

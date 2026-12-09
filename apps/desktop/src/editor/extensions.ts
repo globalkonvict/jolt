@@ -121,12 +121,10 @@ const theme = EditorView.theme({
     fontSize: 'var(--code-size)',
     lineHeight: 'var(--code-line)',
   },
-  // `glow` is transparent unless a theme sets it: the neon themes' afterglow on code.
-  '.cm-content': {
-    padding: 'var(--space-2) 0',
-    caretColor: 'var(--color-ink)',
-    textShadow: '0 0 0.5em var(--color-glow)',
-  },
+  '.cm-content': { padding: 'var(--space-2) 0', caretColor: 'var(--color-ink)' },
+  // The theme's glow (global.css), set on every token: Chromium and WebKit resolve a `currentColor`
+  // glow where it is declared, so an inherited one would glow in the line's colour, not the token's.
+  '.cm-content, .cm-content *': { textShadow: 'var(--code-glow)' },
   // 4px here plus 4px of gutter padding: the code keeps a gap from the line numbers when scrolled sideways.
   '.cm-line': { padding: '0 var(--space-3) 0 var(--space-1)' },
   '.cm-cursor': { borderLeftColor: 'var(--color-ink)', borderLeftWidth: '2px' },

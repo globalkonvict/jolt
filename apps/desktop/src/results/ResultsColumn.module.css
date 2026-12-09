@@ -9,8 +9,13 @@
   font-family: var(--font-code);
   font-size: var(--code-size);
   line-height: var(--code-line);
-  /* Transparent unless a theme sets it, as in the editor. */
-  text-shadow: 0 0 0.5em var(--color-glow);
+}
+
+/* The theme's glow, on every element as in the editor (extensions.ts says why), so each value
+ * glows in its own colour. */
+.column,
+.column * {
+  text-shadow: var(--code-glow);
 }
 
 .inner {

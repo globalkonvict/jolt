@@ -80,6 +80,20 @@
   --panel-bar-height: 28px;
 
   --duration-quick: 100ms;
+
+  /* The glow behind code (ADR 0031): a tight core and a soft halo of the theme's `glow` colour,
+   * scaled by the "Glow brightness" setting (`--glow-amount`, set by themes.ts). A webview
+   * without color-mix() (Safari before 16.2) finds the value invalid and draws no glow. */
+  --code-glow:
+    0 0 1px color-mix(in srgb, var(--color-glow) var(--glow-amount), transparent),
+    0 0 0.6em color-mix(in srgb, var(--color-glow) var(--glow-amount), transparent);
+}
+
+/* Asked for more contrast: no glow, whatever the theme or the setting. */
+@media (prefers-contrast: more) {
+  :root {
+    --code-glow: none;
+  }
 }
 
 *,

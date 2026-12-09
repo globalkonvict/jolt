@@ -38,6 +38,9 @@ const COMMAND_KEYWORDS: Partial<Record<CommandId, string>> = {
   'view.packages': 'npm dependencies modules install',
   'snippet.open': 'library templates',
   'help.shortcuts': 'keys keyboard hotkeys keybindings',
+  'view.toggleGlow': 'neon shadow brightness static off on',
+  'view.brighterGlow': 'neon shadow brightness more increase',
+  'view.dimmerGlow': 'neon shadow brightness less decrease',
 };
 
 /** Text shown by the app, grouped by where it appears. */
@@ -328,6 +331,9 @@ export const strings = {
     'view.console': 'Show the console',
     'view.inspector': 'Show the inspector',
     'view.packages': 'Show packages',
+    'view.toggleGlow': 'Toggle glow',
+    'view.brighterGlow': 'Brighter glow',
+    'view.dimmerGlow': 'Dimmer glow',
     'tab.next': 'Next tab',
     'tab.previous': 'Previous tab',
     'help.shortcuts': 'Keyboard shortcuts',
@@ -643,6 +649,11 @@ export const strings = {
         label: 'Theme',
         help: 'Add your own: drop a Jolt or VS Code colour theme (.json) into the themes folder, then reload themes.',
         keywords: 'colours colors dark light',
+      },
+      'appearance.glow': {
+        label: 'Glow brightness',
+        help: 'How brightly code glows in themes with a neon glow, in percent. 100 is the theme as designed; 0 turns the glow off.',
+        keywords: 'neon shadow static',
       },
       'runtimes.preferred': {
         label: 'Runtime for new tabs',

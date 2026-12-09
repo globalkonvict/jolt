@@ -12,6 +12,7 @@ import afterglow from './afterglow.json';
 import dark from './dark.json';
 import light from './light.json';
 import nightCity from './night-city.json';
+import retrowave from './retrowave.json';
 import synthDusk from './synth-dusk.json';
 import ultraviolet from './ultraviolet.json';
 
@@ -63,6 +64,7 @@ export const THEMES = {
   synthDusk: synthDusk as Theme,
   ultraviolet: ultraviolet as Theme,
   nightCity: nightCity as Theme,
+  retrowave: retrowave as Theme,
 } satisfies Record<string, Theme>;
 
 /** Characters that could end a CSS value early; font names never need them. */
