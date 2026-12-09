@@ -1,9 +1,10 @@
 //! The Jolt desktop app's Rust side: Tauri commands over `jolt-core`.
 //!
 //! Why it exists: the frontend runs in the system webview and cannot start
-//! processes; these commands let it list runtimes and run code. They stay thin:
-//! the run loop, timeouts and cleanup live in `jolt_core::session`, where they
-//! are tested without a window (BUILD_BRIEF section 4.1).
+//! processes; these commands let it list runtimes and run code (the terminal
+//! panel's are in `terminal.rs`). They stay thin: the run loop, timeouts and
+//! cleanup live in `jolt_core::session`, where they are tested without a
+//! window (BUILD_BRIEF section 4.1).
 //! Talks to: the frontend through Tauri's IPC (`apps/desktop/src/ipc/tauri.ts`)
 //! and `jolt_core`. Command reference: `docs/reference/ipc.md`.
 #![deny(missing_docs)]
@@ -12,6 +13,7 @@
 
 mod files;
 mod measure;
+mod terminal;
 mod tools;
 
 use jolt_core::appdata::AppData;
@@ -20,6 +22,7 @@ use jolt_core::product::product;
 use jolt_core::protocol::Event;
 use jolt_core::runtimes::{DetectOptions, Installed, detect};
 use jolt_core::session::{RunSpec, RunStart, Session};
+use jolt_core::terminal::Terminals;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -118,6 +121,7 @@ fn main() {
                 install_lock: Mutex::new(()),
                 install_cancel: AtomicBool::new(false),
             });
+            app.manage(Terminals::default());
             let documents = match measure::data_dir() {
                 Some(_) => data.clone(),
                 None => app.path().document_dir().unwrap_or_else(|_| data.clone()),
@@ -158,6 +162,11 @@ fn main() {
             tools::open_link,
             measure::measuring,
             measure::measure_report,
+            terminal::terminal_shells,
+            terminal::terminal_open,
+            terminal::terminal_write,
+            terminal::terminal_resize,
+            terminal::terminal_close,
         ])
         .build(tauri::generate_context!())
         .unwrap_or_else(|error| {
@@ -165,11 +174,14 @@ fn main() {
             std::process::exit(1);
         });
     app.run(|handle, event| {
-        // Tauri may exit without running destructors, so stop every runner here.
-        if let RunEvent::Exit = event
-            && let Some(app) = handle.try_state::<App>()
-        {
-            app.session().shutdown();
+        // Tauri may exit without running destructors, so stop every runner and shell here.
+        if let RunEvent::Exit = event {
+            if let Some(app) = handle.try_state::<App>() {
+                app.session().shutdown();
+            }
+            if let Some(terminals) = handle.try_state::<Terminals>() {
+                terminals.close_all();
+            }
         }
     });
 }

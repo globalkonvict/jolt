@@ -15,6 +15,7 @@ All notable changes to Jolt are recorded here. The format follows [Keep a Change
 - Retrowave, a dark synthwave theme in hot pink, electric cyan and sunset yellow, where each token glows in its own colour. A theme asks for that with `"glow": "currentColor"`.
 - A "Glow brightness" setting (Settings, Appearance) dims the glow of every neon theme, down to 0 for no glow at all, and the palette has Toggle glow, Brighter glow and Dimmer glow. The glow is off when the system asks for more contrast.
 - The command palette has a **Commands** button in the status line, finds a command when you type its shortcut (`cmd s`, `⌘S`, `ctrl+shift+p`, `f9`), and shows every shortcut a command has. Its new "Change theme…" command previews each theme as you move through the list.
+- The terminal panel's backend: the desktop app finds the installed shells and runs the one you pick in a pseudo-terminal.
 
 ### Changed
 
