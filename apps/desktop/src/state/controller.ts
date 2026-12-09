@@ -34,6 +34,7 @@ export type { Tab } from './session';
 /** A floating sheet: at most one is open. */
 export type SheetKind =
   | 'palette'
+  | 'themes'
   | 'shortcuts'
   | 'snippets'
   | 'saveSnippet'

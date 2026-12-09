@@ -4,10 +4,14 @@
 // finished with an error, stopped and why, syntax error, edited since the last
 // run in manual mode, no runtime, browser preview) are said here in plain
 // words, beside the tab's project folder, runtime and mode, and announced
-// to screen readers through a polite live region.
-// Talks to: the controller.
+// to screen readers through a polite live region. It ends with a button that
+// opens the command palette and shows its shortcut, so a mouse user finds
+// the palette and learns the key.
+// Talks to: the controller, the command registry (the palette's shortcuts).
 
 import { FolderOpen } from 'lucide-react';
+import { label } from '../commands/keys';
+import { keysOf } from '../commands/useCommands';
 import { DENO_PERMISSIONS, type Settings } from '../settings/registry';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
@@ -111,9 +115,23 @@ export function StatusLine({ tab }: StatusLineProps) {
       <span className={styles.item}>
         {mode === 'live' ? strings.strip.live : strings.strip.manual}
       </span>
+      <span className={styles.item}>
+        <button
+          type="button"
+          className={`${styles.itemButton} ${styles.words}`}
+          title={strings.palette.buttonTitle(paletteKeys.join(', '))}
+          onClick={() => controller.openSheet('palette')}
+        >
+          {strings.palette.button}
+          <kbd className={styles.shortcut}>{paletteKeys[0]}</kbd>
+        </button>
+      </span>
     </footer>
   );
 }
+
+/** The palette's shortcuts as this computer shows them, such as `⇧⌘P`. */
+const paletteKeys = keysOf('view.palette').map((key) => label(key));
 
 /** The last part of a folder path, as shown in the status line. */
 function folderName(folder: string): string {

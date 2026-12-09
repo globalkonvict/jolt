@@ -35,6 +35,7 @@ const COMMAND_KEYWORDS: Partial<Record<CommandId, string>> = {
   'env.global': 'global all',
   'packages.installMissing': 'npm dependencies modules',
   'view.settings': 'preferences options font theme',
+  'view.theme': 'appearance colours colors dark light',
   'view.packages': 'npm dependencies modules install',
   'snippet.open': 'library templates',
   'help.shortcuts': 'keys keyboard hotkeys keybindings',
@@ -324,6 +325,7 @@ export const strings = {
     'packages.installMissing': 'Install missing packages',
     'view.palette': 'Command palette',
     'view.settings': 'Settings',
+    'view.theme': 'Change theme…',
     'view.panel': 'Show or hide the bottom panel',
     'view.console': 'Show the console',
     'view.inspector': 'Show the inspector',
@@ -394,9 +396,20 @@ export const strings = {
   },
   palette: {
     title: 'Command palette',
-    placeholder: 'Type a command',
+    placeholder: 'Type a command or its shortcut',
     /** Shown when nothing matches. */
     none: (query: string) => `No command matches “${query}”.`,
+    /** The status-line button that opens the palette, for mouse users. */
+    button: 'Commands',
+    /** Its tooltip, with the palette's shortcuts. */
+    buttonTitle: (keys: string) => `Command palette (${keys})`,
+    /** The theme picker's field and list. */
+    themeLabel: 'Theme',
+    themePlaceholder: 'Type a theme. Up and Down preview it, Enter keeps it.',
+    /** Shown when no theme matches. */
+    themeNone: (query: string) => `No theme matches “${query}”.`,
+    /** Beside the theme in use. */
+    current: 'Current',
     shortcutsNote:
       'Every command is also in the command palette. Cmd on macOS is Ctrl on Windows and Linux.',
     /** macOS only: Tab skips buttons unless the system setting is on. */

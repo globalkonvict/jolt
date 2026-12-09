@@ -171,6 +171,11 @@ export interface Themes {
   state: Store<ThemesState>;
   /** Reads the themes folder again and re-applies the chosen theme. */
   reload(): Promise<void>;
+  /**
+   * Shows a theme without choosing it, as the theme picker moves through its list.
+   * @param id an option's id; null shows the chosen theme again
+   */
+  preview(id: string | null): void;
 }
 
 /**
@@ -204,12 +209,8 @@ export function startThemes(ipc: Ipc, settings: Store<Settings>): Themes {
     }
   };
 
-  const apply = () => {
-    const id = settings.get()['appearance.theme'];
+  const show = (id: string) => {
     const option = state.get().options.find((o) => o.id === id);
-    const key = `${id}:${state.get().options.length}`;
-    if (key === applied) return;
-    applied = key;
     stopFollowing?.();
     stopFollowing = null;
     // An unknown id (a theme file since removed) falls back to the system's.
@@ -217,6 +218,21 @@ export function startThemes(ipc: Ipc, settings: Store<Settings>): Themes {
       applyTheme(option.theme);
       void loadFonts(option.theme.fonts?.files ?? []);
     } else stopFollowing = followSystem();
+  };
+
+  const apply = () => {
+    const id = settings.get()['appearance.theme'];
+    const key = `${id}:${state.get().options.length}`;
+    if (key === applied) return;
+    applied = key;
+    show(id);
+  };
+
+  const preview = (id: string | null) => {
+    // Whatever shows now, the next apply shows the chosen theme again.
+    applied = '';
+    if (id === null) apply();
+    else show(id);
   };
 
   const reload = async () => {
@@ -240,5 +256,5 @@ export function startThemes(ipc: Ipc, settings: Store<Settings>): Themes {
   apply();
   settings.subscribe(apply);
   void reload();
-  return { state, reload };
+  return { state, reload, preview };
 }
