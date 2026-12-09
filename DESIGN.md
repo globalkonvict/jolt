@@ -315,6 +315,7 @@ A 3px plum bar at the left edge of the results column, inset 2px top and bottom,
 - When focus arrives in the editor by Tab, it says how to leave: Escape, then Tab.
 - It says what the run did and what to do next: finished, finished with an error at line N, stopped and why, syntax error, or edited since the last run.
 - Failures are set in error red. The runtime and the mode follow on the right.
+- It ends with **Commands** and the palette's shortcut in the mono: a quiet text button, like the folder, that opens the palette for mouse users and teaches its key. Its title lists every palette shortcut. It sits here, not on the strip, because the strip is kept for the tabs and the run controls.
 
 ## Website
 

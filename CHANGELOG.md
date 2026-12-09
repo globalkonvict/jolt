@@ -12,6 +12,7 @@ All notable changes to Jolt are recorded here. The format follows [Keep a Change
 - Four dark themes: Afterglow, Synth Dusk, Ultraviolet and Night City, three of them with a neon glow behind the code.
 - Themes can choose a code and interface font, build on any built-in theme with `extends`, and ship font files in a theme folder (ADR 0031).
 - JetBrains Mono is bundled for its ligatures, with a "Font ligatures" setting, and Nerd Font icons show in every code font.
+- The command palette has a **Commands** button in the status line, finds a command when you type its shortcut (`cmd s`, `⌘S`, `ctrl+shift+p`, `f9`), and shows every shortcut a command has. Its new "Change theme…" command previews each theme as you move through the list.
 
 ### Changed
 
