@@ -41,6 +41,7 @@ Every command is also in the command palette (Cmd+Shift+P or Ctrl+Shift+P). The 
 | Command palette               | `⇧⌘P` or `⌘K` | `Ctrl+Shift+P` or `Ctrl+K` |
 | Settings                      | `⌘,`          | `Ctrl+,`                   |
 | Show or hide the bottom panel | `⌘J`          | `Ctrl+J`                   |
+| Show or hide the terminal     | `` ⌃` ``      | `` Ctrl+` ``               |
 | Next tab                      | `⌃⇥`          | `Ctrl+Tab`                 |
 | Previous tab                  | `⌃⇧⇥`         | `Ctrl+Shift+Tab`           |
 
@@ -50,16 +51,18 @@ Every command is also in the command palette (Cmd+Shift+P or Ctrl+Shift+P). The 
 | ------------------ | ----- | ----------------- |
 | Keyboard shortcuts | `F1`  | `F1`              |
 
-## Editor and results
+## Editor, results and terminal
 
-| Command                                        | macOS         | Windows and Linux      |
-| ---------------------------------------------- | ------------- | ---------------------- |
-| Leave the code for the results                 | `Esc, then ⇥` | `Esc, then Tab`        |
-| Move between results                           | `↑ ↓`         | `Up, Down`             |
-| Inspect the focused result                     | `↩`           | `Enter`                |
-| Open or close a value in the inspector         | `← →`         | `Left, Right`          |
-| Close the focused tab                          | `⌦`           | `Delete`               |
-| Add a selection for a benchmark with the mouse | `⌘-drag`      | `Ctrl-drag`            |
-| Zoom the window in, out, back to 100%          | `⌘= ⌘- ⌘0`    | `Ctrl+= Ctrl+- Ctrl+0` |
+| Command                                                                       | macOS                              | Windows and Linux             |
+| ----------------------------------------------------------------------------- | ---------------------------------- | ----------------------------- |
+| Leave the code for the results                                                | `Esc, then ⇥`                      | `Esc, then Tab`               |
+| Move between results                                                          | `↑ ↓`                              | `Up, Down`                    |
+| Inspect the focused result                                                    | `↩`                                | `Enter`                       |
+| Open or close a value in the inspector                                        | `← →`                              | `Left, Right`                 |
+| Close the focused tab                                                         | `⌦`                                | `Delete`                      |
+| Add a selection for a benchmark with the mouse                                | `⌘-drag`                           | `Ctrl-drag`                   |
+| Zoom the window in, out, back to 100%                                         | `⌘= ⌘- ⌘0`                         | `Ctrl+= Ctrl+- Ctrl+0`        |
+| Leave the terminal for the code                                               | `` ⌃` ``                           | `` Ctrl+` ``                  |
+| Keys the terminal leaves to the app; the shell gets the rest, Esc and Tab too | `` ⌃`, ⇧⌘P and every ⌘ shortcut `` | `` Ctrl+` and Ctrl+Shift+P `` |
 
 On macOS, if Tab skips buttons, turn on Keyboard navigation in System Settings, Keyboard, or press Option+Tab.

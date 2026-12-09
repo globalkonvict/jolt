@@ -122,7 +122,8 @@ test('settings apply at once, narrow by search and close with Escape', async ({ 
   const search = page.getByRole('searchbox', { name: 'Search settings' });
   await expect(search).toBeFocused();
   await search.fill('font size');
-  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Editor']);
+  // The code's font size, and the terminal's.
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Editor', 'Terminal']);
   // The index marks the section in view.
   await expect(page.getByRole('link', { name: 'Editor' })).toHaveAttribute('aria-current', 'true');
   const size = page.getByRole('spinbutton', { name: 'Code font size' });
