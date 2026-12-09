@@ -197,6 +197,32 @@ describe('controller', () => {
     expect(ipc.runs.at(-1)?.spec).toMatchObject({ tab: second, code: '2' });
   });
 
+  it('keeps Settings as one tab after the code tabs: shown, left, cycled through and closed', async () => {
+    const { controller } = await ready();
+    const state = () => controller.app.get();
+    controller.showScreen('settings');
+    controller.showScreen('settings');
+    expect(state()).toMatchObject({ screen: 'settings', settingsOpen: true });
+    // Going back to the code is switching tabs: Settings stays open.
+    controller.showScreen('workspace');
+    expect(state()).toMatchObject({ screen: 'workspace', settingsOpen: true });
+    // Ctrl+Tab goes along the strip: the code tabs, then Settings, then round again.
+    const second = controller.newTab('2');
+    controller.cycleTab(1);
+    expect(state()).toMatchObject({ screen: 'settings', activeId: second });
+    controller.cycleTab(1);
+    expect(state()).toMatchObject({ screen: 'workspace', activeId: 't1' });
+    controller.cycleTab(-1);
+    expect(state().screen).toBe('settings');
+    // Closing it goes back to the code tab it was over, and leaves every code tab open.
+    controller.closeSettings();
+    expect(state()).toMatchObject({ screen: 'workspace', settingsOpen: false, activeId: 't1' });
+    expect(state().tabs.map((t) => t.id)).toEqual(['t1', second]);
+    controller.cycleTab(1);
+    controller.cycleTab(1);
+    expect(state()).toMatchObject({ screen: 'workspace', activeId: 't1' });
+  });
+
   it('runs a tab when it is first shown, and not again', async () => {
     const ipc = fakeIpc();
     const controller = createController(ipc, {

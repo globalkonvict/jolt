@@ -10,6 +10,7 @@
 import type { EditorView } from '@codemirror/view';
 import { keepSelection } from '../bench/kept';
 import { PACKAGES_INPUT_ID } from '../packages/PackagesPanel';
+import { SETTINGS_SEARCH_ID } from '../settings/SettingsPage';
 import type { Controller, Tab } from '../state/controller';
 import { isRunning } from '../state/run';
 
@@ -54,7 +55,11 @@ const DEFINITIONS = {
   'tab.close': {
     menu: 'file',
     keys: ['Mod-w'],
-    run: ({ controller, tab }) => controller.closeTab(tab.id),
+    // With Settings shown, its tab is the one on screen; the code tab under it stays.
+    run: ({ controller, tab }) =>
+      controller.app.get().screen === 'settings'
+        ? controller.closeSettings()
+        : controller.closeTab(tab.id),
   },
   'tab.reopen': {
     menu: 'file',
@@ -166,7 +171,11 @@ const DEFINITIONS = {
   'view.settings': {
     menu: 'view',
     keys: ['Mod-,'],
-    run: ({ controller }) => controller.showScreen('settings'),
+    run: ({ controller }) => {
+      controller.showScreen('settings');
+      // Opened again, the page is already there; after any sheet has handed focus back, search takes it.
+      requestAnimationFrame(() => document.getElementById(SETTINGS_SEARCH_ID)?.focus());
+    },
   },
   'view.panel': { menu: 'view', keys: ['Mod-j'], run: ({ controller }) => controller.showPanel() },
   'view.console': { menu: 'view', run: ({ controller }) => controller.showPanel('console') },

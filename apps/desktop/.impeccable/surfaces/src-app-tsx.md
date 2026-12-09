@@ -116,7 +116,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
    - **Environment:** empty up to about 50 variables. Lines it cannot read are marked at their line.
    - **The browser preview** shows all of these from stand-ins. `?runtimes=none` opens onboarding.
 6. **Interaction and layout.**
-   - **Settings** replaces the workspace (editor and results) and keeps the strip and status line. It opens with Cmd/Ctrl+, the palette or the menu, and closes with Escape or the strip's back control.
+   - **Settings** replaces the workspace (editor and results) and keeps the strip and status line. It opens with Cmd/Ctrl+, the palette or the menu, in a tab of its own at the end of the strip (changed on 2026-12-09; it was a screen with no tab). Opening it again shows that one tab and puts the keyboard in its search. Escape and the page's "Back to code" go to the code like switching tabs, leaving the tab open; its ×, Delete or Cmd/Ctrl+W close it.
    - **Sheets** open under the strip, about 640px wide, at most 560px high and never past the window; the sheet scrolls and its action row stays pinned. While a form holds unsaved text, a click outside does nothing.
    - **The palette** opens with Cmd/Ctrl+Shift+P or Cmd/Ctrl+K. It filters by words and initials. Up and Down move, Enter runs. Each row shows the title, then its section muted, then the shortcut at the right in the mono.
    - **Tabs** form a WAI-ARIA tablist in the strip:
@@ -130,7 +130,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
    - **Motion:** none beyond the existing quick colour change. Sheets appear at once and respect reduced motion.
 7. **Constraints and open decisions.** These are fixed:
    - The tokens and type stay as they are. New colour pairs go into the contrast test in both themes.
-   - Lucide icons at one stroke weight, only where a word will not fit: close ×, new tab +, back.
+   - Lucide icons at one stroke weight, only where a word will not fit: close ×, new tab +, back. The Settings tab's gear, beside its word, was asked for by the owner.
    - Every string goes in `strings.ts`.
    - Every surface is keyboard-complete and named for screen readers.
    - Sheets are dialogs with a focus trap and return focus when closed.

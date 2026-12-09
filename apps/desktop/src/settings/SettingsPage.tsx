@@ -1,4 +1,4 @@
-// SettingsPage.tsx: every setting, drawn from the registry, in place of the code.
+// SettingsPage.tsx: every setting, drawn from the registry, in the Settings tab.
 //
 // Why it exists: BUILD_BRIEF section 3.2 lists the settings; section 7 says one
 // registry entry gives the settings row. The page is set like a manual's
@@ -6,7 +6,8 @@
 // label, key, help and control on the right. Changes apply at once and are
 // saved to settings.json, whose path closes the page. A few rows act rather
 // than store (reload themes, remove a Node.js Jolt installed, edit global
-// variables); they sit in the section they belong to.
+// variables); they sit in the section they belong to. Back and Escape go to
+// the code like switching tabs; the tab's own × closes it.
 // Talks to: the controller, `registry.ts`, the theme list.
 
 import { ArrowLeft } from 'lucide-react';
@@ -27,6 +28,9 @@ import {
 import { SettingControl } from './SettingControl';
 import styles from './SettingsPage.module.css';
 
+/** The id of the settings search, which takes the keyboard each time Settings is opened. */
+export const SETTINGS_SEARCH_ID = 'settings-search';
+
 /** Props for {@link SettingsPage}. */
 export interface SettingsPageProps {
   /** The theme list, for the theme setting. */
@@ -42,8 +46,9 @@ export function SettingsPage({ themes }: SettingsPageProps) {
   const body = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // The code is hidden now, so the keyboard starts in search instead of nowhere.
-    search.current?.focus();
+    // The code is hidden now, so the keyboard starts in search instead of nowhere,
+    // unless it is moving along the tab strip (the tabs pattern keeps it there).
+    if (!document.activeElement?.closest('[role="tablist"]')) search.current?.focus();
     void controller.ipc.appPaths().then(setPaths, () => setPaths(null));
     const onKey = (event: KeyboardEvent) => {
       if (
@@ -82,6 +87,7 @@ export function SettingsPage({ themes }: SettingsPageProps) {
         </button>
         <input
           ref={search}
+          id={SETTINGS_SEARCH_ID}
           className={styles.search}
           type="search"
           aria-label={strings.settings.search}

@@ -56,6 +56,14 @@
   outline-offset: -3px;
 }
 
+/* Settings is the app's own word, not a file name, so it is set in the sans after its gear. */
+.settings {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-ui);
+}
+
 /* Shown on the active tab and under the pointer, so idle tabs stay quiet. */
 .close {
   display: grid;
