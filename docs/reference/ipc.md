@@ -23,20 +23,21 @@ Types are generated from Rust into [`packages/protocol/src/ipc.ts`](../../packag
 
 ### Files and dialogs
 
-| Command          | Arguments                | Returns           | What it does                                                                                                                    |
-| ---------------- | ------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `app_paths`      | none                     | `AppPaths`        | The data folder, the themes folder and the default snippets folder.                                                             |
-| `load_file`      | `name`                   | text or `null`    | Reads `settings.json`, `session.json`, `env.json` or `session.unreadable.json` from the data folder. Any other name is refused. |
-| `save_file`      | `name`, `text`           | nothing           | Replaces one of those files atomically. All but `settings.json` are readable by the user only (ADR 0021).                       |
-| `user_themes`    | none                     | `UserTheme[]`     | The `.json` files in the themes folder, as text. The frontend checks them.                                                      |
-| `snippets`       | `folder`                 | `Snippet[]`       | The code files in the snippets folder, with their text.                                                                         |
-| `save_snippet`   | `folder`, `name`, `text` | nothing           | Saves a snippet. Names are plain file names ending in `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` or `.mts`.                           |
-| `remove_snippet` | `folder`, `name`         | nothing           | Deletes a snippet.                                                                                                              |
-| `import_snippet` | `folder`                 | name or `null`    | Opens a file dialog and copies the chosen file in, renaming it if the name is taken. `null` when cancelled.                     |
-| `export_snippet` | `folder`, `name`         | `true` or `false` | Opens a save dialog and copies the snippet there. `false` when cancelled.                                                       |
-| `pick_folder`    | none                     | path or `null`    | Opens a folder dialog, for project mode.                                                                                        |
-| `pick_env_file`  | none                     | path or `null`    | Opens a file dialog for a `.env` file.                                                                                          |
-| `read_env_file`  | `path`                   | text              | Reads a `.env` file. Only files named `.env`, `.env.<something>` or `<something>.env` are read.                                 |
+| Command          | Arguments                | Returns           | What it does                                                                                                                                |
+| ---------------- | ------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app_paths`      | none                     | `AppPaths`        | The data folder, the themes folder and the default snippets folder.                                                                         |
+| `load_file`      | `name`                   | text or `null`    | Reads `settings.json`, `session.json`, `env.json` or `session.unreadable.json` from the data folder. Any other name is refused.             |
+| `save_file`      | `name`, `text`           | nothing           | Replaces one of those files atomically. All but `settings.json` are readable by the user only (ADR 0021).                                   |
+| `user_themes`    | none                     | `UserTheme[]`     | The `.json` files in the themes folder, and each theme folder's `theme.json` (as `<folder>/theme.json`), as text. The frontend checks them. |
+| `theme_font`     | `path`                   | bytes             | A font file from a theme folder; `path` is `<folder>/<file>`. Refuses anything else (ADR 0031).                                             |
+| `snippets`       | `folder`                 | `Snippet[]`       | The code files in the snippets folder, with their text.                                                                                     |
+| `save_snippet`   | `folder`, `name`, `text` | nothing           | Saves a snippet. Names are plain file names ending in `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` or `.mts`.                                       |
+| `remove_snippet` | `folder`, `name`         | nothing           | Deletes a snippet.                                                                                                                          |
+| `import_snippet` | `folder`                 | name or `null`    | Opens a file dialog and copies the chosen file in, renaming it if the name is taken. `null` when cancelled.                                 |
+| `export_snippet` | `folder`, `name`         | `true` or `false` | Opens a save dialog and copies the snippet there. `false` when cancelled.                                                                   |
+| `pick_folder`    | none                     | path or `null`    | Opens a folder dialog, for project mode.                                                                                                    |
+| `pick_env_file`  | none                     | path or `null`    | Opens a file dialog for a `.env` file.                                                                                                      |
+| `read_env_file`  | `path`                   | text              | Reads a `.env` file. Only files named `.env`, `.env.<something>` or `<something>.env` are read.                                             |
 
 Dialogs open from the Rust side, so the window needs no dialog permission (`capabilities/main.json` grants no dialog or plugin permission; its only two, for the native menu and page zoom, are explained in the [security model](../architecture/security.md)).
 

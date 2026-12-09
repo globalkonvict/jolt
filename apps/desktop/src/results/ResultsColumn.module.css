@@ -9,6 +9,8 @@
   font-family: var(--font-code);
   font-size: var(--code-size);
   line-height: var(--code-line);
+  /* Transparent unless a theme sets it, as in the editor. */
+  text-shadow: 0 0 0.5em var(--color-glow);
 }
 
 .inner {

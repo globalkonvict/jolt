@@ -138,6 +138,7 @@ fn main() {
             files::load_file,
             files::save_file,
             files::user_themes,
+            files::theme_font,
             files::snippets,
             files::save_snippet,
             files::remove_snippet,

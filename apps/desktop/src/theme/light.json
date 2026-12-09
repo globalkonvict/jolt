@@ -19,7 +19,8 @@
     "error": "#b42318",
     "error-ground": "#fbeae8",
     "warning": "#8a5300",
-    "warning-ground": "#fcf1dc"
+    "warning-ground": "#fcf1dc",
+    "glow": "transparent"
   },
   "syntax": {
     "keyword": "#7a2e79",

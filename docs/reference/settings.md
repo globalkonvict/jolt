@@ -13,14 +13,16 @@ Settings are kept in `settings.json` in the app data folder (the settings page s
 
 ## Editor
 
-| Key                  | Value                  | Default | What it does                                                                                                      |
-| -------------------- | ---------------------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
-| `editor.fontFamily`  | text                   | `""`    | Code font. The name of a font installed on this computer. Leave empty for the bundled Atkinson Hyperlegible Mono. |
-| `editor.fontSize`    | whole number, 10 to 28 | `14`    | Code font size. In pixels. Lines grow with the text, so results stay beside their line.                           |
-| `editor.tabWidth`    | whole number, 1 to 8   | `2`     | Tab width. Spaces per indent level in the editor.                                                                 |
-| `editor.lineNumbers` | `true` or `false`      | `true`  | Show line numbers                                                                                                 |
-| `editor.wordWrap`    | `true` or `false`      | `false` | Wrap long lines                                                                                                   |
-| `editor.vim`         | `true` or `false`      | `false` | Vim keys. Edit with Vim keys. Run, Stop and the other shortcuts still work.                                       |
+| Key                   | Value                  | Default | What it does                                                                                                                                                        |
+| --------------------- | ---------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `editor.fontFamily`   | text                   | `""`    | Code font. The name of a font installed on this computer. Leave empty for the bundled Atkinson Hyperlegible Mono.                                                   |
+| `editor.fontSize`     | whole number, 10 to 28 | `14`    | Code font size. In pixels. Lines grow with the text, so results stay beside their line.                                                                             |
+| `editor.tabWidth`     | whole number, 1 to 8   | `2`     | Tab width. Spaces per indent level in the editor.                                                                                                                   |
+| `editor.lineNumbers`  | `true` or `false`      | `true`  | Show line numbers                                                                                                                                                   |
+| `editor.wordWrap`     | `true` or `false`      | `false` | Wrap long lines                                                                                                                                                     |
+| `editor.autocomplete` | `true` or `false`      | `true`  | Suggest completions. While you type, suggest names from the code, keywords, snippets and JavaScript globals. Enter accepts a suggestion and Escape closes the list. |
+| `editor.ligatures`    | `true` or `false`      | `true`  | Font ligatures. Join character pairs such as => and !== into one symbol, when the code font has ligatures. JetBrains Mono, used by some themes, does.               |
+| `editor.vim`          | `true` or `false`      | `false` | Vim keys. Edit with Vim keys. Run, Stop and the other shortcuts still work.                                                                                         |
 
 ## Running code
 

@@ -10,10 +10,46 @@
 @import "@fontsource/atkinson-hyperlegible-mono/latin-700.css";
 @import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
 @import "@fontsource/atkinson-hyperlegible-next/latin-700.css";
+/* A code font with ligatures, used by some built-in themes (ADR 0031). A browser reads a
+ * font file only when text uses it, so nobody else pays for these. */
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-400-italic.css";
+@import "@fontsource/jetbrains-mono/latin-700.css";
+
+/* Nerd Font icons behind every code font. The unicode-range lists only its icons, so the
+ * file is read only when text contains one. Licences: fonts/symbols-nerd-font/NOTICE. */
+@font-face {
+  font-family: "Symbols Nerd Font Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/symbols-nerd-font/SymbolsNerdFontMono-Regular.woff2") format("woff2");
+  unicode-range:
+    U+23FB-23FE, U+2630, U+2665, U+26A1, U+276C-2771, U+2B58, U+E000-F8FF, U+F0000-FFFFD;
+}
 
 :root {
-  --font-code: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-ui: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* A theme's fonts come first (theme.ts); the "Code font" setting overrides both (settings.ts). */
+  --font-code: var(
+    --theme-font-code,
+    "Atkinson Hyperlegible Mono",
+    "Symbols Nerd Font Mono",
+    ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace
+  );
+  --font-ui: var(
+    --theme-font-ui,
+    "Atkinson Hyperlegible Next",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif
+  );
+  /* "normal" shows a font's ligatures (=>, !==); the "Font ligatures" setting can turn them off. */
+  --code-ligatures: normal;
 
   /* The code grid: results share this line height, so they sit on their line's baseline. */
   --code-size: 14px;
@@ -65,6 +101,7 @@ body {
   font-family: var(--font-ui);
   font-size: var(--ui-size);
   font-variant-numeric: tabular-nums;
+  font-variant-ligatures: var(--code-ligatures);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }

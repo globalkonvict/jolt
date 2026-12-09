@@ -50,8 +50,10 @@ export interface Ipc {
   loadFile(name: AppFile): Promise<string | null>;
   /** Replaces an app file, atomically. */
   saveFile(name: AppFile, text: string): Promise<void>;
-  /** The theme files in the user's themes folder, unchecked. */
+  /** The theme files in the user's themes folder, and `theme.json` in its folders, unchecked. */
   userThemes(): Promise<UserTheme[]>;
+  /** A font file from a theme folder: `path` is `<folder>/<file>` inside the themes folder. */
+  themeFont(path: string): Promise<ArrayBuffer>;
   /** The snippets in `folder`, with their text. */
   snippets(folder: string): Promise<Snippet[]>;
   /** Saves a snippet; `name` is a plain file name such as `fetch.ts`. */

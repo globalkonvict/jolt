@@ -1,0 +1,38 @@
+{
+  "name": "Afterglow",
+  "kind": "dark",
+  "fonts": {
+    "code": "JetBrains Mono"
+  },
+  "colors": {
+    "ground": "#0d0716",
+    "panel": "#140b22",
+    "raised": "#1c1030",
+    "ink": "#ece4ff",
+    "ink-muted": "#a99bc9",
+    "rule": "#2a1d42",
+    "rule-strong": "#7a64a6",
+    "strip": "#3b0f5c",
+    "strip-ink": "#fbefff",
+    "strip-ink-muted": "#d8b8ee",
+    "strip-hover": "#4c1777",
+    "accent": "#e36bff",
+    "selection": "#34184f",
+    "active-line": "#160c26",
+    "error": "#ff7a9c",
+    "error-ground": "#2e0d1d",
+    "warning": "#ffd166",
+    "warning-ground": "#2b2010",
+    "glow": "#b14dff59"
+  },
+  "syntax": {
+    "keyword": "#ff79f2",
+    "string": "#7cf5d8",
+    "number": "#ffb86b",
+    "comment": "#9285b8",
+    "function": "#c9b0ff",
+    "type": "#6fd6ff",
+    "property": "#e9dcff",
+    "punctuation": "#a99bc9"
+  }
+}

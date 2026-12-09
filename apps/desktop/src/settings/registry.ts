@@ -83,6 +83,8 @@ export const SETTINGS = {
   'editor.tabWidth': { section: 'editor', kind: 'number', default: 2, min: 1, max: 8 },
   'editor.lineNumbers': { section: 'editor', kind: 'boolean', default: true },
   'editor.wordWrap': { section: 'editor', kind: 'boolean', default: false },
+  'editor.autocomplete': { section: 'editor', kind: 'boolean', default: true },
+  'editor.ligatures': { section: 'editor', kind: 'boolean', default: true },
   'editor.vim': { section: 'editor', kind: 'boolean', default: false },
   'run.mode': { section: 'run', kind: 'choice', default: 'live', options: ['live', 'manual'] },
   'run.debounceMs': {

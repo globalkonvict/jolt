@@ -1,0 +1,38 @@
+{
+  "name": "Ultraviolet",
+  "kind": "dark",
+  "fonts": {
+    "code": "JetBrains Mono"
+  },
+  "colors": {
+    "ground": "#110d1c",
+    "panel": "#181328",
+    "raised": "#1f1933",
+    "ink": "#e6e1f5",
+    "ink-muted": "#a49dbd",
+    "rule": "#2a2340",
+    "rule-strong": "#706794",
+    "strip": "#2e1f55",
+    "strip-ink": "#f1edff",
+    "strip-ink-muted": "#c9bfec",
+    "strip-hover": "#3b2a6b",
+    "accent": "#ad90ff",
+    "selection": "#2c234d",
+    "active-line": "#161226",
+    "error": "#ff8b94",
+    "error-ground": "#2b1219",
+    "warning": "#e9c46a",
+    "warning-ground": "#29220f",
+    "glow": "transparent"
+  },
+  "syntax": {
+    "keyword": "#b9a0ff",
+    "string": "#a5e3b5",
+    "number": "#f2b880",
+    "comment": "#8f87ab",
+    "function": "#e6e1f5",
+    "type": "#8fc8ff",
+    "property": "#d9d2f0",
+    "punctuation": "#a49dbd"
+  }
+}

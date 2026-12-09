@@ -1,0 +1,38 @@
+{
+  "name": "Night City",
+  "kind": "dark",
+  "fonts": {
+    "code": "JetBrains Mono"
+  },
+  "colors": {
+    "ground": "#0a0b12",
+    "panel": "#10121c",
+    "raised": "#161927",
+    "ink": "#e8f1ff",
+    "ink-muted": "#9ca8c1",
+    "rule": "#1f2333",
+    "rule-strong": "#606a88",
+    "strip": "#4a0f52",
+    "strip-ink": "#fff2fd",
+    "strip-ink-muted": "#e6bde3",
+    "strip-hover": "#5c1466",
+    "accent": "#ffe44d",
+    "selection": "#2a2140",
+    "active-line": "#10121c",
+    "error": "#ff7593",
+    "error-ground": "#2a0e17",
+    "warning": "#ffb454",
+    "warning-ground": "#2a1d0c",
+    "glow": "#00f0ff38"
+  },
+  "syntax": {
+    "keyword": "#ff5bdc",
+    "string": "#3ef0d0",
+    "number": "#ffe44d",
+    "comment": "#8590ab",
+    "function": "#6ad7ff",
+    "type": "#ff9e5e",
+    "property": "#d6e2ff",
+    "punctuation": "#9ca8c1"
+  }
+}

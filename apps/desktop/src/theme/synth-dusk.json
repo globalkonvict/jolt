@@ -1,0 +1,38 @@
+{
+  "name": "Synth Dusk",
+  "kind": "dark",
+  "fonts": {
+    "code": "JetBrains Mono"
+  },
+  "colors": {
+    "ground": "#1a1030",
+    "panel": "#21153b",
+    "raised": "#2a1b48",
+    "ink": "#f5ecff",
+    "ink-muted": "#bcaddb",
+    "rule": "#33244f",
+    "rule-strong": "#8270ad",
+    "strip": "#5a1a63",
+    "strip-ink": "#fff0fb",
+    "strip-ink-muted": "#ecc8e8",
+    "strip-hover": "#6d2277",
+    "accent": "#ff8be0",
+    "selection": "#40255a",
+    "active-line": "#1f1438",
+    "error": "#ff9a9a",
+    "error-ground": "#3a1428",
+    "warning": "#ffd479",
+    "warning-ground": "#352a18",
+    "glow": "#ff8be04d"
+  },
+  "syntax": {
+    "keyword": "#ffd479",
+    "string": "#ffa25e",
+    "number": "#ff9b87",
+    "comment": "#a596c8",
+    "function": "#5ef0e6",
+    "type": "#ff86a8",
+    "property": "#ffa8ea",
+    "punctuation": "#bcaddb"
+  }
+}

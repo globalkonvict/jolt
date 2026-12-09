@@ -1,5 +1,8 @@
 // Tests for scripts/third-party-notices.mjs (which crates ship, and how texts are grouped).
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { render, shippedCrates } from '../third-party-notices.mjs';
 
@@ -40,4 +43,16 @@ test('lists packages without a licence file and prints nothing for them', () => 
   assert.match(text, /## Packages without a licence file/);
   assert.match(text, /- `nofile` 0\.1\.0: MIT/);
   assert.doesNotMatch(text, /### 1\./);
+});
+
+test('lists files copied into the app with their licence texts', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'vendored-'));
+  writeFileSync(join(folder, 'LICENSE'), 'MIT text');
+  writeFileSync(join(folder, 'NOTICE'), 'icon licences');
+  const text = render([], [], [{ name: 'Some Font', version: '1.0', license: 'MIT', folder }]);
+  assert.match(text, /## Files copied into the desktop app \(1\)/);
+  assert.match(text, /\| `Some Font` \| 1\.0 \| MIT \|/);
+  assert.match(text, /MIT text/);
+  assert.match(text, /icon licences/);
+  rmSync(folder, { recursive: true });
 });

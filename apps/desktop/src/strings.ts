@@ -507,7 +507,15 @@ export const strings = {
     system: 'Match the system',
     notJson: 'It is not valid JSON.',
     noName: 'It has no "name".',
-    badKind: '"kind" must be "dark" or "light".',
+    badKind: '"kind" must be "dark" or "light", unless "extends" names a built-in theme.',
+    /** `extends` names no built-in theme; lists the ones it can name. */
+    badExtends: (ids: string[]) => `"extends" must name a built-in theme: ${ids.join(', ')}.`,
+    badFonts:
+      '"fonts" must be an object with optional "code", "ui" and "files". Each file needs a "family" and a "file" ending in .woff2, .woff, .ttf or .otf, and may give a "weight" such as 700 and a "style" of normal or italic.',
+    fontsNeedFolder:
+      'Font files work only in a theme folder: make a folder for the theme, name this file theme.json inside it, and put the fonts next to it.',
+    fontFailed:
+      'This font file could not be loaded. Check that it is next to theme.json, is under 16 MB and is a WOFF2, WOFF, TTF or OTF font.',
     badColours: '"colors" and "syntax" must be objects whose values are colours.',
     /** A VS Code theme that builds on another with `include`, which Jolt does not follow. */
     vscodeInclude:
@@ -573,6 +581,16 @@ export const strings = {
       'editor.tabWidth': { label: 'Tab width', help: 'Spaces per indent level in the editor.' },
       'editor.lineNumbers': { label: 'Show line numbers' },
       'editor.wordWrap': { label: 'Wrap long lines' },
+      'editor.autocomplete': {
+        label: 'Suggest completions',
+        help: 'While you type, suggest names from the code, keywords, snippets and JavaScript globals. Enter accepts a suggestion and Escape closes the list.',
+        keywords: 'autocomplete intellisense suggestions',
+      },
+      'editor.ligatures': {
+        label: 'Font ligatures',
+        help: 'Join character pairs such as => and !== into one symbol, when the code font has ligatures. JetBrains Mono, used by some themes, does.',
+        keywords: 'ligature fira jetbrains',
+      },
       'editor.vim': {
         label: 'Vim keys',
         help: 'Edit with Vim keys. Run, Stop and the other shortcuts still work.',

@@ -119,7 +119,12 @@ const theme = EditorView.theme({
     fontSize: 'var(--code-size)',
     lineHeight: 'var(--code-line)',
   },
-  '.cm-content': { padding: 'var(--space-2) 0', caretColor: 'var(--color-ink)' },
+  // `glow` is transparent unless a theme sets it: the neon themes' afterglow on code.
+  '.cm-content': {
+    padding: 'var(--space-2) 0',
+    caretColor: 'var(--color-ink)',
+    textShadow: '0 0 0.5em var(--color-glow)',
+  },
   // 4px here plus 4px of gutter padding: the code keeps a gap from the line numbers when scrolled sideways.
   '.cm-line': { padding: '0 var(--space-3) 0 var(--space-1)' },
   '.cm-cursor': { borderLeftColor: 'var(--color-ink)', borderLeftWidth: '2px' },
@@ -167,6 +172,29 @@ const theme = EditorView.theme({
   // A selection kept for a benchmark looks selected, because it still is.
   '.cm-benchKept': { backgroundColor: 'var(--color-selection)' },
   '.cm-panels': { backgroundColor: 'var(--color-panel)', color: 'var(--color-ink)' },
+  // Completion suggestions (the "Suggest completions" setting).
+  '.cm-tooltip': {
+    backgroundColor: 'var(--color-raised)',
+    color: 'var(--color-ink)',
+    border: 'var(--hairline) solid var(--color-rule-strong)',
+    borderRadius: 'var(--radius-control)',
+  },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul': {
+    fontFamily: 'var(--font-code)',
+    fontSize: 'var(--code-size)',
+    maxHeight: '16em',
+  },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li': {
+    lineHeight: 'var(--code-line)',
+    padding: '0 var(--space-2)',
+  },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': {
+    backgroundColor: 'var(--color-selection)',
+    color: 'var(--color-ink)',
+  },
+  '.cm-completionDetail': { color: 'var(--color-ink-muted)', fontStyle: 'normal' },
+  '.cm-completionMatchedText': { textDecoration: 'none', color: 'var(--color-accent)' },
+  '.cm-completionIcon': { color: 'var(--color-ink-muted)', opacity: '1' },
 });
 
 /**

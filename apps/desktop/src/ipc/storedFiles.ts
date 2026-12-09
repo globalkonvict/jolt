@@ -16,6 +16,7 @@ export type FileIpc = Pick<
   | 'loadFile'
   | 'saveFile'
   | 'userThemes'
+  | 'themeFont'
   | 'snippets'
   | 'saveSnippet'
   | 'removeSnippet'
@@ -48,6 +49,9 @@ export function storedFiles(storage: Storage): FileIpc {
       storage.setItem(FILE + name, text);
     },
     userThemes: async () => [],
+    async themeFont() {
+      throw new Error('There are no theme folders in the browser preview.');
+    },
     async snippets(folder) {
       const prefix = snippetKey(folder, '');
       const names: string[] = [];

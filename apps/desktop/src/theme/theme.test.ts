@@ -70,4 +70,16 @@ describe('themes', () => {
     expect(root.style.getPropertyValue('--syntax-keyword')).toBe(THEMES.light.syntax.keyword);
     expect(root.dataset.theme).toBe('light');
   });
+
+  it("sets a theme's fonts, with Nerd Font symbols behind the code font, and clears them after", () => {
+    const root = document.createElement('div');
+    applyTheme({ ...THEMES.afterglow, fonts: { code: 'JetBrains Mono', ui: 'Inter";x' } }, root);
+    expect(root.style.getPropertyValue('--theme-font-code')).toBe(
+      '"JetBrains Mono", "Symbols Nerd Font Mono", ui-monospace, monospace',
+    );
+    expect(root.style.getPropertyValue('--theme-font-ui')).toBe('"Interx", system-ui, sans-serif');
+    applyTheme(THEMES.dark, root);
+    expect(root.style.getPropertyValue('--theme-font-code')).toBe('');
+    expect(root.style.getPropertyValue('--theme-font-ui')).toBe('');
+  });
 });

@@ -5,8 +5,9 @@
 // their notices to travel with it (BUILD_BRIEF section 11). The list comes from
 // the tools that already know it, so it cannot drift: `pnpm licenses list
 // --prod` for the window's npm packages, and `cargo metadata` for the crates the
-// desktop app and the `jolt` command are built from. Each package's own licence
-// files are copied in; identical texts are printed once.
+// desktop app and the `jolt` command are built from. Files copied into the
+// repository (`VENDORED`) keep their licence files beside them. Each one's own
+// licence files are copied in; identical texts are printed once.
 // Talks to: pnpm, cargo, and the packages' folders (node_modules and Cargo's
 // source cache). Usage: node scripts/third-party-notices.mjs [--check]
 
@@ -19,6 +20,15 @@ const OUT = 'THIRD_PARTY_NOTICES.md';
 /** The binaries we ship; everything they need at run time is listed. */
 const RUST_ROOTS = ['jolt-desktop', 'jolt-cli'];
 const LICENSE_FILE = /^(licen[cs]e|copying|notice|unlicense)([-._].*)?$/i;
+/** Files copied into the repository rather than installed, with the folder holding their licences. */
+const VENDORED = [
+  {
+    name: 'Symbols Nerd Font Mono (Nerd Fonts)',
+    version: '3.5.1',
+    license: 'MIT; each icon set under its own licence, listed in its NOTICE',
+    folder: 'apps/desktop/src/fonts/symbols-nerd-font',
+  },
+];
 
 /** @typedef {{ name: string, version: string, license: string, folder: string | undefined }} Pkg */
 /** @typedef {{ kind: string | null }} DepKind */
@@ -130,13 +140,14 @@ const byName = (a, b) => a.name.localeCompare(b.name) || a.version.localeCompare
  * The whole notices file.
  * @param {Pkg[]} npm
  * @param {Pkg[]} crates
+ * @param {Pkg[]} [vendored] files copied into the repository
  */
-export function render(npm, crates) {
+export function render(npm, crates, vendored = []) {
   /** @type {Map<string, string[]>} */
   const texts = new Map();
   /** @type {Pkg[]} */
   const missing = [];
-  for (const pkg of [...npm, ...crates]) {
+  for (const pkg of [...npm, ...crates, ...vendored]) {
     const found = licenseTexts(pkg.folder);
     if (found.length === 0) missing.push(pkg);
     for (const text of found) {
@@ -169,6 +180,14 @@ export function render(npm, crates) {
     ...table(crates, 'Crate'),
     '',
   ];
+  if (vendored.length > 0) {
+    lines.push(
+      `## Files copied into the desktop app (${vendored.length})`,
+      '',
+      ...table(vendored, 'Files'),
+      '',
+    );
+  }
   if (missing.length > 0) {
     lines.push(
       '## Packages without a licence file',
@@ -195,7 +214,11 @@ export function render(npm, crates) {
 
 function main() {
   const metadata = JSON.parse(run('cargo', ['metadata', '--format-version', '1', '--locked']));
-  const text = render(npmPackages().sort(byName), shippedCrates(metadata, RUST_ROOTS).sort(byName));
+  const text = render(
+    npmPackages().sort(byName),
+    shippedCrates(metadata, RUST_ROOTS).sort(byName),
+    VENDORED,
+  );
   if (process.argv.includes('--check')) {
     let current = '';
     try {
