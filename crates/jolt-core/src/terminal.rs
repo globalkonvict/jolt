@@ -4,7 +4,18 @@
 //! Why it exists: the bottom panel has a terminal (ADR 0032). These types are
 //! shared by the Tauri commands and, through generated TypeScript (ADR 0015),
 //! the frontend, so both sides agree on one shape.
-//! Talks to: nothing yet; the pseudo-terminal sessions build on these types.
+//! The shells come from `shells` (what is installed) and run in `sessions`
+//! (one pseudo-terminal each); `pump` moves their bytes.
+//! Talks to: the file system and environment (to find shells), the shells
+//! themselves through `portable-pty`, and the Tauri commands in
+//! `apps/desktop/src-tauri/src/terminal.rs`.
+
+mod pump;
+mod sessions;
+mod shells;
+
+pub use sessions::{TerminalError, TerminalSink, Terminals};
+pub use shells::shells;
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
