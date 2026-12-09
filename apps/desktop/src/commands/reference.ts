@@ -35,7 +35,12 @@ export function shortcutRows(): { menu: MenuId; rows: ShortcutRow[] }[] {
 }
 
 /** A Markdown code span; one that holds a backtick (Ctrl+`) needs double backticks around it. */
-const code = (text: string) => (text.includes('`') ? `\`\` ${text} \`\`` : `\`${text}\``);
+const code = (text: string) => {
+  if (!text.includes('`')) return `\`${text}\``;
+  // CommonMark needs a space inside the fence only next to a backtick; Biome strips the others.
+  const pad = text.startsWith('`') || text.endsWith('`') ? ' ' : '';
+  return `\`\`${pad}${text}${pad}\`\``;
+};
 
 /** The text of docs/reference/shortcuts.md. */
 export function shortcutsMarkdown(): string {
