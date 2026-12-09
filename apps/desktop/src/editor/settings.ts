@@ -9,13 +9,12 @@
 // only when turned on, so nobody else downloads it.
 // Talks to: the settings store; `Editor.tsx` owns the compartment.
 
-import { autocompletion } from '@codemirror/autocomplete';
-import { javascriptLanguage, scopeCompletionSource } from '@codemirror/lang-javascript';
 import { indentUnit } from '@codemirror/language';
 import { Compartment, EditorState, type Extension, type StateEffect } from '@codemirror/state';
 import { EditorView, lineNumbers } from '@codemirror/view';
 import type { Settings } from '../settings/registry';
 import { cleanFamily, codeStack } from '../theme/theme';
+import { completion } from './completion';
 
 /** Tab width, line numbers and wrapping, where the line-number gutter belongs. */
 export const settingsCompartment = new Compartment();
@@ -42,35 +41,6 @@ export function editorSettingsOf(s: Settings): EditorSettings {
     'editor.autocomplete': s['editor.autocomplete'],
   };
 }
-
-/**
- * Globals that Node.js, Bun and Deno all have, so completing one is never wrong.
- * The webview's own `globalThis` is not offered: most of it (`document`, `HTMLElement`)
- * does not exist where the code runs.
- */
-const GLOBAL_NAMES = (
-  'AbortController Array ArrayBuffer BigInt Blob Boolean DataView Date Error Headers Intl JSON ' +
-  'Map Math Number Object Promise Proxy Reflect RegExp Request Response Set String Symbol ' +
-  'TextDecoder TextEncoder URL URLSearchParams Uint8Array WeakMap WeakSet atob btoa ' +
-  'clearInterval clearTimeout console crypto decodeURIComponent encodeURIComponent fetch ' +
-  'isFinite isNaN parseFloat parseInt performance queueMicrotask setInterval setTimeout ' +
-  'structuredClone'
-).split(' ');
-
-/** Names in the code, keywords and snippets (from `javascript()`), plus the shared globals. */
-const completion: Extension = [
-  autocompletion(),
-  javascriptLanguage.data.of({
-    autocomplete: scopeCompletionSource(
-      Object.fromEntries(
-        GLOBAL_NAMES.filter((name) => name in globalThis).map((name) => [
-          name,
-          (globalThis as Record<string, unknown>)[name],
-        ]),
-      ),
-    ),
-  }),
-];
 
 let vimModule: Promise<typeof import('@replit/codemirror-vim')> | null = null;
 
