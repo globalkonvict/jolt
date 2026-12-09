@@ -100,6 +100,23 @@ version: string | null, };
 export type PackageAction = "install" | "update" | "remove";
 
 /**
+ * One package the registry found.
+ */
+export type PackageHit = { 
+/**
+ * The package name, such as `lodash`.
+ */
+name: string, 
+/**
+ * Its latest version.
+ */
+version: string, 
+/**
+ * What it says it does, if it says.
+ */
+description: string | null, };
+
+/**
  * What user code may do, for a runtime with its own permission flags (Deno,
  * BUILD_BRIEF section 3.3). Runtimes without such flags ignore it. Everything
  * is allowed by default (ADR 0013); each toggle can take one thing away (ADR 0024).

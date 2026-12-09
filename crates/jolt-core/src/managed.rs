@@ -363,7 +363,8 @@ fn unpack(archive: &Path, work: &Path, target: &Path) -> Result<PathBuf, Managed
 }
 
 /// The HTTPS client: the operating system's certificates, no redirects, and timeouts.
-fn agent() -> ureq::Agent {
+/// Package search (`search.rs`) uses it too, so TLS is set up in one place.
+pub(crate) fn agent() -> ureq::Agent {
     // ureq is built without webpki-roots, so rustls has no roots unless the OS verifier is chosen.
     let tls = TlsConfig::builder()
         .root_certs(RootCerts::PlatformVerifier)
