@@ -29,6 +29,9 @@ Where the build stands. `BUILD_BRIEF.md` says what to build; this file says how 
 - [x] Package search from the npm registry's public endpoint, no key (ADR 0030)
 - [x] Extendable themes: fonts, `extends`, theme folders with font files, a `glow` token (ADR 0031)
 - [x] Four neon dark themes, JetBrains Mono with ligatures (setting `editor.ligatures`), Nerd Font symbols
+- [x] Settings opens in a tab of its own; opening it again goes to that tab, and Mod-W there closes Settings, not the code tab
+- [x] Command palette: a Commands button in the status line, search by shortcut, every shortcut shown, and a "Change theme…" picker with live preview
+- [x] Retrowave, a synthwave theme where each token glows in its own colour (`"glow": "currentColor"`), and a "Glow brightness" setting (`appearance.glow`, 0 is no glow) with Toggle, Brighter and Dimmer glow commands
 - [ ] Owner: confirm the CC BY 4.0 icon sets in the bundled Nerd Font (ADR 0031)
 - [ ] Recapture `docs/screenshots/` (`pnpm screenshots`) and an Impeccable critique of the new surfaces
 

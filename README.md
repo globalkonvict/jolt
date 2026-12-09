@@ -34,7 +34,7 @@ Installers are on the [releases page](https://github.com/globalkonvict/jolt/rele
 - **Project mode:** open a folder, and its relative imports, `node_modules` and runtime version apply.
 - **Environment variables,** per tab or from a `.env` file, and Deno permission switches.
 - **Safe to experiment:** a time limit stops runaway loops, and everything your code started is stopped with it.
-- **Completions as you type,** snippets, formatting, a command palette and a native menu.
+- **Completions as you type,** snippets, formatting, a command palette that also finds commands by their shortcut, and a native menu.
 - **Themes:** dark, light, five neon dark themes (with a glow you can dim or turn off), your own (with their own fonts), or VS Code themes. Ligatures and Nerd Font icons included.
 - **Private:** no account, no telemetry, and no network use except what you ask for.
 - **The `jolt` command** runs a file through the same engine in a terminal.
