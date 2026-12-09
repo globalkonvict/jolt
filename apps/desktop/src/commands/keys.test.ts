@@ -39,4 +39,15 @@ describe('keys', () => {
     expect(accelerator('Mod-,')).toBe('CmdOrCtrl+,');
     expect(accelerator('F1')).toBe('F1');
   });
+
+  it('reads, labels and converts the terminal toggle, Ctrl+backtick, on every platform', () => {
+    for (const mac of [true, false]) {
+      expect(matches(press('`', 'Backquote', { ctrlKey: true }), 'Ctrl-`', mac)).toBe(true);
+      expect(matches(press('`', 'Backquote', { metaKey: true }), 'Ctrl-`', mac)).toBe(false);
+    }
+    expect(label('Ctrl-`', true)).toBe('⌃`');
+    expect(label('Ctrl-`', false)).toBe('Ctrl+`');
+    // Tauri's menu (muda) reads "`" as the Backquote key.
+    expect(accelerator('Ctrl-`')).toBe('Ctrl+`');
+  });
 });

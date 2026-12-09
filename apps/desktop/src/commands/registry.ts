@@ -13,6 +13,7 @@ import { PACKAGES_INPUT_ID } from '../packages/PackagesPanel';
 import { SETTINGS_SEARCH_ID } from '../settings/SettingsPage';
 import type { Controller, Tab } from '../state/controller';
 import { isRunning } from '../state/run';
+import { TERMINAL_KEY, toggleTerminal } from '../terminal/keyboard';
 import { stepGlow, toggleGlow } from '../theme/glow';
 
 /** What a command can reach when it runs. */
@@ -189,6 +190,12 @@ const DEFINITIONS = {
       // After the panel renders and any sheet has handed focus back: ready to type a name.
       requestAnimationFrame(() => document.getElementById(PACKAGES_INPUT_ID)?.focus());
     },
+  },
+  // Inside the terminal this key stays the app's, so it is always the way out (`terminal/keyboard.ts`).
+  'view.terminal': {
+    menu: 'view',
+    keys: [TERMINAL_KEY],
+    run: ({ controller, view }) => toggleTerminal(controller, view),
   },
   // The "Glow brightness" setting, from the palette (`theme/glow.ts`).
   'view.toggleGlow': { menu: 'view', run: ({ controller }) => toggleGlow(controller) },

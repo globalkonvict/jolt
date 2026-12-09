@@ -34,6 +34,14 @@ export function shortcutRows(): { menu: MenuId; rows: ShortcutRow[] }[] {
   })).filter((group) => group.rows.length > 0);
 }
 
+/** A Markdown code span; one that holds a backtick (Ctrl+`) needs double backticks around it. */
+const code = (text: string) => {
+  if (!text.includes('`')) return `\`${text}\``;
+  // CommonMark needs a space inside the fence only next to a backtick; Biome strips the others.
+  const pad = text.startsWith('`') || text.endsWith('`') ? ' ' : '';
+  return `\`\`${pad}${text}${pad}\`\``;
+};
+
 /** The text of docs/reference/shortcuts.md. */
 export function shortcutsMarkdown(): string {
   const lines = [
@@ -46,7 +54,7 @@ export function shortcutsMarkdown(): string {
   const head = ['Command', 'macOS', 'Windows and Linux'];
   for (const { menu, rows } of shortcutRows()) {
     const keys = (row: ShortcutRow, mac: boolean) =>
-      row.keys.map((k) => `\`${label(k, mac)}\``).join(' or ');
+      row.keys.map((k) => code(label(k, mac))).join(' or ');
     lines.push('', `## ${strings.menus[menu]}`, '');
     lines.push(
       ...table(
@@ -59,7 +67,7 @@ export function shortcutsMarkdown(): string {
   lines.push(
     ...table(
       head,
-      strings.keysInPlace.rows.map(([what, mac, other]) => [what, `\`${mac}\``, `\`${other}\``]),
+      strings.keysInPlace.rows.map(([what, mac, other]) => [what, code(mac), code(other)]),
     ),
   );
   lines.push('', strings.palette.macTabNote);

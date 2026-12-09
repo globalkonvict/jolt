@@ -16,6 +16,7 @@ import { matchesQuery } from '../sheets/filter';
 import { useController } from '../state/context';
 import { useStore } from '../state/store';
 import { plainTitle, strings } from '../strings';
+import { shellOptions, useShells } from '../terminal/shells';
 import type { Themes } from '../theme/themes';
 import {
   DENO_PERMISSIONS,
@@ -247,18 +248,21 @@ function Row({
 function SettingRow({ id, themes }: { id: SettingId; themes: Themes }) {
   const controller = useController();
   const themeOptions = useStore(themes.state, (s) => s.options);
+  // Like the theme, the shell's choices are only known at run time: the detected shells.
+  const shells = useShells(id === 'terminal.shell');
+  const shell = useStore(controller.settings, (s) => s['terminal.shell']);
   const item: { label: string; help?: string } = strings.settings.items[id];
   const rescan =
     id.startsWith('runtimes.') && id.endsWith('Path') ? () => void controller.init() : undefined;
+  const options =
+    id === 'appearance.theme'
+      ? themeOptions.map((o) => [o.id, o.name] as const)
+      : id === 'terminal.shell'
+        ? shellOptions(shells, shell)
+        : undefined;
   return (
     <Row labelId={`${id}-label`} label={item.label} control={id} settingKey={id} help={item.help}>
-      <SettingControl
-        id={id}
-        onSaved={rescan}
-        options={
-          id === 'appearance.theme' ? themeOptions.map((o) => [o.id, o.name] as const) : undefined
-        }
-      />
+      <SettingControl id={id} onSaved={rescan} options={options} />
       {id === 'advanced.snippetsFolder' && (
         <button
           type="button"

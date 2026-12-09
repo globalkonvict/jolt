@@ -78,6 +78,18 @@ Deno permissions: Each switch turned off makes that action fail with a NotCapabl
 | `packages.autoInstall` | `true` or `false` | `false` | Install missing packages automatically. Once the code has not changed for two seconds. Otherwise you are asked first.                              |
 | `packages.runScripts`  | `true` or `false` | `false` | Let packages run install scripts. Install scripts run with your permissions and can do anything you can. Leave this off unless a package needs it. |
 
+## Terminal
+
+| Key                     | Value                             | Default    | What it does                                                                                                              |
+| ----------------------- | --------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `terminal.shell`        | text                              | `""`       | Shell. The shell the terminal starts. A change applies the next time it starts; Restart in the terminal starts it now.    |
+| `terminal.fontSize`     | whole number, 10 to 28            | `13`       | Terminal font size. In pixels.                                                                                            |
+| `terminal.cursorStyle`  | `"block"`, `"bar"`, `"underline"` | `"block"`  | Terminal cursor shape                                                                                                     |
+| `terminal.cursorBlink`  | `true` or `false`                 | `false`    | Blinking terminal cursor. Off by default: a still cursor is calmer and easier on anyone who finds motion distracting.     |
+| `terminal.scrollback`   | whole number, 1000 to 50000       | `5000`     | Terminal lines kept. How many lines of past output you can scroll back to.                                                |
+| `terminal.cwd`          | `"folder"`, `"home"`              | `"folder"` | Terminal starts in. Where a new shell starts. A tab without a project folder starts it in your home folder.               |
+| `terminal.screenReader` | `true` or `false`                 | `false`    | Terminal screen reader support. Lets a screen reader read the terminal’s output as it arrives. Turn it on if you use one. |
+
 ## Advanced
 
 | Key                       | Value | Default | What it does                                                                        |

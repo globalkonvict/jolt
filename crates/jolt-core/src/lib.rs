@@ -20,3 +20,4 @@ pub mod snippets;
 pub mod spare;
 pub mod stacks;
 pub mod supervisor;
+pub mod terminal;

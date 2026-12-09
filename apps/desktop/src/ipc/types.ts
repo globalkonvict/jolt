@@ -18,7 +18,10 @@ import type {
   ProjectRuntime,
   RunSpec,
   RunStart,
+  Shell,
   Snippet,
+  TerminalEvent,
+  TerminalSpec,
   UserTheme,
 } from '@jolt/protocol/ipc';
 
@@ -109,4 +112,18 @@ export interface Ipc {
   projectRuntime(folder: string): Promise<[ProjectRuntime, Installed | null] | null>;
   /** Opens a runtime's install page in the browser; only the pages in `onboarding/links.ts`. */
   openLink(url: string): Promise<void>;
+  /** The shells the terminal panel can start, the user's own first (ADR 0032). */
+  terminalShells(): Promise<Shell[]>;
+  /**
+   * Starts a shell in a pseudo-terminal and resolves to its id. Everything it writes, and
+   * its exit, goes to `onEvent`. Rejects with what to do next when the shell is not one of
+   * `terminalShells()`, the folder is missing, or the shell cannot start.
+   */
+  terminalOpen(spec: TerminalSpec, onEvent: (event: TerminalEvent) => void): Promise<number>;
+  /** Sends what the user typed or pasted to a terminal. */
+  terminalWrite(id: number, data: string): Promise<void>;
+  /** Tells a terminal its new size, in character cells. */
+  terminalResize(id: number, cols: number, rows: number): Promise<void>;
+  /** Ends a terminal's shell and everything it started; an unknown id is ignored. */
+  terminalClose(id: number): Promise<void>;
 }

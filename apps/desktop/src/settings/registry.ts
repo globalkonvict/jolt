@@ -15,6 +15,7 @@ export const SECTIONS = [
   'appearance',
   'runtimes',
   'packages',
+  'terminal',
   'advanced',
 ] as const;
 
@@ -142,6 +143,33 @@ export const SETTINGS = {
   'runtimes.denoImport': { section: 'runtimes', kind: 'boolean', default: true },
   'packages.autoInstall': { section: 'packages', kind: 'boolean', default: false },
   'packages.runScripts': { section: 'packages', kind: 'boolean', default: false },
+  // A detected shell's path, or empty for the login shell; the settings page lists the detected ones.
+  'terminal.shell': { section: 'terminal', kind: 'text', default: '' },
+  'terminal.fontSize': { section: 'terminal', kind: 'number', default: 13, min: 10, max: 28 },
+  'terminal.cursorStyle': {
+    section: 'terminal',
+    kind: 'choice',
+    default: 'block',
+    options: ['block', 'bar', 'underline'],
+  },
+  // Off: a still cursor is calmer, and kinder to people who reduce motion.
+  'terminal.cursorBlink': { section: 'terminal', kind: 'boolean', default: false },
+  'terminal.scrollback': {
+    section: 'terminal',
+    kind: 'number',
+    default: 5_000,
+    min: 1_000,
+    max: 50_000,
+    step: 1_000,
+  },
+  'terminal.cwd': {
+    section: 'terminal',
+    kind: 'choice',
+    default: 'folder',
+    options: ['folder', 'home'],
+  },
+  // xterm.js's screen reader mode: an accessible copy of the output, read as it arrives.
+  'terminal.screenReader': { section: 'terminal', kind: 'boolean', default: false },
   'advanced.snippetsFolder': { section: 'advanced', kind: 'text', default: '' },
 } as const satisfies Record<string, SettingDef>;
 
