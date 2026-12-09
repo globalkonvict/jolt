@@ -66,7 +66,18 @@ export const strings = {
     /** Count badge beside a line that produced several values. */
     more: (count: number) => `×${count}`,
     /** Tooltip of the count badge. */
-    moreLabel: (count: number) => `${count} values from this line`,
+    moreLabel: (count: number) => `${count} results from this line`,
+    /** The history toggle's name: it lists every result of a line, as in a loop. */
+    historyToggle: (line: number, open: boolean) =>
+      `${open ? 'Hide' : 'Show'} every result of line ${line}`,
+    /** Added to a row's accessible name when its line has a history to list. */
+    historyHint: (open: boolean) =>
+      open ? 'every result listed below, Left arrow hides them' : 'Right arrow lists every result',
+    /** The history list's accessible name. */
+    historyLabel: (line: number) => `Every result of line ${line}, oldest first`,
+    /** The last entry of a history longer than the list shows. */
+    historyMore: (count: number) =>
+      `… ${count} more not listed. Raise "Values shown per line" in Settings to keep more values.`,
     changed: 'changed since the last run',
     outdatedRow: 'from before your last edit',
     outdated: 'Results from before your last edit',

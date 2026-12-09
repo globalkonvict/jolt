@@ -26,6 +26,27 @@ describe('rows', () => {
     expect(rows(tab).get(2)).toMatchObject({ kind: 'value', text: '2', count: 2 });
   });
 
+  it('keeps every value and every print of a line, oldest first', () => {
+    const tab = tabWith([
+      value(1, 2, num(1), 0),
+      value(1, 2, num(2), 1),
+      log(1, 3, [str('a')]),
+      log(1, 3, [str('b')], 'warn'),
+      log(1, 4, [str('once')]),
+    ]);
+    const all = rows(tab);
+    expect(all.get(2)?.history).toEqual([
+      { kind: 'value', text: '1' },
+      { kind: 'value', text: '2' },
+    ]);
+    expect(all.get(3)).toMatchObject({ kind: 'warning', text: 'b', count: 2 });
+    expect(all.get(3)?.history).toEqual([
+      { kind: 'console', text: 'a' },
+      { kind: 'warning', text: 'b' },
+    ]);
+    expect(all.get(4)).toMatchObject({ count: null, history: [{ kind: 'console', text: 'once' }] });
+  });
+
   it('prefers syntax errors, then runtime errors, then values, then console output', () => {
     const tab = tabWith(
       [
@@ -78,7 +99,7 @@ describe('rows', () => {
 
 describe('shownText', () => {
   it('drops an error’s class name so the message shows, and leaves other rows alone', () => {
-    const row = { line: 1, count: null, changed: false, outdated: false } as const;
+    const row = { line: 1, count: null, history: [], changed: false, outdated: false } as const;
     expect(shownText({ ...row, kind: 'error', text: "TypeError: Cannot read 'x'" })).toBe(
       "Cannot read 'x'",
     );

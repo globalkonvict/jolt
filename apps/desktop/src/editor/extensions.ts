@@ -4,7 +4,8 @@
 // section 4.1 picks it over Monaco for size). This file lists the ones Jolt
 // uses, the theme that maps the editor onto Jolt's tokens, and the state Jolt
 // adds: logpoints (a gutter), lines marked as errors, the imports of missing
-// packages (`missing.ts`) and selections kept for a benchmark (`bench/kept.ts`).
+// packages (`missing.ts`), room under lines whose history is open (`history.ts`)
+// and selections kept for a benchmark (`bench/kept.ts`).
 // Talks to: CodeMirror packages; the theme's `--color-*` and `--syntax-*` tokens.
 
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
@@ -34,6 +35,7 @@ import {
 import { tags } from '@lezer/highlight';
 import { keptField } from '../bench/kept';
 import { strings } from '../strings';
+import { historyField } from './history';
 import { missingField } from './missing';
 import { settingsCompartment } from './settings';
 
@@ -169,6 +171,8 @@ const theme = EditorView.theme({
     textDecorationSkipInk: 'none',
     textUnderlineOffset: '4px',
   },
+  // Room under a line whose history is open; the list itself is in the results column.
+  '.cm-historyBand': { backgroundColor: 'var(--color-panel)' },
   // A selection kept for a benchmark looks selected, because it still is.
   '.cm-benchKept': { backgroundColor: 'var(--color-selection)' },
   '.cm-panels': { backgroundColor: 'var(--color-panel)', color: 'var(--color-ink)' },
@@ -211,6 +215,7 @@ export function editorExtensions(
     logpointField,
     errorField,
     missingField,
+    historyField,
     gutter({
       class: 'cm-logpoints',
       markers: (view) => view.state.field(logpointField),

@@ -5,19 +5,23 @@
 // with the editor's scroll, so a result never drifts from its line and never
 // shifts layout. Only rows in the editor's viewport are rendered.
 // Keyboard: one tab stop; Up and Down move between results (scrolling the
-// editor when needed); Enter opens the result in the inspector.
+// editor when needed); Enter opens the result in the inspector; Right and Left
+// open and close the history of a line that produced several results.
 // While the tab compares runtimes (ADR 0024) each line also shows the other
 // runtimes' results in their own columns; the tab's own stays the focusable one.
-// Talks to: the editor's view (geometry, scroll), the controller (selection),
-// `rows.ts`, `useComparison`.
+// Talks to: the editor's view (geometry, scroll, history bands), the controller
+// (selection), `rows.ts`, `History.tsx`, `useComparison`.
 
 import type { EditorView } from '@codemirror/view';
+import { ChevronRight } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { historyBands, setHistoryBands } from '../editor/history';
 import { useController } from '../state/context';
 import type { Tab } from '../state/controller';
 import { runtimeName } from '../state/session';
 import { useStore } from '../state/store';
 import { strings } from '../strings';
+import { HistoryList, historyRows } from './History';
 import styles from './ResultsColumn.module.css';
 import { type Row, rows as rowsOf, shownText } from './rows';
 import type { TabComparison } from './useComparison';
@@ -60,7 +64,15 @@ export interface ResultsColumnProps {
 
 /** A line only other runtimes reported on: the own column is empty but still focusable. */
 function empty(line: number): Row {
-  return { line, kind: 'value', text: '', count: null, changed: false, outdated: false };
+  return {
+    line,
+    kind: 'value',
+    text: '',
+    count: null,
+    history: [],
+    changed: false,
+    outdated: false,
+  };
 }
 
 /** The results column beside the editor. */
@@ -94,12 +106,37 @@ export function ResultsColumn({ tab, view, geometry, compared }: ResultsColumnPr
     const first = doc.lineAt(view.viewport.from).number;
     const last = doc.lineAt(view.viewport.to).number;
     const padding = view.documentPadding.top;
+    const open = historyBands(view.state);
     return lines.flatMap((line) => {
       const entry = all.get(line);
       if (!entry || line < first || line > last || line > doc.lines) return [];
-      return [{ line, entry, top: view.lineBlockAt(doc.line(line).from).top + padding }];
+      const top = view.lineBlockAt(doc.line(line).from).top + padding;
+      return [{ line, entry, top, open: open.has(line) }];
     });
   }, [view, geometry, lines, all]);
+
+  // An open history takes as many lines as its list. It closes when its line no longer
+  // has several results, and while runtimes are compared (their columns have no room).
+  useEffect(() => {
+    if (!view) return;
+    const open = historyBands(view.state);
+    if (open.size === 0) return;
+    const next = compared
+      ? []
+      : [...open.keys()]
+          .map((line) => [line, historyRows(all.get(line)?.own ?? null)] as const)
+          .filter(([, rows]) => rows > 0);
+    const same = next.length === open.size && next.every(([line, n]) => open.get(line) === n);
+    if (!same) view.dispatch({ effects: setHistoryBands.of(next) });
+  }, [view, all, compared]);
+
+  const toggle = (line: number) => {
+    if (!view) return;
+    const open = historyBands(view.state);
+    if (open.has(line)) open.delete(line);
+    else open.set(line, historyRows(all.get(line)?.own ?? null));
+    view.dispatch({ effects: setHistoryBands.of([...open]) });
+  };
 
   const tabStop = active !== null && all.has(active) ? active : (lines[0] ?? null);
 
@@ -143,8 +180,9 @@ export function ResultsColumn({ tab, view, geometry, compared }: ResultsColumnPr
       }}
     >
       <ul ref={inner} className={styles.inner} style={{ height: view ? view.contentHeight : 0 }}>
-        {placed.map(({ line, entry, top }) => {
+        {placed.map(({ line, entry, top, open }) => {
           const row = entry.own ?? empty(line);
+          const listable = !compared && historyRows(row) > 0;
           // The visible count (×3) is part of the name too, so speech matches the screen (WCAG 2.5.3).
           const count =
             row.count === null
@@ -160,7 +198,9 @@ export function ResultsColumn({ tab, view, geometry, compared }: ResultsColumnPr
               )
             : (row.kind === 'error'
                 ? strings.results.errorLabel(row.line, row.text)
-                : strings.results.lineLabel(row.line, row.text)) + count;
+                : strings.results.lineLabel(row.line, row.text)) +
+              count +
+              (listable ? `, ${strings.results.historyHint(open)}` : '');
           // The same notes for the tooltip (full text, as rows are cut to fit) and screen readers.
           const notes = [
             row.changed ? strings.results.changed : null,
@@ -177,6 +217,7 @@ export function ResultsColumn({ tab, view, geometry, compared }: ResultsColumnPr
                   : undefined,
               }}
               data-outdated={row.outdated || undefined}
+              data-open={open || undefined}
               data-compare={compared ? true : undefined}
               data-differs={entry.differs || undefined}
               data-agrees={entry.agrees || undefined}
@@ -199,6 +240,9 @@ export function ResultsColumn({ tab, view, geometry, compared }: ResultsColumnPr
                   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                     event.preventDefault();
                     move(row.line, event.key === 'ArrowDown' ? 1 : -1);
+                  } else if (listable && event.key === (open ? 'ArrowLeft' : 'ArrowRight')) {
+                    event.preventDefault();
+                    toggle(row.line);
                   }
                 }}
               >
@@ -209,6 +253,21 @@ export function ResultsColumn({ tab, view, geometry, compared }: ResultsColumnPr
                   </span>
                 )}
               </button>
+              {/* For the pointer; the keyboard uses Right and Left on the row, so one tab stop stays. */}
+              {listable && (
+                <button
+                  type="button"
+                  className={styles.toggle}
+                  tabIndex={-1}
+                  aria-expanded={open}
+                  aria-label={strings.results.historyToggle(row.line, open)}
+                  title={strings.results.historyToggle(row.line, open)}
+                  onClick={() => toggle(row.line)}
+                >
+                  <ChevronRight size={14} data-open={open || undefined} aria-hidden="true" />
+                </button>
+              )}
+              {listable && open && <HistoryList row={row} />}
               {/* The own row's name already carries these, so they are not read twice. */}
               {entry.others.map((cell, i) => (
                 <span

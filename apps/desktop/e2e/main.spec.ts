@@ -28,29 +28,32 @@ for (const colorScheme of ['dark', 'light'] as const) {
   });
 }
 
+/** Fails unless every result in view sits on its code line's baseline. */
+async function expectRowsOnTheirLines(page: import('@playwright/test').Page) {
+  const rows = results(page).locator('button[data-line]');
+  const count = await rows.count();
+  expect(count).toBeGreaterThan(0);
+  let compared = 0;
+  for (let i = 0; i < count; i += 1) {
+    const row = rows.nth(i);
+    const line = Number(await row.getAttribute('data-line'));
+    const box = await row.boundingBox();
+    // By its number in the gutter: the editor leaves lines far off screen out of the page.
+    const number = page.locator('.cm-lineNumbers .cm-gutterElement').getByText(String(line), {
+      exact: true,
+    });
+    const lineBox = (await number.count()) === 1 ? await number.boundingBox() : null;
+    if (!box || !lineBox) continue; // Outside the visible area.
+    expect(Math.abs(box.y - lineBox.y), `line ${line}`).toBeLessThan(1);
+    compared += 1;
+  }
+  expect(compared, 'rows checked against their lines').toBeGreaterThan(0);
+}
+
 test('each result sits on its line, also after scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 320 });
   await open(page, 'welcome');
-  const check = async () => {
-    const rows = results(page).locator('button[data-line]');
-    const count = await rows.count();
-    expect(count).toBeGreaterThan(0);
-    let compared = 0;
-    for (let i = 0; i < count; i += 1) {
-      const row = rows.nth(i);
-      const line = Number(await row.getAttribute('data-line'));
-      const box = await row.boundingBox();
-      // By its number in the gutter: the editor leaves lines far off screen out of the page.
-      const number = page.locator('.cm-lineNumbers .cm-gutterElement').getByText(String(line), {
-        exact: true,
-      });
-      const lineBox = (await number.count()) === 1 ? await number.boundingBox() : null;
-      if (!box || !lineBox) continue; // Outside the visible area.
-      expect(Math.abs(box.y - lineBox.y), `line ${line}`).toBeLessThan(1);
-      compared += 1;
-    }
-    expect(compared, 'rows checked against their lines').toBeGreaterThan(0);
-  };
+  const check = () => expectRowsOnTheirLines(page);
   await check();
   await page.locator('.cm-scroller').evaluate((el) => {
     el.scrollTop = 150;
@@ -71,6 +74,33 @@ test('each result sits on its line, also after scrolling', async ({ page }) => {
     .toBeGreaterThan(0);
   // The rows follow on the editor's scroll event, which lands a frame after scrollTop changes.
   await expect(check).toPass({ timeout: 2_000 });
+});
+
+test('a loop line lists every result under it, and the lines below make room', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await open(page, 'welcome');
+  const toggle = results(page).getByRole('button', { name: 'Show every result of line 15' });
+  await toggle.click();
+  const list = results(page).getByRole('list', { name: 'Every result of line 15, oldest first' });
+  // Each item is its pass number, then the value.
+  await expect(list.locator('li > span:last-child')).toHaveText(['10', '20', '30']);
+  // The editor grew under line 15, so line 18's result is still on line 18.
+  await expectRowsOnTheirLines(page);
+  const band = await page.locator('.cm-historyBand').boundingBox();
+  const listBox = await list.boundingBox();
+  expect(Math.abs((band?.y ?? 0) - (listBox?.y ?? 1))).toBeLessThan(1);
+  expect(Math.abs((band?.height ?? 0) - (listBox?.height ?? 1))).toBeLessThan(1);
+  await expectAccessible(page);
+  // From the keyboard: Left closes the list on its row, Right opens it again.
+  const row = results(page).locator('button[data-line="15"]');
+  await row.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(list).toHaveCount(0);
+  await expect(page.locator('.cm-historyBand')).toHaveCount(0);
+  await expectRowsOnTheirLines(page);
+  await page.keyboard.press('ArrowRight');
+  await expect(list.getByRole('listitem')).toHaveCount(3);
+  await expect(row).toBeFocused();
 });
 
 test('a keyboard user can reach a result and inspect it', async ({ page }) => {
