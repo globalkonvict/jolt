@@ -83,6 +83,8 @@ export const SETTINGS = {
   'editor.tabWidth': { section: 'editor', kind: 'number', default: 2, min: 1, max: 8 },
   'editor.lineNumbers': { section: 'editor', kind: 'boolean', default: true },
   'editor.wordWrap': { section: 'editor', kind: 'boolean', default: false },
+  'editor.autocomplete': { section: 'editor', kind: 'boolean', default: true },
+  'editor.ligatures': { section: 'editor', kind: 'boolean', default: true },
   'editor.vim': { section: 'editor', kind: 'boolean', default: false },
   'run.mode': { section: 'run', kind: 'choice', default: 'live', options: ['live', 'manual'] },
   'run.debounceMs': {
@@ -111,6 +113,15 @@ export const SETTINGS = {
   'format.singleQuotes': { section: 'formatting', kind: 'boolean', default: true },
   // User theme files add more values at run time, so this one is checked by `theme.ts`.
   'appearance.theme': { section: 'appearance', kind: 'text', default: 'system' },
+  // Percent of the theme's own glow; 100 is the theme as designed, 0 the static look.
+  'appearance.glow': {
+    section: 'appearance',
+    kind: 'number',
+    default: 100,
+    min: 0,
+    max: 100,
+    step: 10,
+  },
   'runtimes.preferred': {
     section: 'runtimes',
     kind: 'choice',

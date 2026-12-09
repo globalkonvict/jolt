@@ -14,6 +14,7 @@ pub mod packages;
 pub mod product;
 pub mod protocol;
 pub mod runtimes;
+pub mod search;
 pub mod session;
 pub mod snippets;
 pub mod spare;

@@ -4,7 +4,7 @@
 //! Why it exists: these start other programs (npm or Bun, a project's
 //! formatter, `tar`) or download, so each runs off the main thread, and only
 //! one install or package change runs at a time. The rules live in
-//! `jolt_core::{packages, format, managed}`, where they are tested.
+//! `jolt_core::{packages, search, format, managed}`, where they are tested.
 //! Talks to: the frontend (`apps/desktop/src/ipc/tauri.ts`), `jolt_core`, and
 //! the shared session in `main.rs`. Command reference: `docs/reference/ipc.md`.
 
@@ -17,6 +17,7 @@ use jolt_core::runtimes::{
     Installed, PackageAction, PackageRequest, ProjectRuntime, Support, choose, preferred,
     project_runtime as asked_for,
 };
+use jolt_core::search::{PackageHit, search};
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -62,6 +63,12 @@ pub fn change_packages(
     folder
         .change(active, &all, &request)
         .map_err(|e| e.to_string())
+}
+
+/// Packages on the npm registry matching `query`, for the packages panel's suggestions.
+#[tauri::command(async)]
+pub fn search_packages(query: String) -> Result<Vec<PackageHit>, String> {
+    search(&query).map_err(|e| e.to_string())
 }
 
 /// Formats code: with the project's own Prettier or Biome when `folder` has one

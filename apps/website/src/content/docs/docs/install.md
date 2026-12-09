@@ -5,7 +5,18 @@ description: Supported operating systems, runtime requirements, automatic Node.j
 
 ## Installers
 
-Installers for macOS, Windows, and Linux are coming soon on the [download page](/download/). Until a release is published, build Jolt from source.
+Installers for macOS, Windows, and Linux are on the [download page](/download/):
+
+- **macOS:** the `.dmg` for your Mac (`aarch64` for Apple silicon, `x64` for Intel). Open it and drag Jolt to Applications.
+- **Windows:** the `.exe` (per-user setup) or the `.msi`.
+- **Linux:** the `.AppImage` (make it executable with `chmod +x`, then run it), the `.deb` for Debian and Ubuntu, or the `.rpm` for Fedora.
+
+### Opening an unsigned build
+
+The installers are not signed with an Apple or Microsoft certificate yet, so your system asks before opening Jolt the first time:
+
+- **macOS:** open Jolt once; macOS says it cannot check it for malicious software. Open **System Settings**, then **Privacy & Security**, scroll down to the message about Jolt, and click **Open Anyway**. macOS asks once more, then remembers.
+- **Windows:** if SmartScreen says "Windows protected your PC", click **More info**, then **Run anyway**.
 
 ## Supported systems
 

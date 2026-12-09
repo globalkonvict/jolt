@@ -40,7 +40,7 @@ colors:
   warning-ground-light: "#fcf1dc"
 typography:
   code:
-    fontFamily: "Atkinson Hyperlegible Mono, ui-monospace, SF Mono, Menlo, Consolas, monospace"
+    fontFamily: "Atkinson Hyperlegible Mono, Symbols Nerd Font Mono, ui-monospace, SF Mono, Menlo, Consolas, monospace"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: "24px"
@@ -197,10 +197,12 @@ Dark and light are designed together as equals, and the app follows the system s
 
 ## Typography
 
-**Code Font:** Atkinson Hyperlegible Mono (with ui-monospace, SF Mono, Menlo, Consolas)
+**Code Font:** Atkinson Hyperlegible Mono (with Symbols Nerd Font Mono, then ui-monospace, SF Mono, Menlo, Consolas)
 **Interface Font:** Atkinson Hyperlegible Next (with system-ui)
 
 **Character:** One family in two cuts. The mono's 0/O, 1/l/I and quote forms are distinct by design, so values are unambiguous. The sans, from the same family, makes chrome and code read as one system. Both are bundled as Latin subsets under the SIL OFL 1.1 (ADR 0018).
+
+**Theme fonts (ADR 0031).** A theme may swap the code or interface font. The neon themes (Afterglow, Synth Dusk, Ultraviolet, Night City, Retrowave) set the code font to JetBrains Mono, bundled for its ligatures, which the "Font ligatures" setting can turn off. Symbols Nerd Font Mono sits behind every code font only to draw Nerd Font icons the code prints; its `unicode-range` covers those icons alone, so it never replaces a letter. Whatever the font, the code line stays 24px, so results keep their baselines.
 
 ### Hierarchy
 
@@ -306,6 +308,7 @@ A 3px plum bar at the left edge of the results column, inset 2px top and bottom,
 ### Tab strip
 
 - Tabs past the strip's width are counted at its ends ("+3") in strip-ink muted. A click brings in the nearest hidden tab.
+- Settings, once opened, is the last tab: a gear and the word, in the sans because it is Jolt's own word and not a file name. It is never saved with the session.
 
 ### Status line
 
@@ -313,6 +316,7 @@ A 3px plum bar at the left edge of the results column, inset 2px top and bottom,
 - When focus arrives in the editor by Tab, it says how to leave: Escape, then Tab.
 - It says what the run did and what to do next: finished, finished with an error at line N, stopped and why, syntax error, or edited since the last run.
 - Failures are set in error red. The runtime and the mode follow on the right.
+- It ends with **Commands** and the palette's shortcut in the mono: a quiet text button, like the folder, that opens the palette for mouse users and teaches its key. Its title lists every palette shortcut. It sits here, not on the strip, because the strip is kept for the tabs and the run controls.
 
 ## Website
 

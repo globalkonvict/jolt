@@ -29,6 +29,7 @@ const COLOR_USES: Record<keyof typeof dark.colors, string> = {
   'error-ground': 'The background behind an error.',
   warning: '`console.warn`, runtime warnings and missing packages.',
   'warning-ground': 'The background behind a warning, and lines that differ in compare mode.',
+  glow: 'A soft glow around code text, for neon themes. `currentColor` makes each token glow in its own colour; `transparent` turns it off. The "Glow brightness" setting scales it.',
 };
 
 const SYNTAX_USES: Record<keyof typeof dark.syntax, string> = {
@@ -58,7 +59,7 @@ export function themeTokensMarkdown(): string {
     '',
     '<!-- Generated from apps/desktop/src/theme by `pnpm reference` in apps/desktop. Do not edit by hand. -->',
     '',
-    'A theme is a JSON file with a `name`, a `kind` (`"dark"` or `"light"`), `colors` and `syntax`. Each token becomes a CSS variable on the window: `--color-<name>` and `--syntax-<name>`. A theme in the themes folder may set only some tokens; the rest come from the built-in theme of the same kind. A built-in theme sets every token. See [Add a theme](../how-to/add-a-theme.md).',
+    'A theme is a JSON file with a `name`, a `kind` (`"dark"` or `"light"`), `colors`, `syntax` and optional `fonts`. Each token becomes a CSS variable on the window: `--color-<name>` and `--syntax-<name>`. A theme in the themes folder may set only some tokens; the rest come from the built-in theme it `extends`, or the one of the same kind. A built-in theme sets every token. See [Add a theme](../how-to/add-a-theme.md).',
     '',
     'Text tokens must keep a contrast of 4.5:1 on the grounds they are used on, and `accent` 3:1 as an outline; `apps/desktop/src/theme/theme.test.ts` checks every built-in theme.',
     '',

@@ -10,8 +10,10 @@
 import type { EditorView } from '@codemirror/view';
 import { keepSelection } from '../bench/kept';
 import { PACKAGES_INPUT_ID } from '../packages/PackagesPanel';
+import { SETTINGS_SEARCH_ID } from '../settings/SettingsPage';
 import type { Controller, Tab } from '../state/controller';
 import { isRunning } from '../state/run';
+import { stepGlow, toggleGlow } from '../theme/glow';
 
 /** What a command can reach when it runs. */
 export interface CommandContext {
@@ -54,7 +56,11 @@ const DEFINITIONS = {
   'tab.close': {
     menu: 'file',
     keys: ['Mod-w'],
-    run: ({ controller, tab }) => controller.closeTab(tab.id),
+    // With Settings shown, its tab is the one on screen; the code tab under it stays.
+    run: ({ controller, tab }) =>
+      controller.app.get().screen === 'settings'
+        ? controller.closeSettings()
+        : controller.closeTab(tab.id),
   },
   'tab.reopen': {
     menu: 'file',
@@ -166,8 +172,13 @@ const DEFINITIONS = {
   'view.settings': {
     menu: 'view',
     keys: ['Mod-,'],
-    run: ({ controller }) => controller.showScreen('settings'),
+    run: ({ controller }) => {
+      controller.showScreen('settings');
+      // Opened again, the page is already there; after any sheet has handed focus back, search takes it.
+      requestAnimationFrame(() => document.getElementById(SETTINGS_SEARCH_ID)?.focus());
+    },
   },
+  'view.theme': { menu: 'view', run: ({ controller }) => controller.openSheet('themes') },
   'view.panel': { menu: 'view', keys: ['Mod-j'], run: ({ controller }) => controller.showPanel() },
   'view.console': { menu: 'view', run: ({ controller }) => controller.showPanel('console') },
   'view.inspector': { menu: 'view', run: ({ controller }) => controller.showPanel('inspector') },
@@ -179,6 +190,10 @@ const DEFINITIONS = {
       requestAnimationFrame(() => document.getElementById(PACKAGES_INPUT_ID)?.focus());
     },
   },
+  // The "Glow brightness" setting, from the palette (`theme/glow.ts`).
+  'view.toggleGlow': { menu: 'view', run: ({ controller }) => toggleGlow(controller) },
+  'view.brighterGlow': { menu: 'view', run: ({ controller }) => stepGlow(controller, 1) },
+  'view.dimmerGlow': { menu: 'view', run: ({ controller }) => stepGlow(controller, -1) },
   'tab.next': { menu: 'view', keys: ['Ctrl-Tab'], run: ({ controller }) => controller.cycleTab(1) },
   'tab.previous': {
     menu: 'view',

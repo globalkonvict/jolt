@@ -1,9 +1,10 @@
-// Sheets.test.tsx: the palette, snippets and environment sheets, driven by keyboard and pointer.
+// Sheets.test.tsx: the palette, theme picker, snippets and environment sheets, driven by keyboard and pointer.
 
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { strings } from '../strings';
 import { renderWindow } from '../test/renderWindow';
+import { THEMES } from '../theme/theme';
 
 describe('sheets', () => {
   it('the palette runs a command found by its initials', async () => {
@@ -21,6 +22,55 @@ describe('sheets', () => {
     act(() => controller.openSheet('palette'));
     await user.type(screen.getByRole('combobox', { name: strings.palette.title }), 'zzzz');
     expect(screen.getByText(strings.palette.none('zzzz'))).toBeTruthy();
+  });
+
+  it('the status-line button opens the palette, which finds commands by their shortcuts', async () => {
+    const { controller, user } = await renderWindow();
+    await user.click(
+      screen.getByRole('button', { name: new RegExp(`^${strings.palette.button}`) }),
+    );
+    const input = screen.getByRole('combobox', { name: strings.palette.title });
+    await user.type(input, 'cmd s');
+    // In the listbox: the runtime menu's options are options too.
+    const list = () => within(screen.getByRole('listbox'));
+    expect(
+      list()
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual([expect.stringMatching(/^Save/)]);
+    await user.clear(input);
+    await user.type(input, 'ctrl+shift+p');
+    // Every shortcut a command has, not only the first (jsdom is not macOS).
+    expect(list().getByRole('option').textContent).toContain('Ctrl+Shift+P  Ctrl+K');
+    await user.keyboard('{Enter}');
+    expect(controller.app.get().sheet).toBeNull();
+  });
+
+  it('the theme picker previews each theme, keeps one on Enter and restores on close', async () => {
+    const { controller, user } = await renderWindow();
+    const ground = () => document.documentElement.style.getPropertyValue('--color-ground');
+    const before = ground();
+    act(() => controller.openSheet('palette'));
+    await user.type(screen.getByRole('combobox', { name: strings.palette.title }), 'change theme');
+    await user.keyboard('{Enter}');
+    // The chosen theme (system, by default) is marked and active.
+    const active = within(screen.getByRole('listbox')).getByRole('option', { selected: true });
+    expect(active.textContent).toContain(strings.themes.system);
+    expect(active.textContent).toContain(strings.palette.current);
+    // A browser's showModal moves focus into the sheet; jsdom's stand-in does not.
+    screen.getByRole('combobox', { name: strings.palette.themeLabel }).focus();
+    await user.keyboard('{ArrowDown}');
+    expect(ground()).toBe(THEMES.dark.colors.ground);
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+    expect(controller.app.get().sheet).toBeNull();
+    expect(ground()).toBe(before);
+    expect(controller.settings.get()['appearance.theme']).toBe('system');
+
+    act(() => controller.openSheet('themes'));
+    screen.getByRole('combobox', { name: strings.palette.themeLabel }).focus();
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    expect(controller.settings.get()['appearance.theme']).toBe('light');
+    expect(ground()).toBe(THEMES.light.colors.ground);
   });
 
   it('saves a snippet, opens it in a new tab, and deletes it only on a second, separate click', async () => {

@@ -11,6 +11,7 @@
 use jolt_core::appdata::{self, AppData, AppPaths, UserTheme};
 use jolt_core::snippets::{self, Snippet};
 use std::path::{Path, PathBuf};
+use tauri::ipc::Response;
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 
@@ -44,10 +45,20 @@ pub fn save_file(name: String, text: String, folders: State<'_, Folders>) -> Res
     folders.data.save(&name, &text).map_err(|e| e.to_string())
 }
 
-/// The theme files in the user's themes folder.
+/// The theme files in the user's themes folder, and its theme folders' `theme.json`.
 #[tauri::command(async)]
 pub fn user_themes(folders: State<'_, Folders>) -> Vec<UserTheme> {
     folders.data.user_themes()
+}
+
+/// A font file from a theme folder, as raw bytes rather than a JSON array (ADR 0031).
+#[tauri::command(async)]
+pub fn theme_font(path: String, folders: State<'_, Folders>) -> Result<Response, String> {
+    folders
+        .data
+        .theme_font(&path)
+        .map(Response::new)
+        .map_err(|e| e.to_string())
 }
 
 /// The snippets in `folder`.

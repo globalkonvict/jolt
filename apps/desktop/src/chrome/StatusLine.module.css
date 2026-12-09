@@ -62,3 +62,9 @@
   max-width: none;
   font-family: var(--font-ui);
 }
+
+/* The palette button's shortcut, in the mono as keys are everywhere else. */
+.shortcut {
+  font-family: var(--font-code);
+  font-size: inherit;
+}

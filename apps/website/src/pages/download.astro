@@ -26,7 +26,8 @@ const description = release
     release ? (
       <p>
         The latest release is {`${product.name} ${release}`}. Each button opens the releases page, which lists
-        the installer for every platform and its checksum.
+        the installer for every platform and its checksum. The installers are not signed yet, so macOS and
+        Windows ask once before opening them: the <a href="/docs/install/#opening-an-unsigned-build">install guide</a> says how.
       </p>
     ) : (
       <p>

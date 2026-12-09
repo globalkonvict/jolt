@@ -4,7 +4,26 @@ All notable changes to Jolt are recorded here. The format follows [Keep a Change
 
 ## [Unreleased]
 
-Nothing has been released yet. Everything below will be in the first release.
+### Added
+
+- Completions as you type: names from your code, keywords, snippets and the JavaScript globals that Node.js, Bun and Deno share. "Suggest completions" in Settings turns them off.
+- A line that runs in a loop lists every value or print it produced: open it from the arrow beside its result, or with the Right arrow key in the results column. The code below moves down to make room, so other results stay on their lines.
+- The packages panel suggests packages from the npm registry as you type a name. Searching sends what you type to `registry.npmjs.org`, and only then (ADR 0030).
+- Four dark themes: Afterglow, Synth Dusk, Ultraviolet and Night City, three of them with a neon glow behind the code.
+- Themes can choose a code and interface font, build on any built-in theme with `extends`, and ship font files in a theme folder (ADR 0031).
+- JetBrains Mono is bundled for its ligatures, with a "Font ligatures" setting, and Nerd Font icons show in every code font.
+- Retrowave, a dark synthwave theme in hot pink, electric cyan and sunset yellow, where each token glows in its own colour. A theme asks for that with `"glow": "currentColor"`.
+- A "Glow brightness" setting (Settings, Appearance) dims the glow of every neon theme, down to 0 for no glow at all, and the palette has Toggle glow, Brighter glow and Dimmer glow. The glow is off when the system asks for more contrast.
+- The command palette has a **Commands** button in the status line, finds a command when you type its shortcut (`cmd s`, `⌘S`, `ctrl+shift+p`, `f9`), and shows every shortcut a command has. Its new "Change theme…" command previews each theme as you move through the list.
+
+### Changed
+
+- Console output from a loop is counted (`×3`) like values, instead of showing only the last print.
+- Settings opens in a tab of its own at the end of the tab strip. Opening it again shows that tab instead of adding another, and Cmd/Ctrl+W on Settings closes it, not the code tab under it.
+
+## [0.1.0] - 2026-12-05
+
+The first release. The installers are not signed yet; the [install guide](https://jolt.sarthakwarlock.workers.dev/docs/install/#opening-an-unsigned-build) says how to open them.
 
 ### Added
 

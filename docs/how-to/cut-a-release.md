@@ -80,7 +80,7 @@ The files appear in `target/release/bundle/`. Check each installer on a clean ma
 3. Without one, the onboarding screen appears.
 4. Settings opens, and both themes look right.
 
-Unsigned builds work, but macOS and Windows warn before opening them. Signing and notarisation need the owner's certificates (HANDOFF.md).
+Unsigned builds work, but macOS and Windows warn before opening them; the user guide's install page tells people how to open them. macOS builds carry an ad-hoc signature (`signingIdentity: "-"` in `tauri.conf.json`), which Apple silicon needs for a downloaded app to open at all. Signing and notarisation need the owner's certificates (HANDOFF.md); `APPLE_SIGNING_IDENTITY` then replaces the ad-hoc identity.
 
 ## 6. Publish (owner only)
 

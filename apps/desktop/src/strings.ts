@@ -35,9 +35,13 @@ const COMMAND_KEYWORDS: Partial<Record<CommandId, string>> = {
   'env.global': 'global all',
   'packages.installMissing': 'npm dependencies modules',
   'view.settings': 'preferences options font theme',
+  'view.theme': 'appearance colours colors dark light',
   'view.packages': 'npm dependencies modules install',
   'snippet.open': 'library templates',
   'help.shortcuts': 'keys keyboard hotkeys keybindings',
+  'view.toggleGlow': 'neon shadow brightness static off on',
+  'view.brighterGlow': 'neon shadow brightness more increase',
+  'view.dimmerGlow': 'neon shadow brightness less decrease',
 };
 
 /** Text shown by the app, grouped by where it appears. */
@@ -66,7 +70,18 @@ export const strings = {
     /** Count badge beside a line that produced several values. */
     more: (count: number) => `×${count}`,
     /** Tooltip of the count badge. */
-    moreLabel: (count: number) => `${count} values from this line`,
+    moreLabel: (count: number) => `${count} results from this line`,
+    /** The history toggle's name: it lists every result of a line, as in a loop. */
+    historyToggle: (line: number, open: boolean) =>
+      `${open ? 'Hide' : 'Show'} every result of line ${line}`,
+    /** Added to a row's accessible name when its line has a history to list. */
+    historyHint: (open: boolean) =>
+      open ? 'every result listed below, Left arrow hides them' : 'Right arrow lists every result',
+    /** The history list's accessible name. */
+    historyLabel: (line: number) => `Every result of line ${line}, oldest first`,
+    /** The last entry of a history longer than the list shows. */
+    historyMore: (count: number) =>
+      `… ${count} more not listed. Raise "Values shown per line" in Settings to keep more values.`,
     changed: 'changed since the last run',
     outdatedRow: 'from before your last edit',
     outdated: 'Results from before your last edit',
@@ -313,10 +328,14 @@ export const strings = {
     'packages.installMissing': 'Install missing packages',
     'view.palette': 'Command palette',
     'view.settings': 'Settings',
+    'view.theme': 'Change theme…',
     'view.panel': 'Show or hide the bottom panel',
     'view.console': 'Show the console',
     'view.inspector': 'Show the inspector',
     'view.packages': 'Show packages',
+    'view.toggleGlow': 'Toggle glow',
+    'view.brighterGlow': 'Brighter glow',
+    'view.dimmerGlow': 'Dimmer glow',
     'tab.next': 'Next tab',
     'tab.previous': 'Previous tab',
     'help.shortcuts': 'Keyboard shortcuts',
@@ -383,9 +402,20 @@ export const strings = {
   },
   palette: {
     title: 'Command palette',
-    placeholder: 'Type a command',
+    placeholder: 'Type a command or its shortcut',
     /** Shown when nothing matches. */
     none: (query: string) => `No command matches “${query}”.`,
+    /** The status-line button that opens the palette, for mouse users. */
+    button: 'Commands',
+    /** Its tooltip, with the palette's shortcuts. */
+    buttonTitle: (keys: string) => `Command palette (${keys})`,
+    /** The theme picker's field and list. */
+    themeLabel: 'Theme',
+    themePlaceholder: 'Type a theme. Up and Down preview it, Enter keeps it.',
+    /** Shown when no theme matches. */
+    themeNone: (query: string) => `No theme matches “${query}”.`,
+    /** Beside the theme in use. */
+    current: 'Current',
     shortcutsNote:
       'Every command is also in the command palette. Cmd on macOS is Ctrl on Windows and Linux.',
     /** macOS only: Tab skips buttons unless the system setting is on. */
@@ -460,6 +490,10 @@ export const strings = {
     install: 'Install',
     addLabel: 'Packages to install',
     addPlaceholder: 'zod@3 lodash',
+    /** The accessible name of the list of packages found on npm. */
+    suggestions: 'Packages found on npm',
+    searching: 'Searching npm…',
+    noneFound: 'No packages found. Check the spelling, or install the name as typed.',
     empty:
       'No packages yet. Type a name above, or import one in your code and install it when asked.',
     name: 'Package',
@@ -475,7 +509,7 @@ export const strings = {
     removeOne: (name: string) => `Remove ${name}`,
     /** What the panel says about where packages go and how. */
     footnote: (manager: string, scripts: boolean) =>
-      `Installed with ${manager}, never globally. Install scripts are ${scripts ? 'on (change in Settings)' : 'off'}. Folder:`,
+      `Installed with ${manager}, never globally. Install scripts are ${scripts ? 'on (change in Settings)' : 'off'}. Names typed above are searched on registry.npmjs.org. Folder:`,
     /** The package manager each runtime's tab uses. */
     managers: {
       node: 'npm',
@@ -507,7 +541,15 @@ export const strings = {
     system: 'Match the system',
     notJson: 'It is not valid JSON.',
     noName: 'It has no "name".',
-    badKind: '"kind" must be "dark" or "light".',
+    badKind: '"kind" must be "dark" or "light", unless "extends" names a built-in theme.',
+    /** `extends` names no built-in theme; lists the ones it can name. */
+    badExtends: (ids: string[]) => `"extends" must name a built-in theme: ${ids.join(', ')}.`,
+    badFonts:
+      '"fonts" must be an object with optional "code", "ui" and "files". Each file needs a "family" and a "file" ending in .woff2, .woff, .ttf or .otf, and may give a "weight" such as 700 and a "style" of normal or italic.',
+    fontsNeedFolder:
+      'Font files work only in a theme folder: make a folder for the theme, name this file theme.json inside it, and put the fonts next to it.',
+    fontFailed:
+      'This font file could not be loaded. Check that it is next to theme.json, is under 16 MB and is a WOFF2, WOFF, TTF or OTF font.',
     badColours: '"colors" and "syntax" must be objects whose values are colours.',
     /** A VS Code theme that builds on another with `include`, which Jolt does not follow. */
     vscodeInclude:
@@ -573,6 +615,16 @@ export const strings = {
       'editor.tabWidth': { label: 'Tab width', help: 'Spaces per indent level in the editor.' },
       'editor.lineNumbers': { label: 'Show line numbers' },
       'editor.wordWrap': { label: 'Wrap long lines' },
+      'editor.autocomplete': {
+        label: 'Suggest completions',
+        help: 'While you type, suggest names from the code, keywords, snippets and JavaScript globals. Enter accepts a suggestion and Escape closes the list.',
+        keywords: 'autocomplete intellisense suggestions',
+      },
+      'editor.ligatures': {
+        label: 'Font ligatures',
+        help: 'Join character pairs such as => and !== into one symbol, when the code font has ligatures. JetBrains Mono, used by some themes, does.',
+        keywords: 'ligature fira jetbrains',
+      },
       'editor.vim': {
         label: 'Vim keys',
         help: 'Edit with Vim keys. Run, Stop and the other shortcuts still work.',
@@ -610,6 +662,11 @@ export const strings = {
         label: 'Theme',
         help: 'Add your own: drop a Jolt or VS Code colour theme (.json) into the themes folder, then reload themes.',
         keywords: 'colours colors dark light',
+      },
+      'appearance.glow': {
+        label: 'Glow brightness',
+        help: 'How brightly code glows in themes with a neon glow, in percent. 100 is the theme as designed; 0 turns the glow off.',
+        keywords: 'neon shadow static',
       },
       'runtimes.preferred': {
         label: 'Runtime for new tabs',

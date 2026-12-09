@@ -34,6 +34,7 @@ export type { Tab } from './session';
 /** A floating sheet: at most one is open. */
 export type SheetKind =
   | 'palette'
+  | 'themes'
   | 'shortcuts'
   | 'snippets'
   | 'saveSnippet'
@@ -51,6 +52,11 @@ const MAX_CLOSED = 20;
 export interface AppState {
   /** What fills the window below the strip: code, settings, or first-run onboarding. */
   screen: 'workspace' | 'settings' | 'onboarding';
+  /**
+   * Whether the Settings tab is in the strip; true whenever settings show. Window
+   * state only: it is not a code tab, so it never runs and is not saved in the session.
+   */
+  settingsOpen: boolean;
   /** The open sheet, or null. */
   sheet: SheetKind | null;
   /** Which backend is answering; null until loaded. */
@@ -134,10 +140,13 @@ export interface Controller {
   /** Opens a sheet, or closes the open one with null. */
   openSheet(sheet: SheetKind | null): void;
   /**
-   * Shows the settings page, its search starting at `query`, or goes back to
-   * the code (onboarding while no runtime is found).
+   * Shows the settings page, its search starting at `query`, opening its tab
+   * when needed (there is only ever one); or goes back to the code, leaving that
+   * tab open (onboarding while no runtime is found).
    */
   showScreen(screen: AppState['screen'], query?: string): void;
+  /** Closes the Settings tab and, when settings were shown, goes back to the code. */
+  closeSettings(): void;
   /** Opens a new tab after the active one, shows it, and returns its id. */
   newTab(code?: string, filename?: string): string;
   /** Closes a tab; closing the last one leaves a fresh empty tab. */
@@ -146,7 +155,7 @@ export interface Controller {
   reopenTab(): void;
   /** Shows a tab, running it if it has not run yet. */
   activate(tabId: string): void;
-  /** Shows the tab `offset` places along the strip, wrapping around. */
+  /** Shows the tab `offset` places along the strip, wrapping around; an open Settings tab is last. */
   cycleTab(offset: number): void;
   /** Renames a tab; returns an error message, or null when renamed. */
   renameTab(tabId: string, filename: string): string | null;
@@ -186,6 +195,7 @@ export function createController(
 ): Controller {
   const app = createStore<AppState>({
     screen: 'workspace',
+    settingsOpen: false,
     sheet: null,
     ipcKind: null,
     runtimes: null,
@@ -385,9 +395,15 @@ export function createController(
       // Without a runtime the code window cannot run anything: "back to code" means onboarding.
       const none = app.get().runtimes?.every((r) => r.support.status !== 'supported') ?? false;
       const next = screen === 'workspace' && none ? 'onboarding' : screen;
-      app.update((s) =>
-        s.screen === next ? s : { ...s, screen: next, sheet: null, settingsQuery: query },
-      );
+      app.update((s) => {
+        if (s.screen === next) return s;
+        const settingsOpen = s.settingsOpen || next === 'settings';
+        return { ...s, screen: next, settingsOpen, sheet: null, settingsQuery: query };
+      });
+    },
+    closeSettings() {
+      controller.showScreen('workspace');
+      app.update((s) => (s.settingsOpen ? { ...s, settingsOpen: false } : s));
     },
     newTab(code = '', filename) {
       const id = freshId();
@@ -434,9 +450,16 @@ export function createController(
       if (fresh && app.get().runtimes !== null) loop.run(tabId);
     },
     cycleTab(offset) {
-      const { tabs, activeId } = app.get();
-      const index = tabs.findIndex((t) => t.id === activeId);
-      controller.activate(tabs[(index + offset + tabs.length) % tabs.length].id);
+      const { tabs, activeId, screen, settingsOpen } = app.get();
+      // The strip is the code tabs, then the Settings tab when it is open.
+      const count = tabs.length + (settingsOpen ? 1 : 0);
+      const index = screen === 'settings' ? tabs.length : tabs.findIndex((t) => t.id === activeId);
+      const next = (index + offset + count) % count;
+      if (next === tabs.length) controller.showScreen('settings');
+      else {
+        controller.activate(tabs[next].id);
+        controller.showScreen('workspace');
+      }
     },
     renameTab(tabId, filename) {
       const name = filename.trim();

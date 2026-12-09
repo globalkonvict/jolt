@@ -11,6 +11,13 @@
   line-height: var(--code-line);
 }
 
+/* The theme's glow, on every element as in the editor (extensions.ts says why), so each value
+ * glows in its own colour. */
+.column,
+.column * {
+  text-shadow: var(--code-glow);
+}
+
 .inner {
   position: relative;
   margin: 0;
@@ -145,4 +152,84 @@
   color: var(--color-ink-muted);
   font-family: var(--font-ui);
   font-size: var(--ui-small);
+}
+
+/* A line's history (History.tsx): the toggle at the row's end, then the list in the room
+ * the editor's band makes under the line. Band and list share the panel colour, so an open
+ * line reads as one strip across code and results. */
+.toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* A full code line: at least the 24px target (WCAG 2.5.8). */
+  width: var(--code-line);
+  height: var(--code-line);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  color: var(--color-ink);
+  background: var(--color-active-line);
+}
+
+.toggle svg {
+  transition: transform var(--duration-quick);
+}
+
+.toggle svg[data-open] {
+  transform: rotate(90deg);
+}
+
+.history {
+  position: absolute;
+  top: var(--code-line);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--color-panel);
+  border-left: var(--bar-width) solid var(--color-rule-strong);
+}
+
+.historyItem,
+.historyMore {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  height: var(--code-line);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.historyItem[data-kind="error"] {
+  color: var(--color-error);
+}
+
+.historyItem[data-kind="warning"] {
+  color: var(--color-warning);
+}
+
+.ordinal {
+  flex: none;
+  min-width: 3ch;
+  color: var(--color-ink-muted);
+  font-family: var(--font-ui);
+  font-size: var(--ui-small);
+  text-align: right;
+}
+
+.historyMore {
+  overflow: hidden;
+  color: var(--color-ink-muted);
+  font-family: var(--font-ui);
+  font-size: var(--ui-small);
+  text-overflow: ellipsis;
 }

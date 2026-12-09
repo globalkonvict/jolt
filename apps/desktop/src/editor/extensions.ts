@@ -4,7 +4,8 @@
 // section 4.1 picks it over Monaco for size). This file lists the ones Jolt
 // uses, the theme that maps the editor onto Jolt's tokens, and the state Jolt
 // adds: logpoints (a gutter), lines marked as errors, the imports of missing
-// packages (`missing.ts`) and selections kept for a benchmark (`bench/kept.ts`).
+// packages (`missing.ts`), room under lines whose history is open (`history.ts`)
+// and selections kept for a benchmark (`bench/kept.ts`).
 // Talks to: CodeMirror packages; the theme's `--color-*` and `--syntax-*` tokens.
 
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
@@ -34,6 +35,7 @@ import {
 import { tags } from '@lezer/highlight';
 import { keptField } from '../bench/kept';
 import { strings } from '../strings';
+import { historyField } from './history';
 import { missingField } from './missing';
 import { settingsCompartment } from './settings';
 
@@ -120,6 +122,9 @@ const theme = EditorView.theme({
     lineHeight: 'var(--code-line)',
   },
   '.cm-content': { padding: 'var(--space-2) 0', caretColor: 'var(--color-ink)' },
+  // The theme's glow (global.css), set on every token: Chromium and WebKit resolve a `currentColor`
+  // glow where it is declared, so an inherited one would glow in the line's colour, not the token's.
+  '.cm-content, .cm-content *': { textShadow: 'var(--code-glow)' },
   // 4px here plus 4px of gutter padding: the code keeps a gap from the line numbers when scrolled sideways.
   '.cm-line': { padding: '0 var(--space-3) 0 var(--space-1)' },
   '.cm-cursor': { borderLeftColor: 'var(--color-ink)', borderLeftWidth: '2px' },
@@ -164,9 +169,34 @@ const theme = EditorView.theme({
     textDecorationSkipInk: 'none',
     textUnderlineOffset: '4px',
   },
+  // Room under a line whose history is open; the list itself is in the results column.
+  '.cm-historyBand': { backgroundColor: 'var(--color-panel)' },
   // A selection kept for a benchmark looks selected, because it still is.
   '.cm-benchKept': { backgroundColor: 'var(--color-selection)' },
   '.cm-panels': { backgroundColor: 'var(--color-panel)', color: 'var(--color-ink)' },
+  // Completion suggestions (the "Suggest completions" setting).
+  '.cm-tooltip': {
+    backgroundColor: 'var(--color-raised)',
+    color: 'var(--color-ink)',
+    border: 'var(--hairline) solid var(--color-rule-strong)',
+    borderRadius: 'var(--radius-control)',
+  },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul': {
+    fontFamily: 'var(--font-code)',
+    fontSize: 'var(--code-size)',
+    maxHeight: '16em',
+  },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li': {
+    lineHeight: 'var(--code-line)',
+    padding: '0 var(--space-2)',
+  },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': {
+    backgroundColor: 'var(--color-selection)',
+    color: 'var(--color-ink)',
+  },
+  '.cm-completionDetail': { color: 'var(--color-ink-muted)', fontStyle: 'normal' },
+  '.cm-completionMatchedText': { textDecoration: 'none', color: 'var(--color-accent)' },
+  '.cm-completionIcon': { color: 'var(--color-ink-muted)', opacity: '1' },
 });
 
 /**
@@ -183,6 +213,7 @@ export function editorExtensions(
     logpointField,
     errorField,
     missingField,
+    historyField,
     gutter({
       class: 'cm-logpoints',
       markers: (view) => view.state.field(logpointField),

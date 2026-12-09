@@ -28,6 +28,10 @@ pub const APP_FILES: [&str; 4] = [
 const PRIVATE_FILES: [&str; 3] = ["session.json", "env.json", "session.unreadable.json"];
 /// Theme files larger than this are skipped: a theme is a few hundred tokens.
 const MAX_THEME_BYTES: u64 = 256 * 1024;
+/// Font files larger than this are refused: one font file is a few megabytes at most.
+const MAX_FONT_BYTES: u64 = 16 * 1024 * 1024;
+/// The font formats a theme folder may bring (ADR 0031).
+const FONT_EXTENSIONS: [&str; 4] = ["woff2", "woff", "ttf", "otf"];
 
 /// A file operation that failed, with what to do about it.
 #[derive(Debug)]
@@ -36,6 +40,8 @@ pub enum FileError {
     NotAllowed(String),
     /// A file chosen as a `.env` file that is not named like one.
     NotAnEnvFile(PathBuf),
+    /// A theme font path that is not a font file one folder down in the themes folder.
+    NotAFontFile(String),
     /// Reading or writing failed.
     Io {
         /// The file involved.
@@ -56,6 +62,10 @@ impl fmt::Display for FileError {
                 f,
                 "{} is not a .env file. Choose a file named .env, .env.<something> or <something>.env.",
                 path.display()
+            ),
+            FileError::NotAFontFile(path) => write!(
+                f,
+                "\"{path}\" is not a font file in a theme folder. Put fonts next to the theme's theme.json, end their names in .woff2, .woff, .ttf or .otf, and keep each under 16 MB."
             ),
             FileError::Io { path, source } => write!(
                 f,
@@ -152,8 +162,9 @@ impl AppData {
         write_atomic(&path, text, PRIVATE_FILES.contains(&name)).map_err(io_error(&path))
     }
 
-    /// Every readable `.json` file in the themes folder, sorted by name. The
-    /// folder is created so people can find it.
+    /// Every readable `.json` file in the themes folder, and the `theme.json`
+    /// of every theme folder in it (ADR 0031), sorted by name. The folder is
+    /// created so people can find it.
     pub fn user_themes(&self) -> Vec<UserTheme> {
         let dir = self.themes_dir();
         let _ = fs::create_dir_all(&dir);
@@ -161,17 +172,46 @@ impl AppData {
             .into_iter()
             .flatten()
             .flatten()
-            .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
-            .filter(|e| e.metadata().is_ok_and(|m| m.len() <= MAX_THEME_BYTES))
             .filter_map(|e| {
+                let name = e.file_name().into_string().ok()?;
+                let (file, path) = if e.path().is_dir() {
+                    (format!("{name}/theme.json"), e.path().join("theme.json"))
+                } else {
+                    (name, e.path())
+                };
+                let json = path.extension().is_some_and(|x| x == "json");
+                let small = fs::metadata(&path).is_ok_and(|m| m.len() <= MAX_THEME_BYTES);
+                (json && small && !file.starts_with('.')).then_some(())?;
                 Some(UserTheme {
-                    file: e.file_name().into_string().ok()?,
-                    text: fs::read_to_string(e.path()).ok()?,
+                    file,
+                    text: fs::read_to_string(&path).ok()?,
                 })
             })
             .collect();
         themes.sort_by(|a, b| a.file.cmp(&b.file));
         themes
+    }
+
+    /// A font file from a theme folder. `path` is `<folder>/<file>`: one level
+    /// down in the themes folder, a font extension, a plain file (not a link),
+    /// so the window cannot read anything else through this.
+    pub fn theme_font(&self, path: &str) -> Result<Vec<u8>, FileError> {
+        let refused = || FileError::NotAFontFile(path.to_string());
+        let (folder, file) = path.split_once('/').ok_or_else(refused)?;
+        let plain = |p: &str| !p.is_empty() && !p.starts_with('.') && !p.contains(['/', '\\', ':']);
+        let font = Path::new(file)
+            .extension()
+            .and_then(|x| x.to_str())
+            .is_some_and(|x| FONT_EXTENSIONS.contains(&x.to_ascii_lowercase().as_str()));
+        if !plain(folder) || !plain(file) || !font {
+            return Err(refused());
+        }
+        let full = self.themes_dir().join(folder).join(file);
+        let meta = fs::symlink_metadata(&full).map_err(io_error(&full))?;
+        if !meta.is_file() || meta.len() > MAX_FONT_BYTES {
+            return Err(refused());
+        }
+        fs::read(&full).map_err(io_error(&full))
     }
 
     fn path_of(&self, name: &str) -> Result<PathBuf, FileError> {
@@ -324,6 +364,63 @@ mod tests {
         fs::write(data.themes_dir().join("notes.txt"), "no").unwrap();
         let files: Vec<_> = data.user_themes().into_iter().map(|t| t.file).collect();
         assert_eq!(files, ["a.json", "b.json"]);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn theme_folders_list_their_theme_json() {
+        let (data, root) = data();
+        let neon = data.themes_dir().join("neon");
+        fs::create_dir_all(&neon).unwrap();
+        fs::create_dir_all(data.themes_dir().join("empty")).unwrap();
+        fs::create_dir_all(data.themes_dir().join(".hidden")).unwrap();
+        fs::write(data.themes_dir().join(".hidden/theme.json"), "{}").unwrap();
+        fs::write(neon.join("theme.json"), "{\"name\":\"Neon\"}").unwrap();
+        fs::write(data.themes_dir().join("a.json"), "{}").unwrap();
+        let files: Vec<_> = data.user_themes().into_iter().map(|t| t.file).collect();
+        assert_eq!(files, ["a.json", "neon/theme.json"]);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn theme_fonts_are_read_only_from_theme_folders() {
+        let (data, root) = data();
+        let neon = data.themes_dir().join("neon");
+        fs::create_dir_all(&neon).unwrap();
+        fs::write(neon.join("Neon.woff2"), b"wOF2").unwrap();
+        fs::write(neon.join("notes.txt"), "no").unwrap();
+        fs::write(root.join("settings.json"), "{}").unwrap();
+        assert_eq!(data.theme_font("neon/Neon.woff2").unwrap(), b"wOF2");
+        for bad in [
+            "Neon.woff2",
+            "neon/notes.txt",
+            "../settings.json",
+            "neon/../../settings.json",
+            "../neon/Neon.woff2",
+            ".hidden/x.ttf",
+            "neon/sub/x.ttf",
+            "neon/x.ttf:stream",
+        ] {
+            let error = data.theme_font(bad).unwrap_err();
+            assert!(
+                matches!(error, FileError::NotAFontFile(_)),
+                "{bad}: {error}"
+            );
+        }
+        assert!(matches!(
+            data.theme_font("neon/Missing.ttf"),
+            Err(FileError::Io { .. })
+        ));
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(root.join("settings.json"), neon.join("link.ttf")).unwrap();
+            assert!(
+                data.theme_font("neon/link.ttf").is_err(),
+                "links are not followed"
+            );
+        }
+        let text = FileError::NotAFontFile("x".into()).to_string();
+        assert!(text.contains(".woff2"), "{text}");
         fs::remove_dir_all(root).unwrap();
     }
 

@@ -6,13 +6,13 @@ A small, fast desktop scratchpad for JavaScript and TypeScript. Code runs as you
 
 ![Jolt: code on the left, each line's result on the right](docs/screenshots/hero-dark@2x.png)
 
-> **Status:** no release yet. Installers for macOS, Windows and Linux are coming; until then, [build from source](#build-from-source).
+> **Status:** 0.1.0, the first release. [Download it](https://github.com/globalkonvict/jolt/releases/latest) for macOS, Windows or Linux. The installers are not signed yet, so your system asks once before opening Jolt ([how to open it](https://jolt.sarthakwarlock.workers.dev/docs/install/#opening-an-unsigned-build)).
 
 ## Install
 
 The full user guide (install, features, settings, troubleshooting and a FAQ) is on the [website](https://jolt.sarthakwarlock.workers.dev/docs/), written in [`apps/website/src/content/docs`](apps/website/src/content/docs/docs/index.md).
 
-Installers will be on the releases page. You also need one JavaScript runtime: [Node.js](https://nodejs.org) 22.12 or newer, [Bun](https://bun.sh) 1.2 or newer, or [Deno](https://deno.com) 2.0 or newer. If none is installed, Jolt offers to download Node.js for itself only, with no administrator rights. Supported systems: macOS 13+, Windows 10 and 11, and Linux with WebKitGTK 4.1 ([support matrix](docs/SUPPORT_MATRIX.md)).
+Installers are on the [releases page](https://github.com/globalkonvict/jolt/releases). You also need one JavaScript runtime: [Node.js](https://nodejs.org) 22.12 or newer, [Bun](https://bun.sh) 1.2 or newer, or [Deno](https://deno.com) 2.0 or newer. If none is installed, Jolt offers to download Node.js for itself only, with no administrator rights. Supported systems: macOS 13+, Windows 10 and 11, and Linux with WebKitGTK 4.1 ([support matrix](docs/SUPPORT_MATRIX.md)).
 
 ## Quick start
 
@@ -29,11 +29,13 @@ Installers will be on the releases page. You also need one JavaScript runtime: [
 - **Compare runtimes:** run one tab on two or three runtimes and see the lines that differ.
 - **Benchmark** two selections against each other.
 - **A console** with the line each message came from, including `console.table` and groups.
-- **npm packages:** missing imports are detected and installed into a folder of Jolt's own, never into your project.
+- **Every pass of a loop:** open a line's history to list each value or print it produced.
+- **npm packages:** search the registry as you type; missing imports are detected and installed into a folder of Jolt's own, never into your project.
 - **Project mode:** open a folder, and its relative imports, `node_modules` and runtime version apply.
 - **Environment variables,** per tab or from a `.env` file, and Deno permission switches.
 - **Safe to experiment:** a time limit stops runaway loops, and everything your code started is stopped with it.
-- **Snippets, formatting, themes** (dark, light, your own, or VS Code themes), a command palette and a native menu.
+- **Completions as you type,** snippets, formatting, a command palette that also finds commands by their shortcut, and a native menu.
+- **Themes:** dark, light, five neon dark themes (with a glow you can dim or turn off), your own (with their own fonts), or VS Code themes. Ligatures and Nerd Font icons included.
 - **Private:** no account, no telemetry, and no network use except what you ask for.
 - **The `jolt` command** runs a file through the same engine in a terminal.
 
