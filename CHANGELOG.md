@@ -16,6 +16,7 @@ All notable changes to Jolt are recorded here. The format follows [Keep a Change
 ### Changed
 
 - Console output from a loop is counted (`×3`) like values, instead of showing only the last print.
+- Settings opens in a tab of its own at the end of the tab strip. Opening it again shows that tab instead of adding another, and Cmd/Ctrl+W on Settings closes it, not the code tab under it.
 
 ## [0.1.0] - 2026-12-05
 

@@ -44,7 +44,8 @@ describe('SettingsPage', () => {
     expect((search as HTMLInputElement).value).toBe('');
     expect(controller.app.get().screen).toBe('settings');
     await user.keyboard('{Escape}');
-    expect(controller.app.get().screen).toBe('workspace');
+    // Back to the code, like switching tabs: the Settings tab stays open.
+    expect(controller.app.get()).toMatchObject({ screen: 'workspace', settingsOpen: true });
   });
 
   it('lists the detected runtimes with their full paths', async () => {

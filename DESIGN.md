@@ -308,6 +308,7 @@ A 3px plum bar at the left edge of the results column, inset 2px top and bottom,
 ### Tab strip
 
 - Tabs past the strip's width are counted at its ends ("+3") in strip-ink muted. A click brings in the nearest hidden tab.
+- Settings, once opened, is the last tab: a gear and the word, in the sans because it is Jolt's own word and not a file name. It is never saved with the session.
 
 ### Status line
 

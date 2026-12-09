@@ -6,10 +6,13 @@
 // The close buttons are for the mouse; the keyboard closes with Delete or
 // Cmd/Ctrl+W, so the tablist holds only tabs. F2 or a double-click renames
 // in place. When tabs overflow, a "+N" marker at each clipped edge says how
-// many are hidden there.
+// many are hidden there. Settings, once opened, is one more tab at the end:
+// window state, not a code tab, so it is never renamed, run or saved.
+// A little over the 300-line guide: the rename field and the overflow
+// measuring serve this strip alone, so they stay beside it.
 // Talks to: the controller.
 
-import { Plus, X } from 'lucide-react';
+import { Plus, Settings, X } from 'lucide-react';
 import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 'react';
 import { newTabWithFocus } from '../commands/registry';
 import { useController } from '../state/context';
@@ -17,53 +20,63 @@ import { useStore } from '../state/store';
 import { strings } from '../strings';
 import styles from './Tabs.module.css';
 
+/**
+ * The Settings tab's `data-tab`, beside the code tabs' ids. shortcut: a code tab
+ * given this very id in a hand-edited session.json would share it; switch the
+ * Settings tab to an attribute of its own if that ever matters.
+ */
+const SETTINGS_TAB = 'settings';
+
+// Longer than the 50-line guide (AGENTS.md): the strip's markup is one list,
+// and the Settings tab shares its keys, focus and overflow handling.
 /** The tab list. */
 export function Tabs() {
   const controller = useController();
   const tabs = useStore(controller.app, (s) => s.tabs);
   const activeId = useStore(controller.app, (s) => s.activeId);
   const renaming = useStore(controller.app, (s) => s.renaming);
+  const settingsOpen = useStore(controller.app, (s) => s.settingsOpen);
+  const settingsShown = useStore(controller.app, (s) => s.screen === 'settings');
   const list = useRef<HTMLDivElement>(null);
-  const hidden = useHiddenTabs(list, tabs.map((t) => t.filename).join('\n'));
+  const names = tabs.map((t) => t.filename).concat(settingsOpen ? [SETTINGS_TAB] : []);
+  const hidden = useHiddenTabs(list, names.join('\n'));
+  const shownId = settingsShown ? SETTINGS_TAB : activeId;
 
   // Keep the shown tab in view when there are more than fit.
   useEffect(() => {
     list.current
-      ?.querySelector(`[data-tab="${CSS.escape(activeId)}"]`)
+      ?.querySelector(`[data-tab="${CSS.escape(shownId)}"]`)
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [activeId]);
+  }, [shownId]);
 
-  // After a rename or a close the tab's button is drawn on the next frame, so focus waits for it.
-  const focusTab = (id: string, nextFrame = false) => {
-    const focus = () =>
-      list.current
-        ?.querySelector<HTMLElement>(`[data-tab="${CSS.escape(id)}"] [role="tab"]`)
-        ?.focus();
-    if (nextFrame) requestAnimationFrame(focus);
-    else focus();
+  // The shown tab is marked on the next frame (after a move, a rename or a close), so focus waits for it.
+  const focusShown = () =>
+    requestAnimationFrame(() =>
+      list.current?.querySelector<HTMLElement>('[data-active] [role="tab"]')?.focus(),
+    );
+
+  /** Shows a tab by its `data-tab`: Settings, or a code tab with its code. */
+  const show = (id: string) => {
+    if (id === SETTINGS_TAB) return controller.showScreen('settings');
+    controller.activate(id);
+    controller.showScreen('workspace');
   };
 
-  const onKey = (event: KeyboardEvent, index: number) => {
-    const moves: Record<string, number> = {
-      ArrowLeft: index - 1,
-      ArrowRight: index + 1,
-      Home: 0,
-      End: tabs.length - 1,
-    };
-    if (event.key in moves) {
-      const next = tabs[(moves[event.key] + tabs.length) % tabs.length];
-      controller.activate(next.id);
-      focusTab(next.id);
-    } else if (event.key === 'Delete') {
-      controller.closeTab(tabs[index].id);
-      focusTab(controller.app.get().activeId, true);
-    } else return;
+  const onKey = (event: KeyboardEvent, close: () => void) => {
+    const last = settingsOpen ? SETTINGS_TAB : tabs[tabs.length - 1].id;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      controller.cycleTab(event.key === 'ArrowLeft' ? -1 : 1);
+    } else if (event.key === 'Home' || event.key === 'End') {
+      show(event.key === 'Home' ? tabs[0].id : last);
+    } else if (event.key === 'Delete') close();
+    else return;
     event.preventDefault();
+    focusShown();
   };
 
   return (
     <div className={styles.strip}>
-      <MoreMarker ids={hidden.left} pick={(ids) => ids.at(-1)} />
+      <MoreMarker ids={hidden.left} pick={(ids) => ids.at(-1)} show={show} />
       <div
         ref={list}
         role="tablist"
@@ -76,8 +89,8 @@ export function Tabs() {
           }
         }}
       >
-        {tabs.map((tab, index) => {
-          const active = tab.id === activeId;
+        {tabs.map((tab) => {
+          const active = tab.id === activeId && !settingsShown;
           return (
             <div
               key={tab.id}
@@ -86,11 +99,7 @@ export function Tabs() {
               data-active={active || undefined}
             >
               {renaming === tab.id ? (
-                <RenameField
-                  tabId={tab.id}
-                  filename={tab.filename}
-                  onDone={() => focusTab(tab.id, true)}
-                />
+                <RenameField tabId={tab.id} filename={tab.filename} onDone={focusShown} />
               ) : (
                 <button
                   type="button"
@@ -99,32 +108,42 @@ export function Tabs() {
                   tabIndex={active ? 0 : -1}
                   className={styles.name}
                   title={`${tab.filename}\n${strings.tabs.renameHint}`}
-                  onClick={() => {
-                    controller.activate(tab.id);
-                    controller.showScreen('workspace');
-                  }}
+                  onClick={() => show(tab.id)}
                   onDoubleClick={() => controller.startRename(tab.id)}
                   onAuxClick={(event) => event.button === 1 && controller.closeTab(tab.id)}
-                  onKeyDown={(event) => onKey(event, index)}
+                  onKeyDown={(event) => onKey(event, () => controller.closeTab(tab.id))}
                 >
                   {tab.filename}
                 </button>
               )}
-              <button
-                type="button"
-                className={styles.close}
-                tabIndex={-1}
-                aria-hidden="true"
-                title={strings.tabs.close(tab.filename)}
-                onClick={() => controller.closeTab(tab.id)}
-              >
-                <X size={12} />
-              </button>
+              <CloseButton name={tab.filename} onClose={() => controller.closeTab(tab.id)} />
             </div>
           );
         })}
+        {settingsOpen && (
+          <div
+            data-tab={SETTINGS_TAB}
+            className={styles.tab}
+            data-active={settingsShown || undefined}
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={settingsShown}
+              tabIndex={settingsShown ? 0 : -1}
+              className={`${styles.name} ${styles.settings}`}
+              onClick={() => show(SETTINGS_TAB)}
+              onAuxClick={(event) => event.button === 1 && controller.closeSettings()}
+              onKeyDown={(event) => onKey(event, controller.closeSettings)}
+            >
+              <Settings size={14} aria-hidden="true" />
+              {strings.settings.title}
+            </button>
+            <CloseButton name={strings.settings.title} onClose={controller.closeSettings} />
+          </div>
+        )}
       </div>
-      <MoreMarker ids={hidden.right} pick={(ids) => ids[0]} />
+      <MoreMarker ids={hidden.right} pick={(ids) => ids[0]} show={show} />
       <button
         type="button"
         className={styles.add}
@@ -138,6 +157,22 @@ export function Tabs() {
         <Plus size={14} aria-hidden="true" />
       </button>
     </div>
+  );
+}
+
+/** A tab's ×: for the mouse, so it is no tab stop and is hidden from screen readers. */
+function CloseButton({ name, onClose }: { name: string; onClose(): void }) {
+  return (
+    <button
+      type="button"
+      className={styles.close}
+      tabIndex={-1}
+      aria-hidden="true"
+      title={strings.tabs.close(name)}
+      onClick={onClose}
+    >
+      <X size={12} />
+    </button>
   );
 }
 
@@ -187,8 +222,15 @@ function useHiddenTabs(list: RefObject<HTMLDivElement | null>, names: string) {
  * the nearest one. For the mouse, like the close buttons; the keyboard moves with the
  * arrows and Ctrl+Tab, and screen readers hear every tab in the list.
  */
-function MoreMarker({ ids, pick }: { ids: string[]; pick(ids: string[]): string | undefined }) {
-  const controller = useController();
+function MoreMarker({
+  ids,
+  pick,
+  show,
+}: {
+  ids: string[];
+  pick(ids: string[]): string | undefined;
+  show(id: string): void;
+}) {
   if (ids.length === 0) return null;
   return (
     <button
@@ -199,7 +241,7 @@ function MoreMarker({ ids, pick }: { ids: string[]; pick(ids: string[]): string 
       title={strings.tabs.more(ids.length)}
       onClick={() => {
         const id = pick(ids);
-        if (id) controller.activate(id);
+        if (id) show(id);
       }}
     >
       +{ids.length}
